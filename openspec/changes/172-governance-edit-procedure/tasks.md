@@ -41,7 +41,7 @@
 
 ## 8. Architecture
 
-- [ ] 8.1 `architect` relit arc42 §5, §6, §8 et §11 après l'application : ils décrivent déjà la procédure (§8 ligne 142, §11 ligne 30) ; corriger par le skill `arc42-update` toute section devenue inexacte, y compris la méthode du patch si elle a changé en 7.1 ; vérifier : aucune section ne dit que `developer` ne publie rien sans exception.
+- [x] 8.1 `architect` relit arc42 §5, §6, §8 et §11 après l'application : ils décrivent déjà la procédure (§8 ligne 142, §11 ligne 30) ; corriger par le skill `arc42-update` toute section devenue inexacte, y compris la méthode du patch si elle a changé en 7.1 ; vérifier : aucune section ne dit que `developer` ne publie rien sans exception.
 
 ## 9. Contrôles
 
@@ -50,3 +50,7 @@
 - [x] 9.3 `archgate check` renvoie 0.
 - [x] 9.4 `openspec validate --all --strict --no-interactive` renvoie 0.
 - [ ] 9.5 La PR (`Closes #172`) cite les ADR du proposal et indique que `.claude/agents/*.md`, `.claude/skills/pr-readiness-review/SKILL.md`, `docs/workflow.md` et `.gitignore` de ce dépôt ne sont pas modifiés par ce changement (ils le seront par une phase 5, avec la trace d'origine).
+
+## 10. Corrections de revue
+
+- [x] 10.1 Corriger les relectures de `qa-engineer` : prose des tests au présent, test de mise à jour avec les statuts `merged` et `created`, jeton propre aux chemins à relire, puce de gouvernance de `project-lead.md` selon les modules, exclusion des modèles du plugin par le premier segment du chemin dans `pr-readiness-review`, étape 6 de la phase 5 et `SKILL.md` sans citation d'ADR ; vérifier : les trois tests, `openspec validate --all --strict --no-interactive` et `quality-gate` renvoient 0.
