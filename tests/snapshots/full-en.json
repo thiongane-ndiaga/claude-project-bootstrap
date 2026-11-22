@@ -22,7 +22,7 @@
   ".claude/settings.json": "6eddb5357e738a8ab2e2f70d5275e6db9e321518cd5e08eb3207c45b54a9588e",
   ".claude/skills/adr-options-comparison/SKILL.md": "3627e44723ee4c2e00731d078681b175d6a7785e49eacc3ac7a9457621c8ade9",
   ".claude/skills/arc42-update/SKILL.md": "033d0f8349fc9a6dc91c3851e3d62e28304ce60222939767ffdd58ca2b6fde29",
-  ".claude/skills/pr-readiness-review/SKILL.md": "abd22c68c6723c1e742a059d96ebd3296aab6564d9e2a2037e967b9aca59ff6f",
+  ".claude/skills/pr-readiness-review/SKILL.md": "356013c7101c0e9c491ba096c68e74ce41b9cc130ce11e62d5b51f7d4cdbca60",
   ".claude/skills/spec-review/SKILL.md": "f4d81203ab390c2c0c882a32c1028ecf6b19023dc7241796ab6f0fb844bb1b6c",
   ".gitattributes": "26ea7a89bb6497b3dddcf55660028f7419aee14090c1420ee727a4e2f3b4ac32",
   ".githooks/pre-push": "d6d13601c91848667764ad297af34e402b2a7acab1582b3dbab9221fb6bb156e",

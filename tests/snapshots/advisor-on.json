@@ -20,7 +20,7 @@
   ".claude/hooks/read-only-bash.mjs": "f2a9fbc62196edab6ad2e76adca2fcd1258876a3fe701d52a1295f96e6108c5f",
   ".claude/settings.json": "f7ab4cd58f88ca4ff1028b9999165511c63abeccb49aa0581d3f91d20936c06f",
   ".claude/skills/adr-options-comparison/SKILL.md": "550bfb523b5dbca647807a89c6a98a2bd211f971abeabfa3920f047fcc20429f",
-  ".claude/skills/pr-readiness-review/SKILL.md": "08c4eb63693a09e8622dee2dd68efd54e1bb2cffdfbfabf9017f66a2355af92c",
+  ".claude/skills/pr-readiness-review/SKILL.md": "5e22bf0b30b8041318232640ea3cd7b23a8c3f106c6dcd4d3d121c3332a39918",
   ".claude/skills/spec-review/SKILL.md": "af02c36ff3db84babf2b581e9e2a09c30ab2a247493b32fae033c8732ebb0f10",
   ".gitattributes": "380e0cc171b6bedcfaa42aec15cff80245e3adbbeb10bba6becdbef9143b7f37",
   ".github/ISSUE_TEMPLATE/architecture-decision.yml": "a567f1c033d9f2a01af471d74720a60ca839f35fb7ba81995291d32c3b69cea0",
