@@ -40,6 +40,17 @@ Non établi (le shell de ce profil ne peut ni créer de fichier ni lancer `git a
 
 Ces points sont des tâches de vérification (tasks.md, section 7) à faire par `developer` au moment de `apply`, avec un fichier d'essai.
 
+Établi à l'application (tâche 7.1 ; essais dans des dossiers jetables hors du dépôt, Git 2.55.0 pour Windows, Git Bash et PowerShell 5.1.26100) :
+- `--output=../<nom>.patch` est relatif au dossier de `-C` : le patch est écrit dans `.proposals/<nom>.patch` (Git Bash et PowerShell 5.1, aucune redirection).
+- `git diff --no-index` sort avec le code 1 quand les arbres diffèrent (constaté sous Git Bash et PowerShell 5.1) ; l'outil de shell de ce poste n'a pas signalé d'erreur pour une commande qui se termine par ce code 1, le patch est écrit.
+- Le patch dossier contre dossier a les en-têtes `a/<chemin>` et `b/<chemin>`. Pour un fichier nouveau, la ligne `diff --git` porte `b/<chemin>` des deux côtés, `new file mode` et `--- /dev/null` ; pour un fichier supprimé, elle porte `a/<chemin>` des deux côtés et `deleted file mode` ; `git apply` les accepte (il lit `---` et `+++`).
+- Un patch de quatre fichiers (un modifié sous `docs/`, un modifié à la racine, un nouveau sous `.claude/`, un supprimé sous `.claude/hooks/`) passe `git apply --check` (code 0), `--stat` (quatre fichiers) puis `git apply` (code 0) : le fichier nouveau est créé, le supprimé disparaît, les deux autres changent. Les fichiers appliqués étaient ceux d'un dépôt d'essai.
+- Fichier modifié entre-temps : `git apply --check` échoue (`patch does not apply`, code 1) sans rien écrire.
+- CRLF : avec `* text=auto eol=lf` au dépôt, git normalise le `b/<chemin>` en CRLF et le patch ne porte que la ligne changée, sans CR. Sans `.gitattributes` et avec `core.autocrlf=false`, le patch remplace toutes les lignes (trois lignes retirées, trois ajoutées avec CR) : `git apply --check` l'accepte et le fichier devient CRLF, ce que `git apply --stat` montre par un nombre de lignes anormal. Le prompt demande donc le LF, ce qui est la seule parade.
+- Glob voit un dossier ignoré par git et ses fichiers (`.proposals/x.patch`, `.proposals/x/b/.claude/settings.json`). `Grep` lancé depuis la racine ne le voit pas (ripgrep respecte le `.gitignore`) ; avec `path` sur `.proposals/` ou sur le fichier, il le voit ; `Read` d'un chemin cité fonctionne. La relecture de `qa-engineer` passe donc par `Read` ou par `Grep` avec `path`.
+
+Non essayé : la confirmation propre à Claude Code pour un chemin sous `.claude/` quand `developer` écrit `.proposals/x/b/.claude/…` par `Write` (aucun `.proposals/` ne doit être créé dans ce dépôt, et un sous-agent `developer` n'a pas été lancé) ; le comportement de l'outil de shell d'un sous-agent `developer` devant le code de sortie 1 ; `git apply` sous Linux et macOS (le code ne dépend que de git). Aucun essai ne contredit les prompts ; le prompt de `developer` n'a pas changé.
+
 ### D3. Visibilité de `.proposals/` pour Glob et Grep
 
 Établi : Glob et Grep voient un fichier ignoré par git (`.claude/settings.local.json`, ligne du `.gitignore` racine, trouvé par Glob et par Grep). Non établi pour un dossier ignoré contenant des fichiers : ce dépôt n'en a pas (`.proposals/`, `.bootstrap/local/`, `node_modules/` sont absents). Conséquence si Grep ignorait le dossier : `qa-engineer` relit le patch avec `Read` sur le chemin cité par `project-lead`. Tâche de vérification en section 7.
