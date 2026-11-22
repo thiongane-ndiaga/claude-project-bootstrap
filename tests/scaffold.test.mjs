@@ -2185,7 +2185,7 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
   const keepHook = gen(full, { profiles: ["scout"], keep: [".claude/hooks/profile-guard.mjs"] });
   check("hook conservé par keep : avertissement dans le rapport", keepHook.res.status === 0 && (keepHook.report?.warnings ?? []).some((w) => /profile-guard\.mjs est dans keep/.test(w)), JSON.stringify(keepHook.report?.warnings));
   check("developer, product-owner et business-analyst : la table du hook borne developer par une liste d'exclusion sans lister src/", /writeExcept: \[/.test(txt(three, ".claude/hooks/profile-guard.mjs")) && !/writeExcept: \[[^\]]*"src\//.test(txt(three, ".claude/hooks/profile-guard.mjs")));
-  check("developer : consigne de ne rien publier et de ne cocher que les tâches", /ne publies rien/.test(txt(three, ".claude/agents/developer.md")) && /tu ne modifies pas ses autres fichiers/.test(txt(three, ".claude/agents/developer.md")));
+  check("developer : consigne de ne publier ni issue, ni PR, ni release et de ne cocher que les tâches", /ne publies ni issue/.test(txt(three, ".claude/agents/developer.md")) && /tu ne modifies pas ses autres fichiers/.test(txt(three, ".claude/agents/developer.md")));
   const removed = run({ ...base, visibility: "private", modules: ["claude", "github"], profiles: [] }, ["--update"], onlyDev.out);
   check("retrait du module agent-profiles avec profiles [] : accepté", removed.res.status === 0, removed.res.stderr);
 }
@@ -2898,6 +2898,127 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     const needles = ["GitHub Branch Source", lang === "fr" ? "multibranche" : "multibranch", lang === "fr" ? "identifiants" : "credentials", "webhook", "Trust: From users with Admin or Write permission", lang === "fr" ? "contrôles requis" : "required checks", lang === "fr" ? "linter déclaratif" : "declarative linter", "scripts/jenkins-setup.sh"];
     check(`jenkins (${lang}) : docs/jenkins.md liste les étapes manuelles`, needles.every((n) => d.includes(n)), needles.filter((n) => !d.includes(n)).join(", "));
     check(`jenkins (${lang}) : docs/jenkins.md liste les limites`, /ciOs/.test(d) && /ci\.yml/.test(d) && /forge-protection/.test(d));
+  }
+}
+
+// modification des fichiers de gouvernance par proposition (#172)
+{
+  const gen = (modules, extra = {}, extraArgs = [], target) => run({ ...base, visibility: "private", modules, ...extra }, extraArgs, target);
+  const txt = (r, rel) => readFileSync(path.join(r.out, ...rel.split("/")), "utf8");
+  const full = ["claude", "github", "openspec", "archgate", "arc42", "agent-profiles"];
+  const without = full.filter((m) => m !== "agent-profiles");
+  const LANGS = [["fr", {}], ["en", { docLanguage: "en" }]];
+  const COMMENT = { fr: "# Propositions de modification de la gouvernance (agent-profiles)", en: "# Governance change proposals (agent-profiles)" };
+  const lineOf = (text, line) => text.split("\n").includes(line);
+
+  // ligne .proposals/ du .gitignore : avec agent-profiles seulement, précédée de son commentaire, aucun fichier sous .proposals/
+  for (const [lang, extra] of LANGS) {
+    const w = gen(full, extra);
+    const gi = txt(w, ".gitignore");
+    check(`.proposals/ (${lang}) : ligne du .gitignore généré avec agent-profiles, précédée de son commentaire, sans .gitignore interne`, lineOf(gi, ".proposals/") && gi.includes(COMMENT[lang] + "\n.proposals/\n") && !existsSync(path.join(w.out, ".proposals")), gi);
+    check(`.proposals/ (${lang}) : absente du .gitignore sans agent-profiles`, !txt(gen(without, extra), ".gitignore").includes(".proposals"));
+    check(`.proposals/ (${lang}) : agent-profiles seul sur core, bloc en fin de fichier, aucun marqueur restant`, (() => { const g = txt(gen(["claude", "agent-profiles"], extra), ".gitignore"); return g.trimEnd().endsWith(".proposals/") && !/@@/.test(g); })());
+  }
+  {
+    // dépôt existant avec agent-profiles : lignes conservées, .proposals/ ajoutée
+    const dir = mkdtempSync(path.join(tmpdir(), "pb-gi-"));
+    const out = path.join(dir, "repo");
+    mkdirSync(out, { recursive: true });
+    writeFileSync(path.join(out, ".gitignore"), "node_modules/\ndist/\n");
+    const r = run({ ...base, visibility: "private", modules: ["claude", "agent-profiles"] }, [], out);
+    const gi = readFileSync(path.join(out, ".gitignore"), "utf8");
+    check("dépôt existant avec agent-profiles : .gitignore fusionné sans perte, .proposals/ ajoutée", r.res.status === 0 && r.report.merged.includes(".gitignore") && gi.startsWith("node_modules/\ndist/\n") && gi.includes(COMMENT.fr + "\n.proposals/\n") && gi.split("\n").filter((l) => l === ".proposals/").length === 1, gi);
+    rmSync(dir, { recursive: true, force: true });
+  }
+  {
+    // ajout du module à un projet existant par --config <copie>
+    const first = gen(without);
+    const giPath = path.join(first.out, ".gitignore");
+    writeFileSync(giPath, "node_modules/\ndist/\n" + readFileSync(giPath, "utf8"));
+    const add = run({ ...base, visibility: "private", modules: full }, [], first.out);
+    const gi = readFileSync(giPath, "utf8");
+    check("ajout d'agent-profiles à un projet existant : .gitignore garde node_modules/ et dist/, reçoit le commentaire et .proposals/", add.res.status === 0 && add.report.merged.includes(".gitignore") && gi.startsWith("node_modules/\ndist/\n") && gi.includes(COMMENT.fr + "\n.proposals/\n"), gi);
+    const again = run({ ...base, visibility: "private", modules: full }, [], first.out);
+    check("ajout d'agent-profiles : relancé, le .gitignore ne bouge plus", again.res.status === 0 && !again.report.merged.includes(".gitignore") && readFileSync(giPath, "utf8") === gi);
+  }
+  {
+    // mise à jour de version : projet généré avant ce changement (bloc absent du .gitignore et du modèle d'alors)
+    const prev = gen(full);
+    const giPath = path.join(prev.out, ".gitignore");
+    const gi0 = readFileSync(giPath, "utf8");
+    const old = gi0.replace(/\n# Propositions de modification de la gouvernance \(agent-profiles\)\n\.proposals\/\n/, "\n");
+    writeFileSync(giPath, old);
+    const mPath = path.join(prev.out, ".bootstrap", "manifest.json");
+    const m = JSON.parse(readFileSync(mPath, "utf8"));
+    m.files[".gitignore"] = { ...m.files[".gitignore"], sha256: createHash("sha256").update(old).digest("hex"), generated: "0".repeat(64), status: "merged" };
+    writeFileSync(mPath, JSON.stringify(m, null, 2));
+    check("mise à jour de version : le .gitignore d'avant n'a pas la ligne", old !== gi0 && !old.includes(".proposals/"));
+    const upd = run({ ...base, visibility: "private", modules: full }, ["--update"], prev.out);
+    const gi = readFileSync(giPath, "utf8");
+    check("mise à jour de version : --update ajoute .proposals/ au .gitignore par fusion de lignes, sans conflit", upd.res.status === 0 && upd.report.merged.includes(".gitignore") && !upd.report.conflicts.includes(".gitignore") && lineOf(gi, ".proposals/") && gi.includes("# OS / éditeurs"), JSON.stringify(upd.report?.conflicts) + gi);
+  }
+
+  // prompts : project-lead et developer, français et anglais
+  const PL = {
+    fr: { out: /fichiers hors gouvernance/, notDelegated: /Les fichiers de gouvernance ne se délèguent pas/, old: /\(code, commits, pushes, fichiers\)/, push: /Un push se délègue à `developer`, avec l'accord explicite de l'utilisateur pour chaque push/, proposal: /patch `\.proposals\/<nom>\.patch`/, order: /`git apply --check`, puis `git apply --stat`, puis `git apply`/, sens: ["`.claude/hooks/`", "`.claude/settings.json`", "`.github/workflows/`", "`.githooks/`"], noLead: /session sans `mainAgent`/, phase5: /phase 5 de `SKILL\.md`/, migrate: /`migrate\.mjs --apply` reste à l'utilisateur/, user: /il relit et lance/ },
+    en: { out: /files outside governance/, notDelegated: /Governance files are not delegated/, old: /\(code, commits, pushes, files\)/, push: /A push is delegated to `developer`, with the user's explicit agreement for each push/, proposal: /`\.proposals\/<name>\.patch` patch/, order: /`git apply --check`, then `git apply --stat`, then `git apply`/, sens: ["`.claude/hooks/`", "`.claude/settings.json`", "`.github/workflows/`", "`.githooks/`"], noLead: /session without `mainAgent`/, phase5: /phase 5 of `SKILL\.md`/, migrate: /`migrate\.mjs --apply` stays with the user/, user: /they review and run/ },
+  };
+  const DEV = {
+    fr: { never: /n'écris jamais le fichier, ni par `Write`, ni par le shell/, patch: /`\.proposals\/<nom>\.patch`/, headers: /`a\/<chemin>` et `b\/<chemin>`/, git: "git -C .proposals/<nom> diff --no-index --no-prefix --no-renames --output=../<nom>.patch a b", exit1: /code de sortie 1/, newDel: /un fichier nouveau n'existe que sous `b\/`, un fichier supprimé que sous `a\/`/, lf: /en LF/, phase5: /`scaffold\.mjs --update`, `--config <copie>` ou `--update --adopt`/, accord: /accord explicite de l'utilisateur sur la simulation et le diff/, migrate: /tu ne lances jamais `migrate\.mjs --apply`/, publish: /Tu ne publies ni issue, ni PR, ni release\. Tu ne pousses que sur délégation du chef de projet, avec l'accord explicite de l'utilisateur pour ce push/, old: /ne publies rien/ },
+    en: { never: /never write the file, neither with `Write` nor through the shell/, patch: /`\.proposals\/<name>\.patch`/, headers: /`a\/<path>` and `b\/<path>`/, git: "git -C .proposals/<name> diff --no-index --no-prefix --no-renames --output=../<name>.patch a b", exit1: /exit code 1/, newDel: /a new file exists only under `b\/`, a deleted file only under `a\/`/, lf: /in LF/, phase5: /`scaffold\.mjs --update`, `--config <copy>` or `--update --adopt`/, accord: /explicit agreement on the dry run and the diff/, migrate: /never run `migrate\.mjs --apply`/, publish: /You publish no issue, PR or release\. You push only when the project lead delegates it, with the user's explicit agreement for that push/, old: /publish nothing/ },
+  };
+  for (const [lang, extra] of LANGS) {
+    const r = gen(full, extra);
+    const pl = txt(r, ".claude/agents/project-lead.md");
+    const dv = txt(r, ".claude/agents/developer.md");
+    const p = PL[lang];
+    const d = DEV[lang];
+    check(`project-lead (${lang}) : gouvernance exclue de la délégation, push avec accord par push, ancienne consigne retirée`, p.out.test(pl) && p.notDelegated.test(pl) && p.push.test(pl) && !p.old.test(pl), pl.split("\n")[7]);
+    check(`project-lead (${lang}) : patch .proposals/, git apply --check puis --stat puis sans option, chemins à relire, relecture par l'utilisateur`, p.proposal.test(pl) && p.order.test(pl) && p.sens.every((s) => pl.includes(s)) && p.user.test(pl));
+    check(`project-lead (${lang}) : session sans mainAgent, phase 5 par developer, migrate.mjs --apply à l'utilisateur`, p.noLead.test(pl) && p.phase5.test(pl) && p.migrate.test(pl));
+    check(`project-lead (${lang}) : ne cite pas read-only-bash.mjs (ses commandes git ne sont pas contrôlées comme une liste en lecture seule)`, !/read-only-bash/.test(pl));
+    check(`developer (${lang}) : n'écrit jamais la gouvernance, patch sous .proposals/ aux en-têtes a/ et b/, commande git en un appel`, d.never.test(dv) && d.patch.test(dv) && d.headers.test(dv) && dv.includes("`" + d.git + "`") && d.exit1.test(dv) && d.newDel.test(dv) && d.lf.test(dv));
+    check(`developer (${lang}) : exception de la phase 5 avec accord sur la simulation et le diff, jamais migrate.mjs --apply`, d.phase5.test(dv) && d.accord.test(dv) && d.migrate.test(dv));
+    check(`developer (${lang}) : ni issue, ni PR, ni release ; push seulement sur délégation avec accord ; l'ancienne règle est retirée`, d.publish.test(dv) && !d.old.test(dv));
+    check(`developer (${lang}) : ne cite pas read-only-bash.mjs ni .proposals/ dans une liste de gouvernance du hook`, !/read-only-bash/.test(dv) && !/writeExcept[^\n]*\.proposals/.test(dv));
+  }
+
+  // pr-readiness-review : détection (skill de lecture seule)
+  const PR = {
+    fr: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /sans tenir compte de la casse/, /depuis la racine du dépôt/, /`docs\/architecture\/`, `openspec\/specs\/` et `openspec\/changes\/archive\/`/, /manquant/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/], origins: [/proposition appliquée par l'utilisateur/, /phase 5 du plugin/, /session sans agent principal/, /`openspec update`/, /écriture d'Archgate/, /PR Dependabot/, /PR de release-please/] },
+    en: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /ignoring case/, /from the repository root/, /`docs\/architecture\/`, `openspec\/specs\/` and `openspec\/changes\/archive\/`/, /missing/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/], origins: [/proposal applied by the user/, /plugin phase 5/, /session without a main agent/, /`openspec update`/, /an Archgate write/, /Dependabot PR/, /release-please PR/] },
+  };
+  const GOV = ["`CLAUDE.md`", "`AGENTS.md`", "`docs/workflow.md`", "`release-please-config.json`", "`.release-please-manifest.json`", "`openspec/config.yaml`", "`openspec/config.yml`", "`.archgate/`", "`.claude/`", "`.github/`", "`.githooks/`", "`openspec/schemas/`", "`.proposals/`"];
+  for (const [lang, extra] of LANGS) {
+    const prr = txt(gen([...full, "dependabot"], extra), ".claude/skills/pr-readiness-review/SKILL.md");
+    const t = PR[lang];
+    check(`pr-readiness-review (${lang}) : liste de gouvernance, exclusions, comparaison depuis la racine sans casse, trois points, .proposals/ retiré`, GOV.every((g) => prr.includes(g)) && t.names.every((re) => re.test(prr)), [...GOV.filter((g) => !prr.includes(g)), ...t.names.filter((re) => !re.test(prr)).map(String)].join(" ; "));
+    check(`pr-readiness-review (${lang}) : sept origines admises`, t.origins.length === 7 && t.origins.every((re) => re.test(prr)), t.origins.filter((re) => !re.test(prr)).map(String).join(" ; "));
+    check(`pr-readiness-review (${lang}) : toujours sans commande gh d'écriture ni le mot Agent`, !/gh (issue|pr) (create|merge|edit|comment|close)|gh release/.test(prr) && !/\bAgent\b/.test(prr));
+  }
+
+  // SKILL.md du plugin, phase 5
+  {
+    const skillText = readFileSync(path.join(root, "skills", "project-bootstrap", "SKILL.md"), "utf8");
+    const phase5 = skillText.slice(skillText.indexOf("## Phase 5"));
+    check("SKILL.md phase 5 : developer lance --update, --config <copie> ou --update --adopt sur brief, après accord explicite sur la simulation et le diff", /`developer`/.test(phase5) && /`--update`, `--config <copie>` ou `--update --adopt`/.test(phase5) && /accord explicite de l'utilisateur sur la simulation/.test(phase5) && /relecture du diff/.test(phase5), phase5.slice(0, 200));
+    check("SKILL.md phase 5 : migrate.mjs --apply reste lancé par l'utilisateur, jamais par un profil", /`--apply` est lancé par l'utilisateur, jamais par un profil/.test(phase5));
+  }
+
+  // docs/workflow.md : procédure dans « Qui fait quoi », hors du tableau
+  for (const [lang, extra] of LANGS) {
+    const T = lang === "fr" ? { who: "Qui fait quoi", sub: "### Fichiers de gouvernance", scale: "Échelle d'arbitrage" } : { who: "Who does what", sub: "### Governance files", scale: "Arbitration ladder" };
+    const wf = txt(gen(full, extra), "docs/workflow.md");
+    const start = wf.indexOf("## " + T.who);
+    const end = wf.indexOf("## " + T.scale);
+    const sec = wf.slice(start, end);
+    const subStart = sec.indexOf(T.sub);
+    const sub = sec.slice(subStart);
+    const devLine = sec.split("\n").find((l) => l.startsWith("| `developer` |")) ?? "";
+    check(`workflow.md (${lang}) : sous-section de la procédure dans « ${T.who} », après le tableau`, subStart > sec.lastIndexOf("\n| ") && (sec.match(/^### /gm) ?? []).length === 1, sec.slice(-300));
+    check(`workflow.md (${lang}) : .proposals/, git apply --check puis --stat puis sans option, exception de la phase 5, push délégué avec accord`, sub.includes("`.proposals/") && sub.indexOf("git apply --check") > -1 && sub.indexOf("git apply --check") < sub.indexOf("git apply --stat") && sub.indexOf("git apply --stat") < sub.search(/git apply(?! --)/) && (lang === "fr" ? /phase 5/.test(sub) && /accord explicite/.test(sub) && /`developer`/.test(sub) : /phase 5/.test(sub) && /explicit agreement/.test(sub) && /`developer`/.test(sub)), sub.slice(0, 400));
+    check(`workflow.md (${lang}) : .proposals/ n'est pas dans la ligne developer`, devLine.length > 0 && !devLine.includes(".proposals"));
+    check(`workflow.md (${lang}) : sans agent-profiles, aucune mention de .proposals/`, !txt(gen(without, extra), "docs/workflow.md").includes(".proposals"));
   }
 }
 
