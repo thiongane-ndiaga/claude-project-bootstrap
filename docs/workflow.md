@@ -12,7 +12,7 @@ Chaque couche a un rôle :
 ## Étapes
 
 - **Issue** via un formulaire : *Fonctionnalité*, *Bug* ou *Décision d'architecture* (label posé par le template : `bug`, `enhancement` ou `adr`).
-  Elle arrive dans le Project en *Todo* (auto-add) ; la carte passe en *In Progress* à la création de la branche, en *In Review* à l'ouverture de la PR.
+  Elle arrive dans le Project en *Todo* (auto-add) ; la carte passe en *In Progress* à la création de la branche sur GitHub, en *In Review* à l'ouverture de la PR, automatiques avec le secret, manuels sans (secret Actions `PROJECT_TOKEN` et variable `PROJECT_NUMBER`, tous deux requis).
 - **ADR si requis** : issue de type décision, ou changement qui introduit ou remplace une technologie ou une dépendance, une contrainte transverse, un format de données, une interface externe, ou qui contredit un ADR. Exploration (profil `architect`, skill `adr-options-comparison`), puis `archgate adr create --title "…" --domain <domaine>`. Statut « Proposé » dans le corps, PR dédiée ; « Accepté » au merge.
 - **Branche** `<type>/<N>-<slug>` (ex. `feat/12-password-reset`).
 - **Exploration** (facultative) `/opsx:explore`, avant un changement : un dialogue pour réfléchir, comparer et lever les ambiguïtés, avec lecture du dépôt mais sans code. Elle ne décide rien et débouche sur une issue, un ADR ou `/opsx:propose`. Inutile quand l'issue est claire et le changement petit.
@@ -40,7 +40,7 @@ Chaque agent généré dans `.claude/agents/` a une ligne. Les droits d'écritur
 | `architect` | décisions d'architecture, ADR, arc42 | `docs/architecture/` |
 | `qa-engineer` | relecture du code et des specs, contrôle de traçabilité, tests, contrôles | `tests/`, `test/` |
 | `product-owner` | besoin, priorités, critères d'acceptation | rien (lecture seule) |
-| `developer` | code et commits | tout sauf les dossiers de gouvernance (`.archgate/`, `.bootstrap/`, `.claude/`, `.git/`, `.githooks/`, `.github/`, `docs/architecture/`, `openspec/specs/`, archives, `docs/workflow.md`) |
+| `developer` | code et commits | tout sauf les dossiers et fichiers de gouvernance (`.archgate/`, `.bootstrap/`, `.claude/`, `.git/`, `.githooks/`, `.github/`, `.release-please-manifest.json`, `agents.md`, `claude.md`, `docs/architecture/`, `docs/workflow.md`, `openspec/changes/archive/`, `openspec/config.yaml`, `openspec/config.yml`, `openspec/schemas/`, `openspec/specs/`, `release-please-config.json`), comparés sans tenir compte de la casse |
 | `business-analyst` | changement OpenSpec (`/opsx:propose`, `/opsx:update`) | `openspec/changes/` |
 | `acceptance-tester` | recette après la relecture de `qa-engineer` | rien (lecture seule) |
 | `scout` | exploration factuelle du dépôt | rien (lecture seule) |
