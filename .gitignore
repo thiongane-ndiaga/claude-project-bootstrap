@@ -22,3 +22,6 @@ docs/architecture/rules.d.ts
 
 # Résultats locaux de `claude plugin eval`
 evals/results/
+
+# Propositions de modification de la gouvernance (agent-profiles)
+.proposals/
