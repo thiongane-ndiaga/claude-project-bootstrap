@@ -165,6 +165,16 @@ Every agent generated in `.claude/agents/` has a row. Write rights are those of 
 | `compliance-reviewer` | regulatory review of specs and ADRs | nothing (read-only) |
 @@end
 
+### Governance files
+
+No profile writes `CLAUDE.md`, `AGENTS.md`, `docs/workflow.md`, `.claude/`, `.github/`, `.githooks/`, `.archgate/`, `openspec/config.*`, `openspec/schemas/` or the release-please files. The shell of `developer` is not bounded, but it is not used to write them. They change by proposal:
+
+1. `project-lead` has `developer` write a `.proposals/<name>.patch` patch with `a/<path>` and `b/<path>` headers relative to the root; the `.gitignore` ignores this folder.
+2. `project-lead` gives the user, on that file, `git apply --check`, then `git apply --stat`, then `git apply`, naming the paths to review with care (`.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `.githooks/`).
+3. The user reviews and runs the commands. A session without `mainAgent` remains a route.
+
+Exception: the plugin update (phase 5 of the `project-bootstrap` skill). `developer` runs `scaffold.mjs --update`, `--config <copy>` or `--update --adopt` on the brief of `project-lead`, after the user's explicit agreement on the dry run and the diff; `migrate.mjs --apply` stays run by the user. A push is made by `developer` on the delegation of `project-lead`, with the user's explicit agreement for each push.
+
 ## Arbitration ladder
 
 | Level | Situation | Who decides |

@@ -165,6 +165,16 @@ Chaque agent généré dans `.claude/agents/` a une ligne. Les droits d'écritur
 | `compliance-reviewer` | relecture réglementaire des specs et des ADR | rien (lecture seule) |
 @@end
 
+### Fichiers de gouvernance
+
+Aucun profil n'écrit `CLAUDE.md`, `AGENTS.md`, `docs/workflow.md`, `.claude/`, `.github/`, `.githooks/`, `.archgate/`, `openspec/config.*`, `openspec/schemas/` ni les fichiers release-please. Le shell de `developer` n'est pas borné, mais il ne sert pas à les écrire. Ils changent par proposition :
+
+1. `project-lead` fait écrire par `developer` un patch `.proposals/<nom>.patch` aux en-têtes `a/<chemin>` et `b/<chemin>` relatifs à la racine ; le `.gitignore` ignore ce dossier.
+2. `project-lead` donne à l'utilisateur, sur ce fichier, `git apply --check`, puis `git apply --stat`, puis `git apply`, en nommant les chemins à relire avec soin (`.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `.githooks/`).
+3. L'utilisateur relit et lance les commandes. Une session sans `mainAgent` reste une voie.
+
+Exception : la mise à jour du plugin (phase 5 du skill `project-bootstrap`). `developer` lance `scaffold.mjs --update`, `--config <copie>` ou `--update --adopt` sur brief de `project-lead`, après l'accord explicite de l'utilisateur sur la simulation et le diff ; `migrate.mjs --apply` reste lancé par l'utilisateur. Un push est fait par `developer` sur délégation de `project-lead`, avec l'accord explicite de l'utilisateur pour chaque push.
+
 ## Échelle d'arbitrage
 
 | Niveau | Situation | Qui tranche |

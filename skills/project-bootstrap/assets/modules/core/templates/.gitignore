@@ -23,3 +23,8 @@ desktop.ini
 .archgate/rules.d.ts
 docs/architecture/rules.d.ts
 @@end
+@@module:agent-profiles
+
+# Propositions de modification de la gouvernance (agent-profiles)
+.proposals/
+@@end

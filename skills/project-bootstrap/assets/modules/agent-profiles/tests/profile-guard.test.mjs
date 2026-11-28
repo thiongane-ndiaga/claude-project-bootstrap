@@ -132,6 +132,15 @@ check("developer : shell non borné, aucun agent, seuls les skills d'apply", she
 const governance2 = ["CLAUDE.md", "claude.md", "AGENTS.md", ".git/hooks/pre-commit", ".git/config", ".githooks/pre-push", "docs/workflow.md", "openspec/config.yml", "openspec/changes/archive/2026-01-01-x/tasks.md", "release-please-config.json", ".release-please-manifest.json"];
 check("developer : fichiers de gouvernance et de livraison refusés (CLAUDE.md, .git, .githooks, workflow, archive, release)", governance2.every((f) => write("developer", f).code === 2), governance2.filter((f) => write("developer", f).code !== 2).join(", "));
 check("developer : un fichier exact n'en bloque pas un voisin (CLAUDE.md.bak, claude.mdx, docs/workflow.md.old)", ["CLAUDE.md.bak", "claude.mdx", "docs/workflow.md.old", "openspec/config.yaml.bak"].every((f) => write("developer", f).code === 0));
+// propositions de modification de la gouvernance (#172) : dossier racine hors de writeExcept, ouvert à developer seul
+check("developer : écrit sous .proposals/ (patch et copies a/ et b/ d'un fichier de gouvernance)", write("developer", ".proposals/x.patch").code === 0 && write("developer", ".proposals/x/b/.claude/settings.json").code === 0 && write("developer", ".proposals/x/a/docs/workflow.md").code === 0);
+check("architect, qa-engineer, business-analyst et project-lead : écriture sous .proposals/ refusée", ["architect", "qa-engineer", "business-analyst", "project-lead"].every((n) => write(n, ".proposals/x.patch").code === 2 && write(n, ".proposals/x/b/CLAUDE.md").code === 2));
+check("Liste d'exclusion sans .proposals/ : writeExcept du hook ne contient que des chemins de gouvernance", (() => {
+  const m = /developer: \{ writeExcept: (\[[^\]]*\])/.exec(readFileSync(guard, "utf8"));
+  const list = m ? JSON.parse(m[1]) : [];
+  return list.length === 17 && !list.some((e) => /proposals/i.test(e)) && [".claude/", ".github/", ".githooks/", "docs/workflow.md", "claude.md", "agents.md"].every((e) => list.includes(e));
+})());
+check("qa-engineer : git diff --name-only main...HEAD (détection de pr-readiness-review) permis, git diff --output refusé", shell("qa-engineer", "git diff --name-only main...HEAD").code === 0 && shell("qa-engineer", "git diff --output=x.patch a b").code === 2);
 check("developer : MultiEdit et NotebookEdit bornés comme Write", write("developer", ".claude/x", "MultiEdit").code === 2 && run({ agent_type: "developer", tool_name: "NotebookEdit", tool_input: { notebook_path: "docs/architecture/n.ipynb" } }).code === 2 && write("developer", "src/x.js", "MultiEdit").code === 0);
 check("developer : remontée de dossier vers les specs refusée", write("developer", "openspec/changes/../specs/x/spec.md").code === 2);
 check("chemin avec deux-points refusé (flux NTFS)", write("developer", ".claude::$INDEX_ALLOCATION/settings.json").code === 2 && write("developer", "src/a.txt:flux").code === 2 && write("qa-engineer", "tests/a.txt:flux").code === 2);
