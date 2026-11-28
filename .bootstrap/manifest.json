@@ -68,8 +68,7 @@
     "actionsCreditNote": "sans objet (dépôt public)",
     "keep": [
       ".bootstrap/checks.json",
-      "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md",
-      "docs/workflow.md"
+      "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md"
     ],
     "date": "2026-10-31",
     "profiles": [
@@ -316,7 +315,7 @@
     },
     "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": {
       "sha256": "05b7bd19ec0f562487cb74a99de83dfb4242221182ef0b00152368a6cd3dc133",
-      "generated": "23f8149007d98ec8d5d1d1a89eb281f2de8cf9e37a771385a7f986f2e6825561",
+      "generated": "8c702a34c889d30af1608a843357a8bd8b75c93a859d2ecaf31474a9577ea126",
       "status": "kept"
     },
     "docs/architecture/arc42/01-introduction-et-objectifs.md": {
@@ -380,9 +379,9 @@
       "status": "created"
     },
     "docs/workflow.md": {
-      "sha256": "63f07846c76beea338d70d7ce362f4cb48039d870880e2705b1d663ffc21b647",
-      "generated": "e0c04a58be8f8f62d1c46af657034f4d1340281044e11354eb6eb74bd3e611ef",
-      "status": "kept"
+      "sha256": "695f1ced82a7bbf65ace6dffdcf94822e1e50ed066884d0aa20cf27c5cd8ec18",
+      "generated": "079233ee38425e8659dd2c37921648e380bdc296616040e87d823781195d79b4",
+      "status": "adopted"
     },
     "release-please-config.json": {
       "sha256": "65ce8956e7bb585d5188bbb7e6eb45fcb938621057fca78a091b0ce54e873353",
