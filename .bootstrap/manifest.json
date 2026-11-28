@@ -2,7 +2,7 @@
   "schema": 1,
   "plugin": {
     "name": "project-bootstrap",
-    "version": "0.1.21"
+    "version": "0.1.24"
   },
   "modules": [
     "core",
@@ -120,8 +120,8 @@
       "status": "created"
     },
     ".claude/agents/developer.md": {
-      "sha256": "cf18388adfa02cacbfac0ca86b80f4110be8127bd4eb7ec2785f48a0751aba57",
-      "generated": "cf18388adfa02cacbfac0ca86b80f4110be8127bd4eb7ec2785f48a0751aba57",
+      "sha256": "7b18388294d539c64a186126abd184d5fe863887bfce2bdfaeed096db9df53b7",
+      "generated": "7b18388294d539c64a186126abd184d5fe863887bfce2bdfaeed096db9df53b7",
       "status": "created"
     },
     ".claude/agents/devops-engineer.md": {
@@ -135,8 +135,8 @@
       "status": "created"
     },
     ".claude/agents/project-lead.md": {
-      "sha256": "0bcd7fa7fe815afe52dbc9850ec06b0686abc26aeefad796b5a751456d0a71ee",
-      "generated": "0bcd7fa7fe815afe52dbc9850ec06b0686abc26aeefad796b5a751456d0a71ee",
+      "sha256": "3d2adceaf4d727a154a0535a6234109681880a5e03c3e6097124fd67c289babc",
+      "generated": "3d2adceaf4d727a154a0535a6234109681880a5e03c3e6097124fd67c289babc",
       "status": "created"
     },
     ".claude/agents/qa-engineer.md": {
@@ -190,8 +190,8 @@
       "status": "created"
     },
     ".claude/skills/pr-readiness-review/SKILL.md": {
-      "sha256": "794f2f6cc218bca38ac753785f93aa78e3f334ee40f13ff59f8d16917d250551",
-      "generated": "794f2f6cc218bca38ac753785f93aa78e3f334ee40f13ff59f8d16917d250551",
+      "sha256": "cd0a2e95c04c160b884deb3a2a87366be640e388a56de7340a144e67cd853039",
+      "generated": "cd0a2e95c04c160b884deb3a2a87366be640e388a56de7340a144e67cd853039",
       "status": "created"
     },
     ".claude/skills/spec-review/SKILL.md": {
@@ -254,14 +254,19 @@
       "generated": "b68310887aa3079b830fa60a7bd7c233f966879958aed019ee0cab13df1064a5",
       "status": "created"
     },
+    ".github/workflows/project-status.yml": {
+      "sha256": "082907361a4715de3bf18169fcefba24618e85d038e8427dd306a865e15d177a",
+      "generated": "082907361a4715de3bf18169fcefba24618e85d038e8427dd306a865e15d177a",
+      "status": "created"
+    },
     ".github/workflows/release.yml": {
       "sha256": "86246623e4bdf6017b3a2c36e8dc6afc81c1221db1616032311df5631764399f",
       "generated": "86246623e4bdf6017b3a2c36e8dc6afc81c1221db1616032311df5631764399f",
       "status": "created"
     },
     ".gitignore": {
-      "sha256": "28c4a0abf868f83b8cfd57093e2a21a9d1a20753c4cc5b153720b14ec6d33d8b",
-      "generated": "e9e571edd71a732e006a483cd4aeffcb511bd60a1e77ee4031e0cd215c3314af",
+      "sha256": "565142f881be34c98dfe0c16e5ce929f355a2e8a21f4c4c2cbe355d26dc7ea1a",
+      "generated": "0fdd3e256f00078e712b777686ca9c57f4822450830475a0c112ac4a66cec7c8",
       "status": "merged"
     },
     ".release-please-manifest.json": {
@@ -300,9 +305,9 @@
       "status": "created"
     },
     "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.md": {
-      "sha256": "38026d669a1b0f73939a96ab9cfd0ec02fbbdcb98c01c06d89d50eb23fc3ddbc",
-      "generated": "38026d669a1b0f73939a96ab9cfd0ec02fbbdcb98c01c06d89d50eb23fc3ddbc",
-      "status": "created"
+      "sha256": "6c2d1e5351d4262821c593b6815dc46d2b218154156711e63d584226cd1976d8",
+      "generated": "4f646ee58188bac018191163a5226cf37ed4d673fff7a53e19c737da8600a3bf",
+      "status": "reconciled"
     },
     "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.rules.ts": {
       "sha256": "c75cc4829c87a5c5a2e81db9b5b38cb514ea0d3f4d00944d6f49ae3b543202e9",
@@ -375,7 +380,7 @@
       "status": "created"
     },
     "docs/workflow.md": {
-      "sha256": "e22f22d69d8c90a27b997b3eb90cc066a30d0c9c24c5c3b1aac03ecf60964dbe",
+      "sha256": "63f07846c76beea338d70d7ce362f4cb48039d870880e2705b1d663ffc21b647",
       "generated": "e0c04a58be8f8f62d1c46af657034f4d1340281044e11354eb6eb74bd3e611ef",
       "status": "kept"
     },
