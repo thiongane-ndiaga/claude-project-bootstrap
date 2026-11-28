@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.24](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.23...v0.1.24) (2026-11-28)
+
+
+### Features
+
+* **skill:** give governance files a proposal procedure ([#187](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/187)) ([f61e130](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/f61e130ec3ee9ccfd3cd2116c83735c26ee6b300))
+
 ## [0.1.23](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.22...v0.1.23) (2026-11-16)
 
 
