@@ -12,6 +12,8 @@ files: ["skills/project-bootstrap/assets/modules/agent-profiles/**", "skills/pro
 
 Accepté. Complète ARCH-012, ARCH-013 et ARCH-014, sans en amender aucun ; cite ARCH-016 sans le modifier.
 
+Complété par [ARCH-021](./ARCH-021-message-de-refus-du-shell-pour-un-chemin-de-gouvernance.md) (message de refus du shell pour un chemin de gouvernance) pour la décision 4.
+
 ## Context
 
 Avec `agent-profiles`, la table `PROFILES` de `.claude/hooks/profile-guard.mjs` interdit à `developer` les fichiers et dossiers de gouvernance (`writeExcept`, ligne 140) : `.archgate/`, `.bootstrap/`, `.claude/`, `.git/`, `.githooks/`, `.github/`, `.release-please-manifest.json`, `agents.md`, `claude.md`, `docs/architecture/`, `docs/workflow.md`, `openspec/changes/archive/`, `openspec/config.yaml`, `openspec/config.yml`, `openspec/schemas/`, `openspec/specs/`, `release-please-config.json` (casse ignorée, lignes 207-209). Les autres profils écrivent dans `docs/architecture/` (`architect`, ligne 114), `tests/` et `test/` (`qa-engineer`, ligne 121), `openspec/changes/` (`business-analyst`, ligne 142 ; ce préfixe, comparé en tenant compte de la casse, ligne 211, couvre aussi `openspec/changes/archive/`) ; `project-lead` n'écrit nulle part (ligne 149) et son shell est réduit au pilotage (ligne 150). `CLAUDE.md`, `AGENTS.md`, `docs/workflow.md`, `.claude/`, `.github/`, `.githooks/`, `.archgate/`, `openspec/config.*`, `openspec/schemas/` et les fichiers release-please n'ont donc aucun rédacteur parmi les profils.
