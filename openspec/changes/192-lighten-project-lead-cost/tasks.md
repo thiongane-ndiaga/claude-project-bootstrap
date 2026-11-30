@@ -2,7 +2,7 @@
 
 ## 0. Préalable
 
-- [ ] 0.1 ARCH-021 (décisions 1 à 4, message du hook) est accepté par l'utilisateur (statut « Proposé » aujourd'hui) ; la section Compliance d'ARCH-021 place la mise à jour d'arc42 après l'archivage ; vérifier : le statut de l'ADR n'est plus « Proposé ». Sans cet accord, `/opsx:apply` ne démarre pas.
+- [x] 0.1 ARCH-021 (décisions 1 à 4, message du hook) est accepté par l'utilisateur (statut « Proposé » aujourd'hui) ; la section Compliance d'ARCH-021 place la mise à jour d'arc42 après l'archivage ; vérifier : le statut de l'ADR n'est plus « Proposé ». Sans cet accord, `/opsx:apply` ne démarre pas.
 
 ## 1. Hook : message de refus pour un chemin de gouvernance
 
