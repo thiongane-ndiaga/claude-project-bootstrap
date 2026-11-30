@@ -36,9 +36,9 @@ Cette section ne se traite pas par `/opsx:apply` : `architect` la fait après `o
 
 ## 6. Contrôles
 
-- [ ] 6.1 `node .bootstrap/run-checks.mjs` renvoie 0.
-- [ ] 6.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 6.3 `openspec validate --all --strict --no-interactive` renvoie 0.
+- [x] 6.1 `node .bootstrap/run-checks.mjs` renvoie 0.
+- [x] 6.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 6.3 `openspec validate --all --strict --no-interactive` renvoie 0.
 - [ ] 6.4 La PR (`Closes #192`) cite les ADR du proposal et indique que `.claude/hooks/profile-guard.mjs`, `.claude/agents/*.md` et `.bootstrap/base` de ce dépôt ne sont pas modifiés par ce changement (ils le seront par une phase 5 ou par la procédure de proposition, avec la trace d'origine).
 
 ## Workflow follow-up
