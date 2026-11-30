@@ -3036,6 +3036,31 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     }
   }
 
+  // accord explicite avant un merge (#192, design D7) : aucune règle de permission générée pour push, PR ni merge ; pitfall consigné
+  {
+    const RULE = /git\s+push|gh\s+pr\s+(create|merge)/i;
+    const rulesOf = (settings) => {
+      const strings = [];
+      const walk = (value) => (Array.isArray(value) ? value.forEach(walk) : value && typeof value === "object" ? Object.values(value).forEach(walk) : typeof value === "string" && strings.push(value));
+      for (const key of ["allow", "ask", "deny"]) walk(settings.permissions?.[key]);
+      walk(settings.autoMode);
+      return strings.filter((s) => RULE.test(s));
+    };
+    check("contrôle du test : une règle sur git push, gh pr create ou gh pr merge est détectée dans allow, ask, deny et autoMode", ["allow", "ask", "deny"].every((k) => rulesOf({ permissions: { [k]: ["Bash(git push*)"] } }).length === 1) && rulesOf({ autoMode: { allow: ["gh pr merge 5"] } }).length === 1 && rulesOf({ permissions: { allow: ["Bash(gh pr create:*)"] } }).length === 1 && rulesOf({ permissions: { allow: ["Bash(git status)"] } }).length === 0);
+    for (const [lang, extra] of LANGS) {
+      const r = gen([...full, "dependabot"], extra);
+      const found = rulesOf(JSON.parse(txt(r, ".claude/settings.json")));
+      check(`réglages générés (${lang}, tous les modules) : aucune règle de permission sur git push, gh pr create ni gh pr merge`, found.length === 0, found.join(" | "));
+    }
+    const pitfalls = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
+    const bullets = pitfalls.split("\n").filter((l) => l.startsWith("- "));
+    const WORDS = ["merge", "accord explicite", "push", "mode auto", "non éprouvé", "aucune règle de permission", "claude.md", "arch-020", "2026-11-29"];
+    const bullet = bullets.find((l) => WORDS.every((w) => l.toLowerCase().includes(w)));
+    check("pitfalls.md : une puce consigne l'accord explicite avant un merge, le push en mode auto non éprouvé et l'absence de règle de permission", !!bullet, WORDS.filter((w) => !bullets.some((l) => l.toLowerCase().includes(w))).join(", "));
+    check("pitfalls.md : la puce de gh repo create --push est conservée, distincte de la nouvelle", bullets.some((l) => l.includes("gh repo create --push") && l.includes("`!`") && l !== bullet));
+    check("pitfalls.md : plus de « changement de hook non décidé », note des commandes longues « constatée, non reproduite »", !/non décidé/.test(pitfalls) && /constatée, non reproduite/.test(pitfalls));
+  }
+
   // pr-readiness-review : détection (skill de lecture seule)
   const PR = {
     fr: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /sans tenir compte de la casse/, /depuis la racine du dépôt/, /`docs\/architecture\/`, `openspec\/specs\/` et `openspec\/changes\/archive\/`/, /manquant/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/, /premier segment du chemin/, /`skills\/…\/templates\/\.claude\/agents\/x\.md`/], origins: [/proposition appliquée par l'utilisateur/, /phase 5 du plugin/, /session sans agent principal/, /`openspec update`/, /écriture d'Archgate/, /PR Dependabot/, /PR de release-please/] },
