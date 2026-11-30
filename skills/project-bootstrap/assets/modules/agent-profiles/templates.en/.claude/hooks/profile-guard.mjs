@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 // (its agent_type is its own): list only agents already bounded by their own frontmatter and without the Agent tool.
 // writeExcept: the profile writes everywhere except under these entries (folder ending with "/", otherwise exact file), case-insensitively; shellOpen: unbounded shell.
 // namedAgents: types the profile may launch with a name equal to the type (teammate named like its profile); skillsOpen: unbounded skills;
-// shellHint: sentence appended to a shell refusal.
+// shellHint: sentence appended to a shell refusal; replaced by GOVERNANCE_MESSAGE when the command cites a governance file (see below).
 // project-lead's gh pilot commands: issue or PR write verb, tokens from read-only-bash.mjs's closed set,
 // a straight-quoted string only as the value of --title, -t or --subject (no $, backtick or quote: no substitution),
 // --body-file and -F with a relative path without "..", dangerous options refused.
@@ -108,6 +108,27 @@ function forkedSkill(name, root) {
 const QUALITY_GATE = /^node \.claude[\\/]hooks[\\/]quality-gate\.mjs$/;
 const RUN_CHECKS = /^node \.bootstrap[\\/]run-checks\.mjs$/;
 const REVIEW_CONTEXT = /^archgate review-context( --(staged|run-checks|verbose|strict|base( [\w./-]+)?|domain [\w-]+))*$/;
+
+// Governance files with no profile writer (ARCH-020, decision 1), lowercase; a folder ends with "/".
+// List distinct from developer.writeExcept (which also holds paths with a writer): it only picks the sentence of a shell refusal.
+const GOVERNANCE = ["claude.md", "agents.md", "docs/workflow.md", ".claude/", ".github/", ".githooks/", ".archgate/", "openspec/config.yaml", "openspec/config.yml", "openspec/schemas/", "release-please-config.json", ".release-please-manifest.json"];
+const GOVERNANCE_MESSAGE =
+  "This command cites a governance file: if it writes it, do not delegate it to developer; have developer write a patch under .proposals/ for the user to apply. Otherwise, delegate it to developer or ask the user.";
+// Command tokens: whitespace, quotes, = > < | ; & ( ) , and ":" inside an option (-Path:CLAUDE.md) as separators;
+// lowercase, backslashes changed to "/", leading "./" removed. Equality or token prefix, never a substring; a choice of sentence, not a right.
+function commandTokens(command) {
+  return command
+    .split(/[\s"'=<>|;&(),]+/u)
+    .flatMap((token) => (token.startsWith("-") ? token.split(":") : [token]))
+    .map((token) => token.toLowerCase().replace(/\\/g, "/").replace(/^\.\//, ""))
+    .filter(Boolean);
+}
+function citesGovernance(command) {
+  const tokens = commandTokens(command);
+  const folder = (entry, token) => token === entry.slice(0, -1) || token.startsWith(entry);
+  if (tokens[0] === "git" && tokens[1] === "apply" && tokens.some((token) => token.startsWith(".proposals/"))) return true;
+  return tokens.some((token) => GOVERNANCE.some((entry) => (entry.endsWith("/") ? folder(entry, token) : token === entry)));
+}
 
 const PROFILES = {
   architect: {
@@ -231,7 +252,7 @@ try {
     if (!profile.shellOpen && !profile.shell.some((match) => (typeof match === "function" ? match(command) : match.test(command)))) {
       const readOnly = path.join(path.dirname(fileURLToPath(import.meta.url)), "read-only-bash.mjs");
       const res = spawnSync(process.execPath, [readOnly], { input: raw, encoding: "utf8" });
-      if (res.status !== 0) deny((res.stderr.trim() || `command refused "${command}"`) + (profile.shellHint ? " " + profile.shellHint : ""));
+      if (res.status !== 0) deny((res.stderr.trim() || `command refused "${command}"`) + (profile.shellHint ? " " + (citesGovernance(command) ? GOVERNANCE_MESSAGE : profile.shellHint) : ""));
     }
   }
 } catch (err) {
