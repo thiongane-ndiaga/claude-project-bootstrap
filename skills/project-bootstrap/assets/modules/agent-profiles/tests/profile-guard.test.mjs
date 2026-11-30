@@ -244,7 +244,7 @@ const governanceCases = {
   stuck: ["rm ./CLAUDE.md", "rm .\\.github\\x", "rm CLAUDE.md;", "echo x >CLAUDE.md", "Set-Content CLAUDE.md x", "rm .claude/settings.json", "rm .github/workflows/ci.yml", "git apply .proposals/x.patch"],
   generic: [
     "rm docs/architecture/adrs/x.md", "rm openspec/specs/x/spec.md", "rm .bootstrap/x", "rm .proposals/x/b/.claude/settings.json", "rm .proposals/x.patch", "rm src/.claude/x",
-    "rm .claudeignore", "rm .github-x", "rm CLAUDE.md.bak", "rm xCLAUDE.md", "rm C:/r/CLAUDE.md", "rm x", "git push", "gh api repos/x",
+    "rm .claudeignore", "rm .github-x", "rm CLAUDE.md.bak", "rm xCLAUDE.md", "rm C:/r/CLAUDE.md", "rm x", "git push", "gh api repos/x", "Set-Content x y", "git commit -m x",
   ],
 };
 const detections = {};
