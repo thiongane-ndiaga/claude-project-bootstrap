@@ -16,8 +16,8 @@
 - [x] 2.1 `tests/scaffold.test.mjs` (en premier, doit échouer) : assertions sur `project-lead.md` et `developer.md`, français et anglais, avec les mots-clés exacts du design D5 : section « Brief borné » (`## Bounded brief`) de `project-lead.md` (état précis, rapport en un seul message, relecture du dépôt par `git log`, `git status` et `tasks.md`, découpe d'une tâche qui dépasse la limite de tours, aucun mot « commit ») ; `developer.md` (commits petits et fréquents, aucune modification non commitée avec `.proposals/` dans la même ligne, état précis, un seul message) ; `developer.md` garde « un commit atomique par tâche » ; parité des blocs `@@module` et des commandes citées ; vérifier : l'assertion échoue sur le texte d'avant.
 - [x] 2.2 `templates/.claude/agents/project-lead.md` : section « Brief borné » (consignes d'envoi du brief : état précis et rapport unique pour tout agent ; relecture du dépôt ; découpe d'une tâche trop longue, selon design D5), hors des blocs de module, sans mot « commit », sans citer `read-only-bash.mjs` ; vérifier : `Grep` des mots-clés ajoutés et le test 2.1 en français.
 - [x] 2.3 `templates.en/.claude/agents/project-lead.md` : même contenu en anglais, mêmes marqueurs ; vérifier : parité.
-- [ ] 2.4 `templates/.claude/agents/developer.md` : paragraphe de travail borné après « Méthode » (design D5) ; vérifier : `Grep` des mots-clés et des phrases existantes (« commit atomique », « ne publies ni issue »).
-- [ ] 2.5 `templates.en/.claude/agents/developer.md` : même contenu en anglais ; vérifier : parité et test 2.1 en anglais.
+- [x] 2.4 `templates/.claude/agents/developer.md` : paragraphe de travail borné après « Méthode » (design D5) ; vérifier : `Grep` des mots-clés et des phrases existantes (« commit atomique », « ne publies ni issue »).
+- [x] 2.5 `templates.en/.claude/agents/developer.md` : même contenu en anglais ; vérifier : parité et test 2.1 en anglais.
 
 ## 3. Documentation du plugin
 
