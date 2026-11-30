@@ -26,7 +26,7 @@
 
 ## 4. Instantanés
 
-- [ ] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs`, puis relire `git diff tests/snapshots/` ; vérifier : seuls les instantanés qui contiennent `agent-profiles` changent (`agent-profiles`, `agent-profiles-main`, `agent-profiles-optional`, `advisor`, `advisor-on`, `full`, `full-en`, `full-public` au plus) ; tout autre instantané qui bouge est une erreur.
+- [x] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs`, puis relire `git diff tests/snapshots/` ; vérifier : seuls les instantanés qui contiennent `agent-profiles` changent (`agent-profiles`, `agent-profiles-main`, `agent-profiles-optional`, `advisor`, `advisor-on`, `full`, `full-en`, `full-public` au plus) ; tout autre instantané qui bouge est une erreur.
 
 ## 5. Après l'archivage (hors `/opsx:apply`)
 
