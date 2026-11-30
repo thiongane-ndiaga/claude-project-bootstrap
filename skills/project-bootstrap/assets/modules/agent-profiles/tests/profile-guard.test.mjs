@@ -248,7 +248,7 @@ const governanceCases = {
   ],
 };
 const detections = {};
-for (const lang of ["fr"]) {
+for (const lang of ["fr", "en"]) {
   const tag = `[${lang}]`;
   const dir = path.join(mkdtempSync(path.join(tmpdir(), `pb-gov-${lang}-`)), "projet");
   mkdirSync(path.join(dir, ".claude", "hooks"), { recursive: true });
