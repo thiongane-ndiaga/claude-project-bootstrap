@@ -321,7 +321,7 @@ if (detections.fr && detections.en) {
 }
 
 // outils MCP (#143) : classement par le nom, défaut fermé
-const mcp =(agent, tool) => run({ agent_type: agent, tool_name: tool, tool_input: {} });
+const mcp = (agent, tool) => run({ agent_type: agent, tool_name: tool, tool_input: {} });
 check("MCP : outils de lecture permis", ["mcp__plugin_github_github__get_file_contents", "mcp__plugin_github_github__issue_read", "mcp__plugin_github_github__list_issues", "mcp__plugin_github_github__search_code", "mcp__claude_ai_Claude_Docs__read", "mcp__plugin_github_github__pull_request_read", "mcp__x__get"].every((t) => mcp("project-lead", t).code === 0));
 check("MCP : outils d'écriture refusés", ["mcp__plugin_github_github__issue_write", "mcp__plugin_github_github__merge_pull_request", "mcp__plugin_github_github__create_pull_request", "mcp__claude-in-chrome__navigate", "mcp__claude-in-chrome__computer"].every((t) => mcp("project-lead", t).code === 2));
 check("MCP : préfixes et suffixes de lecture trompeurs refusés", ["mcp__plugin_github_github__mark_all_notifications_read", "mcp__docs__find_and_replace", "mcp__x__get_or_create_label", "mcp__sql__run_query", "mcp__sql__query", "mcp__x__getaway_x", "mcp__x__checkout_branch", "mcp__x__listen_x", "mcp__x__readwrite_x", "mcp__x__search_and_replace"].every((t) => mcp("project-lead", t).code === 2));
