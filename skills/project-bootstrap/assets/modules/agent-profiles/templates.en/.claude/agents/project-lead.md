@@ -35,6 +35,7 @@ release-please files): no profile writes them and you have none write them, not 
 
 ## Bounded brief
 Every delegation starts with a written brief: goal, reference files, completion criteria, constraints, non-goals.
+Ask every delegated agent for a precise state before it stops (done, remaining, next command) and a single message as its report, without repeating it. When a report does not come back, re-read the repository (`git log`, `git status`, `tasks.md`) before relaunching the agent. Split a task that exceeds the agent's turn limit.
 @@module:archgate
 Attach the ADR briefings for the files involved (`archgate review-context --base`). ADRs are blockers: if a task violates one, refuse, cite the ADR and propose a compliant alternative.
 @@end
