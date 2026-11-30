@@ -3060,7 +3060,7 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     const bullet = bullets.find((l) => WORDS.every((w) => l.toLowerCase().includes(w)));
     check("pitfalls.md : une puce consigne l'accord explicite avant un merge, le push en mode auto non éprouvé et l'absence de règle de permission", !!bullet, WORDS.filter((w) => !bullets.some((l) => l.toLowerCase().includes(w))).join(", "));
     check("pitfalls.md : la puce de gh repo create --push est conservée, distincte de la nouvelle", bullets.some((l) => l.includes("gh repo create --push") && l.includes("`!`") && l !== bullet));
-    check("pitfalls.md : plus de « changement de hook non décidé », note des commandes longues « constatée, non reproduite »", !/non décidé/.test(pitfalls) && /constatée, non reproduite/.test(pitfalls));
+    check("pitfalls.md : plus de « changement de hook non décidé », note des commandes longues « constatée et reproduite »", !/non décidé/.test(pitfalls) && /Commande longue d'un sous-agent (constatée et reproduite/.test(pitfalls) && !/non reproduite/.test(pitfalls));
   }
 
   // pr-readiness-review : détection (skill de lecture seule)
