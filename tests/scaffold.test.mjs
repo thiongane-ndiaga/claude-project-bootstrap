@@ -3024,6 +3024,8 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
       check(`project-lead (${lang}) : la section « ${k.title.slice(3)} » ne demande aucun commit`, start >= 0 && !/commit/.test(section));
       const low = dv.toLowerCase();
       check(`developer (${lang}) : commits petits et fréquents, commit atomique par tâche conservé, état précis, rapport unique`, k.dev.every((w) => low.includes(w)), k.dev.filter((w) => !low.includes(w)).join(", "));
+      check(`developer (${lang}) : la puce d'origine garde le commit atomique par tâche en Conventional Commits`, low.split("
+").some((l) => l.startsWith("- ") && l.includes(k.dev[1]) && l.includes("conventional commits")));
       check(`developer (${lang}) : la consigne d'arrêt exclut .proposals/ des modifications à commiter (même ligne)`, low.split("\n").some((l) => l.includes(k.devLine) && l.includes(".proposals/")));
       // parité des modèles : mêmes marqueurs @@module et mêmes commandes citées, français et anglais
       for (const name of ["project-lead", "developer"]) {
