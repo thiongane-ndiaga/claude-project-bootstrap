@@ -68,7 +68,7 @@ Décision de l'utilisateur (niveau 4) : le plugin ne documente ni n'écrit aucun
 |---|---|
 | `developer` à 60 tours | Hors périmètre : la valeur est dans une exigence et dans `pitfalls.md` ; les consignes atténuent l'arrêt |
 | Rapports envoyés deux fois qui ne remontent pas | Consigne du rapport unique (D5) et relecture du dépôt par `project-lead` |
-| Commande longue (`quality-gate` > 3 minutes, passée en arrière-plan à 180 s, attente d'une notification) | Une note dans `pitfalls.md`, « constatée, non reproduite » ; aucune consigne dont le mécanisme n'est pas établi |
+| Commande longue (`quality-gate` > 3 minutes, passée en arrière-plan à 180 s, attente d'une notification) | Une note dans `pitfalls.md`, « constatée et reproduite en session de revue » (commande de 600 s de délai maximal passée en arrière-plan après 180 s, puis notification) ; aucune règle n'en découle, aucune consigne dont le mécanisme n'est pas établi |
 | Fichier temporaire écrit dans le dépôt par un agent à qui c'était interdit | Hors périmètre : profil et outil inconnus ; le dossier temporaire du système est hors du projet et refusé par `Write` à `developer` ; à reproduire avant une règle |
 | Refus du classificateur « pour un push » | Prémisse corrigée (D7) : documentation officielle, push non bloqué par défaut, merge soumis à l'accord ; cause non établie pour un push ; aucune règle de permission documentée ni écrite (décision de l'utilisateur) |
 
