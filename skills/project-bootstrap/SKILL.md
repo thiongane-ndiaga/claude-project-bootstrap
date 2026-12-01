@@ -37,7 +37,7 @@ Sans `agent-profiles`, les agents générés dépendent des modules : `spec-revi
 | resté tel que généré (empreinte du manifeste) | remplacé par le modèle actuel (ex. `ci.yml` quand on ajoute un module) |
 | `.gitignore`, `.gitattributes`, `.claude/settings.json`, `.archgate/config.json` | **fusionné** avec l'existant : règles ajoutées, clés et tableaux réunis, rien retiré |
 | modifié par le projet, ou déjà présent sans manifeste | **conflit** signalé (code 3), diff avec `--diff`, jamais écrasé |
-| listé dans `keep` de `bootstrap.json` | conservé et consigné ; retiré de `keep` : fusion à trois voies si base, sinon conflit jusqu'à `--adopt` |
+| listé dans `keep` de `bootstrap.json` | conservé et consigné ; retiré de `keep` : fusion à trois voies si base, sinon conflit jusqu'à `--adopt` ou jusqu'à ce que le fichier égale le modèle |
 
 - **Ajouter un module** : relance avec `modules` complété ; seuls les fichiers du module sont créés, les fichiers non modifiés sont mis à jour, les personnalisés restent intacts. Retrait d'un module non géré (fichiers à supprimer à la main).
 - **Dépôt déjà équipé** (CI, linter, `CLAUDE.md`, formulaires) : pour chaque conflit, propose conserver (`keep`), remplacer ou fusionner à la main, et consigne la décision dans `keep`. Ne duplique pas une CI existante : propose de brancher les commandes du projet dans `.bootstrap/checks.json`.
