@@ -924,14 +924,23 @@ check("visibilité invalide refusée", run({ ...base, visibility: "internal", mo
     // replis : base absente, base altérée, git indisponible
     const noBase = fresh();
     editTop(noBase);
+    const noBaseText = read(noBase, WF);
     rmSync(path.join(noBase, ...baseOf(WF).split("/")));
     const nb = runScript(p2.script, ["--update", "--target", noBase]);
-    check("repli : base absente -> conflit, fichier intact, pas signalée invalide", nb.res.status === 3 && nb.report.conflicts.includes(WF) && !nb.report.baseInvalid.includes(WF));
+    check("repli : base absente -> conflit, fichier intact, pas signalée invalide", nb.res.status === 3 && nb.report.conflicts.includes(WF) && !nb.report.baseInvalid.includes(WF) && read(noBase, WF) === noBaseText, JSON.stringify(nb.report));
     const badBase = fresh();
     editTop(badBase);
+    const badBaseText = read(badBase, WF);
     writeFileSync(path.join(badBase, ...baseOf(WF).split("/")), "base altérée\n");
     const bb = runScript(p2.script, ["--update", "--target", badBase]);
-    check("repli : base altérée -> conflit et baseInvalid", bb.res.status === 3 && bb.report.conflicts.includes(WF) && bb.report.baseInvalid.includes(WF));
+    check("repli : base altérée -> conflit et baseInvalid, fichier intact", bb.res.status === 3 && bb.report.conflicts.includes(WF) && bb.report.baseInvalid.includes(WF) && read(badBase, WF) === badBaseText, JSON.stringify(bb.report));
+    // base altérée, modèle inchangé : la règle customized précède le contrôle de la base (#181)
+    const badBaseSame = fresh();
+    editTop(badBaseSame);
+    const badBaseSameText = read(badBaseSame, WF);
+    writeFileSync(path.join(badBaseSame, ...baseOf(WF).split("/")), "base altérée\n");
+    const bs = runScript(p1.script, ["--update", "--target", badBaseSame]);
+    check("repli : base altérée, modèle inchangé -> customized, fichier intact, ni baseInvalid ni conflits, base réécrite avec le modèle", bs.res.status === 0 && bs.report.customized.includes(WF) && !bs.report.baseInvalid.includes(WF) && !bs.report.conflicts.includes(WF) && read(badBaseSame, WF) === badBaseSameText && read(badBaseSame, baseOf(WF)) === read(fresh(), WF), JSON.stringify(bs.report));
     const noGit = fresh();
     editTop(noGit);
     const noGitUp = runScript(p2.script, ["--update", "--target", noGit], { ...process.env, PATH: "", Path: "" });
@@ -1062,6 +1071,17 @@ check("visibilité invalide refusée", run({ ...base, visibility: "internal", mo
       check("retrait de keep : --adopt consigne le fichier (adopted, base = modèle actuel)", nfAdopt.res.status === 0 && nfAdopt.report.adopted.includes(WF) && entry(noBaseFirst).status === "adopted" && exists(noBaseFirst, baseOf(WF)), JSON.stringify(nfAdopt.report));
       const nfAgain = runScript(p2.script, ["--update", "--target", noBaseFirst]);
       check("retrait de keep : après adoption, le modèle change -> fusion à trois voies, conflit (code 3), fichier jamais écrasé", nfAgain.res.status === 3 && nfAgain.report.conflicts.includes(WF) && !nfAgain.report.reconciled.includes(WF) && !nfAgain.report.baseInvalid.includes(WF) && read(noBaseFirst, WF) === "# Workflow existant\n", JSON.stringify(nfAgain.report));
+
+      // fichier sans base dont le contenu égale le modèle, retiré de keep : identical, base écrite (#181)
+      const noBaseEq = path.join(mkdir("pb-3w-fk3-"), "repo");
+      mkdirSync(path.join(noBaseEq, "docs"), { recursive: true });
+      const modelText = read(fresh(), WF);
+      writeFileSync(path.join(noBaseEq, ...WF.split("/")), modelText);
+      runScript(p1.script, ["--config", keepCfg(), "--target", noBaseEq]);
+      const eqMtime = statSync(path.join(noBaseEq, ...WF.split("/"))).mtimeMs;
+      const eq = runScript(p1.script, ["--update", "--target", noBaseEq, "--config", freeCfg()]);
+      check("retrait de keep : sans base, fichier identique au modèle -> identical, hors conflits, non réécrit", eq.res.status === 0 && eq.report.identical.includes(WF) && !eq.report.conflicts.includes(WF) && read(noBaseEq, WF) === modelText && statSync(path.join(noBaseEq, ...WF.split("/"))).mtimeMs === eqMtime, JSON.stringify(eq.report));
+      check("retrait de keep : sans base, fichier identique au modèle -> entrée created, base écrite avec le modèle", entry(noBaseEq).status === "created" && entry(noBaseEq).sha256 === sha(modelText) && exists(noBaseEq, baseOf(WF)) && read(noBaseEq, baseOf(WF)) === modelText, JSON.stringify(entry(noBaseEq)));
 
       // retrait avec modèle inchangé : customized, entrée intacte
       const sameModel = keptProject();
