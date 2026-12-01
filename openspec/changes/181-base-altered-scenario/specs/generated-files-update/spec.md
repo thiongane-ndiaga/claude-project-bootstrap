@@ -4,7 +4,7 @@
 Si un fichier est modifié, que son modèle a changé et que sa base est absente, invalide ou que l'outil de fusion est indisponible, échoue ou est interrompu, le générateur SHALL le traiter comme avant l'introduction de la base : conflit signalé, jamais d'écrasement. Une base présente mais invalide SHALL alors être signalée sous `baseInvalid`. Si le modèle est inchangé, le fichier est `customized` et sa base est réécrite, sans signalement (sauf fichier retiré de `keep` sans base).
 
 #### Scenario: Base absente
-- **WHEN** un fichier est modifié, son modèle a changé et sa base n'existe pas
+- **WHEN** un fichier non fusionné par lignes ou JSON est modifié, son modèle a changé et sa base n'existe pas
 - **THEN** le fichier est listé dans `conflicts`, reste intact, et n'est pas listé dans `baseInvalid`
 
 #### Scenario: Base altérée
@@ -16,7 +16,7 @@ Si un fichier est modifié, que son modèle a changé et que sa base est absente
 - **THEN** le fichier est listé dans `customized` et reste intact, la base est réécrite avec le contenu actuel du modèle, et il n'est listé ni dans `baseInvalid` ni dans `conflicts`
 
 #### Scenario: Outil de fusion indisponible
-- **WHEN** `git` n'est pas disponible au moment de la mise à jour
+- **WHEN** un fichier non fusionné par lignes ou JSON est modifié, son modèle a changé, sa base est valide et `git` n'est pas disponible au moment de la mise à jour
 - **THEN** le fichier est listé dans `conflicts` et reste intact
 
 ### Requirement: Fichier retiré de keep réconcilié
