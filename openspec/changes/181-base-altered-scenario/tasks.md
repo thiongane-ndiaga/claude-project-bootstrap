@@ -20,8 +20,8 @@ La spec en vigueur n'est jamais éditée directement : elle est mise à jour par
 
 ## 4. Contrôles d'ensemble
 
-- [ ] 4.1 `node .bootstrap/run-checks.mjs` passe (tests de comportement, matrice, état).
-- [ ] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 4.1 `node .bootstrap/run-checks.mjs` passe (tests de comportement, matrice, état).
+- [x] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
 
 ## Workflow follow-up
 
