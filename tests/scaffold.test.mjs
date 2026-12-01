@@ -3037,6 +3037,7 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     check("SKILL.md phase 5 : developer lance --update, --config <copie> ou --update --adopt sur brief, après accord explicite sur la simulation et le diff", /`developer`/.test(phase5) && /`--update`, `--config <copie>` ou `--update --adopt`/.test(phase5) && /accord explicite de l'utilisateur sur la simulation/.test(phase5) && /relecture du diff/.test(phase5), phase5.slice(0, 200));
     check("SKILL.md phase 5 : migrate.mjs --apply reste lancé par l'utilisateur, jamais par un profil", /Avec `agent-profiles`, `--apply` est lancé par l'utilisateur, jamais par un profil/.test(phase5));
     check("SKILL.md phase 5 : baseInvalid sous la condition « modèle a changé », sortie du conflit sans base par --adopt ou par l'égalité au modèle (#181)", /`baseInvalid` liste[^;\n]*dont le modèle a changé/.test(phase5) && /conflit jusqu'à `--adopt` ou jusqu'à ce que le fichier égale le modèle/.test(phase5));
+    check("SKILL.md : tableau des cas, fichier retiré de keep sans base -> conflit jusqu'à --adopt ou jusqu'à ce que le fichier égale le modèle (#181)", /retiré de `keep` : fusion à trois voies si base, sinon conflit jusqu'à `--adopt` ou jusqu'à ce que le fichier égale le modèle/.test(skillText));
     check("SKILL.md : aucune citation de ARCH-020 (le skill est lu dans des projets qui n'ont pas cet ADR)", !/ARCH-020/.test(skillText));
   }
 
