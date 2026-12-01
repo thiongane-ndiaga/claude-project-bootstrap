@@ -3,7 +3,7 @@
 import "./tmp-root.mjs"; // dossier temporaire propre à l'exécution, supprimé à la sortie
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, realpathSync, statSync, rmSync, symlinkSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, realpathSync, statSync, rmSync, symlinkSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -1078,9 +1078,12 @@ check("visibilité invalide refusée", run({ ...base, visibility: "internal", mo
       const modelText = read(fresh(), WF);
       writeFileSync(path.join(noBaseEq, ...WF.split("/")), modelText);
       runScript(p1.script, ["--config", keepCfg(), "--target", noBaseEq]);
-      const eqMtime = statSync(path.join(noBaseEq, ...WF.split("/"))).mtimeMs;
+      const eqFile = path.join(noBaseEq, ...WF.split("/"));
+      const past = new Date("2000-01-01T00:00:00Z");
+      utimesSync(eqFile, past, past);
+      check("retrait de keep : sans base, fichier identique au modèle -> état de départ : pas de base, entrée kept", !exists(noBaseEq, baseOf(WF)) && entry(noBaseEq).status === "kept", JSON.stringify(entry(noBaseEq)));
       const eq = runScript(p1.script, ["--update", "--target", noBaseEq, "--config", freeCfg()]);
-      check("retrait de keep : sans base, fichier identique au modèle -> identical, hors conflits, non réécrit", eq.res.status === 0 && eq.report.identical.includes(WF) && !eq.report.conflicts.includes(WF) && read(noBaseEq, WF) === modelText && statSync(path.join(noBaseEq, ...WF.split("/"))).mtimeMs === eqMtime, JSON.stringify(eq.report));
+      check("retrait de keep : sans base, fichier identique au modèle -> identical, hors conflits, non réécrit", eq.res.status === 0 && eq.report.identical.includes(WF) && !eq.report.conflicts.includes(WF) && read(noBaseEq, WF) === modelText && statSync(eqFile).mtimeMs === past.getTime(), JSON.stringify(eq.report));
       check("retrait de keep : sans base, fichier identique au modèle -> entrée created, base écrite avec le modèle", entry(noBaseEq).status === "created" && entry(noBaseEq).sha256 === sha(modelText) && exists(noBaseEq, baseOf(WF)) && read(noBaseEq, baseOf(WF)) === modelText, JSON.stringify(entry(noBaseEq)));
 
       // retrait avec modèle inchangé : customized, entrée intacte
