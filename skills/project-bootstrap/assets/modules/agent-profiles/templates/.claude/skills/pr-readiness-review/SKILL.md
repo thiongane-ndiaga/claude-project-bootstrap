@@ -15,10 +15,18 @@ Contrôle décrit dans `docs/workflow.md`. Tu ne modifies rien et tu n'utilises 
 @@end
 @@module:dependabot
 @@module:issue-source
-- Exception : une branche `dependabot/…` (titre `ci(deps): …`) n'a ni issue ni `Closes #N`.
+- Exception : une branche `dependabot/…` (titre `ci(deps): …`) ne suit pas `<type>/<issue>-<slug>` et n'a ni issue ni `Closes #N`.
 @@end
 @@module:jira-source
-- Exception : une branche `dependabot/…` (titre `ci(deps): …`) n'a ni issue ni `Refs <CLE-N>`.
+- Exception : une branche `dependabot/…` (titre `ci(deps): …`) ne suit pas `<type>/<CLE-N>-<slug>` et n'a ni issue ni `Refs <CLE-N>`.
+@@end
+@@end
+@@module:release
+@@module:issue-source
+- Exception : une branche `release-please--…` (titre `chore(main): release X.Y.Z`) ne suit pas `<type>/<issue>-<slug>` et n'a ni issue ni `Closes #N`.
+@@end
+@@module:jira-source
+- Exception : une branche `release-please--…` (titre `chore(main): release X.Y.Z`) ne suit pas `<type>/<CLE-N>-<slug>` et n'a ni issue ni `Refs <CLE-N>`.
 @@end
 @@end
 @@module:openspec
