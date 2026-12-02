@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.25](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.24...v0.1.25) (2026-12-02)
+
+
+### Features
+
+* lighten the project-lead cost with briefing instructions and a governance refusal message ([#202](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/202)) ([14291db](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/14291db5a9eff03c41a76853a9d791e86edafe21))
+
+
+### Bug Fixes
+
+* state the baseInvalid condition and the keep removal exit in the update spec ([#208](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/208)) ([95a4441](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/95a44417189b7b5c098800ad3feddeb6964f412c))
+
 ## [0.1.24](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.23...v0.1.24) (2026-11-28)
 
 
