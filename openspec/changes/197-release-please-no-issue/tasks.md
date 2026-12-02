@@ -1,0 +1,38 @@
+# Tasks
+
+## 1. Tests de génération (en premier, doivent échouer)
+
+- [ ] 1.1 `tests/scaffold.test.mjs`, près du bloc « exception de traçabilité » (l. 152-157), français puis anglais : avec `claude`, `github`, `archgate`, `openspec`, `release`, `docs/workflow.md`, ARCH-005 et `traceability-checker.md` contiennent `release-please--`, `chore(main): release X.Y.Z`, `<type>/<issue>-<slug>` et `Closes #N` ; avec `jiraSource: jira`, `<type>/<CLE-N>-<slug>` (`<KEY-N>` en anglais) et `Refs` ; sans `release`, aucun de ces fichiers ne contient `release-please--` ; avec `release` sans `dependabot`, aucun ne contient « dependabot » (sans casse) ; vérifier : les nouvelles assertions échouent avant 2.1 à 2.4 et le test existant l. 157 reste vert.
+- [ ] 1.2 `tests/scaffold.test.mjs`, près des tests de `pr-readiness-review` (l. 2234, 2803, 3090-3098), français puis anglais : avec `agent-profiles`, `github` et `release`, le skill cite `release-please--` (la recherche du seul mot « release-please » est inutile, il figure déjà dans les origines, design D5) ; sans `release`, il ne contient pas `release-please--` ; la puce `dependabot/…` cite `<type>/<issue>-<slug>` ; `traceability-checker.md` n'existe pas avec `agent-profiles` ; les sept origines admises restent vérifiées ; vérifier : les nouvelles assertions échouent avant 2.3.
+- [ ] 1.3 `tests/scaffold.test.mjs`, deux générations par langue (avec `agent-profiles`, où `pr-readiness-review` existe et `traceability-checker.md` non ; sans `agent-profiles`, où c'est l'inverse), avec `dependabot` et `release` : chaque fichier généré de 1.1 et 1.2 contient les deux puces (`dependabot/…` et `release-please--…`) ; avec `dependabot`, avec ou sans `release`, `docs/workflow.md` ne contient ni « seule exception » ni « only exception » ; la puce de Dependabot d'ARCH-005, de `workflow.md`, de `pr-readiness-review` et de `traceability-checker.md` cite `<type>/<issue>-<slug>` (règle de `dependency-updates`) ; vérifier : échoue avant 2.1 à 2.4 ; les marqueurs `@@module` et `@@end` de `workflow.md` restent identiques dans les deux langues (test existant).
+
+## 2. Modèles
+
+- [ ] 2.1 `archgate/templates/docs/architecture/adrs/ARCH-005-…md` puis `templates.en/…` (lignes 37-44) : puces de Dependabot avec « ne suivent pas `<type>/<issue>-<slug>` et n'ont ni issue ni `Closes #N` » (`<CLE-N>` et `Refs <CLE-N>` en mode Jira) ; nouveau bloc `@@module:release` après le bloc `@@module:dependabot`, une puce par source du besoin (`release-please--…`, `chore(main): release X.Y.Z`, design D2) ; vérifier : `Grep` de `release-please--` dans les deux modèles, tests 1.1 et 1.3 en français puis en anglais.
+- [ ] 2.2 `core/templates/docs/workflow.md` puis `core/templates.en/docs/workflow.md` (lignes 102-109 et 129-131) : retirer « seule » / « the only » des puces de Dependabot, qui disent « exception à la branche … et à … » ; ajouter, après la puce **Release** et dans son bloc `@@module:release`, la puce « PR de release-please » avec ses variantes `issue-source` et `jira-source` ; marqueurs identiques dans les deux langues ; vérifier : `Grep` sans « seule exception » ni « only exception », tests 1.1 et 1.3, test de parité des marqueurs.
+- [ ] 2.3 `agent-profiles/templates/.claude/skills/pr-readiness-review/SKILL.md` puis `templates.en/…` (lignes 16-23) : puces de Dependabot « Exception : une branche `dependabot/…` (titre `ci(deps): …`) ne suit pas `<type>/<issue>-<slug>` et n'a ni issue ni `Closes #N` » (`<CLE-N>` et `Refs <CLE-N>` en Jira) ; nouveau bloc `@@module:release` avec la même formulation pour « une branche `release-please--…` (titre `chore(main): release X.Y.Z`) » (deux sources du besoin) ; la ligne 37 (origines) est inchangée ; vérifier : tests 1.2 et 1.3 (les assertions de `scaffold.test.mjs` l. 2234, 2803 et 3090-3098 et les scénarios `profile-skills` et `legacy-agents` restent vrais, design D3), et le test des sept origines.
+- [ ] 2.4 `github/templates/.claude/agents/traceability-checker.md` puis `templates.en/…` (lignes 27-34) : même formulation qu'en 2.3 (« une branche `dependabot/…` (titre …) ne suit pas `<type>/<issue>-<slug>` et n'a ni issue ni `Closes #N` », puis « une branche `release-please--…` (titre …) … »), en retrait de deux espaces comme les lignes actuelles ; vérifier : tests 1.1 et 1.3 sans `agent-profiles`.
+
+## 3. Instantanés
+
+- [ ] 3.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs`, puis relire `git diff tests/snapshots/` ; vérifier : seules changent les empreintes de `docs/workflow.md`, d'ARCH-005 (`docs/architecture/adrs/ARCH-005-…md`), de `.claude/skills/pr-readiness-review/SKILL.md` et de `.claude/agents/traceability-checker.md`, dans les instantanés dont la combinaison contient `release` ou `dependabot` ; toute autre clé qui bouge est une erreur.
+
+## 4. Contrôles
+
+- [ ] 4.1 `node .bootstrap/run-checks.mjs` renvoie 0.
+- [ ] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [ ] 4.3 `openspec validate 197-release-please-no-issue --strict --no-interactive` et `openspec validate --all --strict --no-interactive` renvoient 0.
+- [ ] 4.4 La PR porte `Refs #197`, pas `Closes #197` (l'issue est fermée par le chef de projet après la phase 5, tâches 5.2 et 5.3), cite les ADR du proposal et indique que `docs/workflow.md`, `.claude/skills/pr-readiness-review/SKILL.md`, `.claude/agents/` et `.bootstrap/` de ce dépôt ne sont pas modifiés par ce changement (ils le seront par une proposition de patch ou une phase 5, avec la trace d'origine) ; vérifier : relecture du corps de la PR par `qa-engineer` (`pr-readiness-review`).
+
+## 5. Après l'archivage et la release (hors `/opsx:apply`)
+
+Cette section ne se traite pas par `/opsx:apply`. `architect` fait 5.1 après `openspec archive 197-release-please-no-issue --yes`, dans la PR ; 5.2 et 5.3 suivent, par l'utilisateur et le chef de projet.
+
+- [ ] 5.1 `architect` complète ARCH-005 de ce dépôt (`docs/architecture/adrs/`) : puce « Exception » de Dependabot avec la dérogation à `<type>/<issue>-<slug>` et puce de release-please, sans perdre la puce Clé Jira ni la mention de la migration `0004-squash-title-only`. Selon le statut d'ARCH-005 au moment de la tâche : « Proposé » (aujourd'hui ; son acceptation par l'utilisateur est l'objet de #196, dépendance à noter dans la PR) : modification directe par `architect` ; « Accepté » : règle des ADR acceptés ; vérifier : relecture du diff d'ARCH-005 par `qa-engineer`.
+- [ ] 5.2 `developer` prépare la proposition de patch (ARCH-020, `.proposals/`) de `docs/workflow.md` de ce dépôt : l. 29 « seule exception à la branche … et à `Closes #N` » devient « exception à la branche … et à `Closes #N` », l. 31 (fichier de gouvernance de ce dépôt, hors du plugin) alignée de même, et puce « PR de release-please » ajoutée comme dans le modèle (tâche 2.2) ; l'utilisateur l'applique (`git apply --check`, `--stat`, `git apply`) ; vérifier : plus de « seule exception » dans `docs/workflow.md`, trace d'origine dans la PR.
+- [ ] 5.3 La copie de `pr-readiness-review` de ce dépôt (`.claude/skills/pr-readiness-review/SKILL.md`) est mise à jour par la phase 5 de `SKILL.md` après la release (`scaffold.mjs --update`, accord explicite de l'utilisateur sur la simulation) ; vérifier : la copie cite `release-please--` et la dérogation à `<type>/<issue>-<slug>` pour Dependabot ; le chef de projet ferme alors l'issue #197.
+
+## Workflow follow-up
+
+- `qa-engineer` relit le changement (`spec-review`) avant `/opsx:apply`.
+- Archiver dans la PR par `openspec archive 197-release-please-no-issue --yes`, puis traiter la section 5 (5.2 et 5.3 : fichiers de gouvernance de ce dépôt, par proposition de patch ou phase 5, ARCH-020).
