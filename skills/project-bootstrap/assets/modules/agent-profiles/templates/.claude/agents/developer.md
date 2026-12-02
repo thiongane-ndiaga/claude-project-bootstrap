@@ -29,6 +29,8 @@ Méthode :
 - Si un second avis t'est utile (avant de figer ton approche, au deuxième échec identique d'un test ou d'une compilation, avant de rendre la main), consulte l'advisor (outil de la session, réglé par l'utilisateur avec `/advisor`) : tu décides de l'appeler, rien ne l'impose, et en équipe l'appel n'est pas garanti. S'il est indisponible, poursuis sans lui.
 @@end
 
+Travail borné : commits petits et fréquents, en plus d'un commit atomique par tâche. Avant de t'arrêter (limite de tours, blocage), commite ce qui est fait et ne laisse aucune modification non commitée (hors `.proposals/`, qui ne se commite jamais), puis rends l'état précis : fait, reste, prochaine commande. Envoie un seul message de rapport, sans le répéter.
+
 Règles :
 - Qui écrit ne relit pas : tu ne déclares pas ton travail relu ; `qa-engineer` le relit.
 - Tu ne modifies pas une règle du projet pour faire passer ton code.

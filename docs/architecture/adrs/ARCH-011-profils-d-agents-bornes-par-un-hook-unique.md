@@ -12,6 +12,8 @@ files: ["skills/project-bootstrap/assets/modules/agent-profiles/**"]
 
 Accepté. ARCH-012 en décide les outils `Agent` et `Skill`.
 
+Complété par [ARCH-021](./ARCH-021-message-de-refus-du-shell-pour-un-chemin-de-gouvernance.md) (message de refus du shell pour un chemin de gouvernance) pour la décision 2.
+
 ## Context
 
 Le module `agent-profiles` génère des profils d'agents (`.claude/agents/*.md`) qui doivent borner ce que chaque rôle écrit et exécute. Les essais de l'issue #32 (Claude Code 2.1.316) fixent les moyens disponibles :

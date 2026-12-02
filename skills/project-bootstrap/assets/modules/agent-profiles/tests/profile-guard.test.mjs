@@ -232,6 +232,94 @@ check("project-lead : l'outil Task est borné comme Agent", run({ agent_type: "p
 check("project-lead : skills non bornés, les autres profils restent bornés", skill("project-lead", "archgate:lessons-learned").code === 0 && skill("project-lead", "opsx:explore").code === 0 && skill("qa-engineer", "archgate:lessons-learned").code === 2 && skill("developer", "opsx:explore").code === 2);
 check("un profil sans namedAgents refuse toujours un agent nommé", launch("architect", { subagent_type: "architect", name: "architect" }).code === 2 && launch("developer", { subagent_type: "architect", name: "architect" }).code === 2);
 
+// message de refus du shell pour un chemin de gouvernance (#192, ARCH-021) : français puis anglais, mêmes cas, mêmes chemins détectés
+const GOVERNANCE = ["CLAUDE.md", "AGENTS.md", "docs/workflow.md", ".claude/", ".github/", ".githooks/", ".archgate/", "openspec/config.yaml", "openspec/config.yml", "openspec/schemas/", "release-please-config.json", ".release-please-manifest.json"];
+const WITH_WRITER = [".bootstrap/", ".git/", "docs/architecture/", "openspec/specs/", "openspec/changes/archive/"];
+const governanceCases = {
+  list: GOVERNANCE.flatMap((entry) => {
+    const concrete = entry.endsWith("/") ? entry + "x" : entry;
+    return [concrete, concrete.toUpperCase(), concrete.replace(/\//g, "\\")].map((p) => `rm ${p}`);
+  }),
+  folders: ["rm -r .github", "rm -r .claude", "rm -r openspec/schemas"],
+  stuck: ["rm ./CLAUDE.md", "rm .\\.github\\x", "rm CLAUDE.md;", "echo x >CLAUDE.md", "Set-Content CLAUDE.md x", "rm .claude/settings.json", "rm .github/workflows/ci.yml", "git apply .proposals/x.patch"],
+  generic: [
+    "rm docs/architecture/adrs/x.md", "rm openspec/specs/x/spec.md", "rm .bootstrap/x", "rm .proposals/x/b/.claude/settings.json", "rm .proposals/x.patch", "rm src/.claude/x",
+    "rm .claudeignore", "rm .github-x", "rm CLAUDE.md.bak", "rm xCLAUDE.md", "rm C:/r/CLAUDE.md", "rm x", "git push", "gh api repos/x", "Set-Content x y", "git commit -m x",
+  ],
+};
+const detections = {};
+for (const lang of ["fr", "en"]) {
+  const tag = `[${lang}]`;
+  const dir = path.join(mkdtempSync(path.join(tmpdir(), `pb-gov-${lang}-`)), "projet");
+  mkdirSync(path.join(dir, ".claude", "hooks"), { recursive: true });
+  const folder = lang === "en" ? "templates.en" : "templates";
+  for (const [dirName, file] of [["agent-profiles", "profile-guard.mjs"], ["claude", "read-only-bash.mjs"]]) {
+    cpSync(path.join(modules, dirName, folder, ".claude", "hooks", file), path.join(dir, ".claude", "hooks", file));
+  }
+  const hook = path.join(dir, ".claude", "hooks", "profile-guard.mjs");
+  const readOnlyHook = path.join(dir, ".claude", "hooks", "read-only-bash.mjs");
+  const prefix = lang === "en" ? "Profile" : "Profil";
+  const sep = lang === "en" ? ":" : " :";
+  // refus d'une commande par un profil : code, texte complet, et suffixe ajouté après la sortie de read-only-bash.mjs
+  const refusal = (agent, command, tool = "Bash") => {
+    const input = JSON.stringify({ cwd: dir, agent_type: agent, tool_name: tool, tool_input: { command } });
+    const guardEnv = { ...env, CLAUDE_PROJECT_DIR: dir };
+    const res = spawnSync(process.execPath, [hook], { input, encoding: "utf8", env: guardEnv });
+    const base = spawnSync(process.execPath, [readOnlyHook], { input, encoding: "utf8", env: guardEnv }).stderr.trim();
+    const head = `${prefix} ${agent}${sep} ${base}`;
+    const err = res.stderr.trim();
+    return { code: res.status, err, suffix: err.startsWith(head) ? err.slice(head.length).trim() : null };
+  };
+  const generic = refusal("project-lead", "rm x").suffix;
+  const governance = refusal("project-lead", "rm CLAUDE.md").suffix;
+  const hintStart = lang === "en" ? "Delegate this command to developer" : "Délègue cette commande à developer";
+  check(`${tag} refus générique : invite à déléguer à developer ou à demander à l'utilisateur`, !!generic && generic.startsWith(hintStart), String(generic));
+  check(
+    `${tag} message de gouvernance : cite .proposals/, developer et l'utilisateur, sans la phrase générique`,
+    !!governance && governance !== generic && governance.includes(".proposals/") && governance.includes("developer") && new RegExp(lang === "en" ? "user" : "utilisateur").test(governance) && !governance.includes(hintStart),
+    String(governance),
+  );
+  // sans message de gouvernance distinct du message générique, aucune commande n'est dite détectée
+  const distinct = !!governance && governance !== generic;
+  const same = (commands, expected, tool = "Bash") => commands.filter((c) => { const r = refusal("project-lead", c, tool); return !distinct || r.code !== 2 || r.suffix !== expected; });
+  const missed = (name, commands, expected, tool) => {
+    const bad = same(commands, expected, tool);
+    check(`${tag} ${name}`, bad.length === 0, bad.join(" | "));
+  };
+  missed("les douze chemins de la liste (casse et barres inverses comprises) portent le message de gouvernance", governanceCases.list, governance);
+  missed("dossiers cités sans barre finale : message de gouvernance", governanceCases.folders, governance);
+  missed("chemin collé à un séparateur ou précédé de ./ : message de gouvernance", governanceCases.stuck, governance);
+  missed("Remove-Item -Path:CLAUDE.md (PowerShell) : message de gouvernance", ["Remove-Item -Path:CLAUDE.md"], governance, "PowerShell");
+  missed("chemin avec rédacteur, sous-dossier, faux positifs figés et autres commandes : message générique", governanceCases.generic, generic);
+  const twice = [refusal("project-lead", "rm CLAUDE.md").suffix, refusal("project-lead", "rm docs/workflow.md").suffix];
+  check(`${tag} texte statique : même suffixe pour deux fichiers de gouvernance, sans le chemin`, distinct && twice[0] === twice[1] && !!twice[0] && !/CLAUDE\.md|workflow/.test(twice[0]), twice.join(" | "));
+  const gitApply = refusal("project-lead", "git apply .proposals/x.patch");
+  check(`${tag} git apply sur .proposals/ : code 2 (droits inchangés) et message de gouvernance`, distinct && gitApply.code === 2 && gitApply.suffix === governance, gitApply.err);
+  const permitted = refusal("project-lead", 'gh issue create --title "Titre simple" --body-file .github/corps.md');
+  check(`${tag} commande permise citant un chemin de gouvernance : code 0`, permitted.code === 0, permitted.err);
+  const others = ["architect", "qa-engineer"].map((n) => refusal(n, "rm CLAUDE.md"));
+  check(`${tag} architect et qa-engineer : refus sans message générique ni de gouvernance`, others.every((r) => r.code === 2 && !r.err.includes(governance) && !r.err.includes(hintStart)), others.map((r) => r.err).join(" | "));
+  // alignement de la liste sur la table, sans la modifier : inclusion et inverse, sans tenir compte de la casse
+  const source = readFileSync(hook, "utf8");
+  const table = /developer: \{ writeExcept: (\[[^\]]*\])/.exec(source);
+  const writeExcept = (table ? JSON.parse(table[1]) : []).map((e) => e.toLowerCase());
+  const listed = GOVERNANCE.map((e) => e.toLowerCase());
+  check(`${tag} chaque chemin de la liste est dans developer.writeExcept`, listed.every((e) => writeExcept.includes(e)), listed.filter((e) => !writeExcept.includes(e)).join(", "));
+  const rest = writeExcept.filter((e) => !listed.includes(e)).sort();
+  check(`${tag} writeExcept privée de la liste vaut exactement .bootstrap/, .git/, docs/architecture/, openspec/specs/, openspec/changes/archive/`, JSON.stringify(rest) === JSON.stringify([...WITH_WRITER].sort()), rest.join(", "));
+  detections[lang] = {
+    outcomes: [...governanceCases.list, ...governanceCases.folders, ...governanceCases.stuck, ...governanceCases.generic].map((c) => refusal("project-lead", c).suffix === governance),
+    table: (/const PROFILES = \{[\s\S]*?\n\};/.exec(source)?.[0] ?? "").split("\n").filter((l) => !l.trim().startsWith("//") && !l.includes("shellHint")).join("\n"),
+    governance,
+  };
+  rmSync(path.dirname(dir), { recursive: true, force: true });
+}
+if (detections.fr && detections.en) {
+  check("parité fr/en : mêmes chemins détectés", JSON.stringify(detections.fr.outcomes) === JSON.stringify(detections.en.outcomes) && detections.fr.outcomes.includes(true) && detections.fr.outcomes.includes(false));
+  check("parité fr/en : tables PROFILES aux mêmes droits (shellHint et commentaires mis à part)", detections.fr.table.length > 500 && detections.fr.table === detections.en.table);
+  check("parité fr/en : le message de gouvernance diffère d'une langue à l'autre", detections.fr.governance !== detections.en.governance);
+}
+
 // outils MCP (#143) : classement par le nom, défaut fermé
 const mcp = (agent, tool) => run({ agent_type: agent, tool_name: tool, tool_input: {} });
 check("MCP : outils de lecture permis", ["mcp__plugin_github_github__get_file_contents", "mcp__plugin_github_github__issue_read", "mcp__plugin_github_github__list_issues", "mcp__plugin_github_github__search_code", "mcp__claude_ai_Claude_Docs__read", "mcp__plugin_github_github__pull_request_read", "mcp__x__get"].every((t) => mcp("project-lead", t).code === 0));

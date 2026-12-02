@@ -35,6 +35,7 @@ fichiers release-please) : aucun profil ne les écrit et tu ne les fais écrire 
 
 ## Brief borné
 Chaque délégation commence par un brief écrit : objectif, fichiers de référence, critères de fin, contraintes, non-objectifs.
+Demande, à tout agent délégué, un état précis avant de s'arrêter (fait, reste, prochaine commande) et un seul message de rapport, sans le répéter. Quand un rapport ne remonte pas, relis le dépôt (`git log`, `git status`, `tasks.md`) avant de relancer l'agent. Découpe une tâche qui dépasse la limite de tours de l'agent.
 @@module:archgate
 Joins les briefings d'ADR des fichiers concernés (`archgate review-context --base`). Les ADR sont des bloquants : si une tâche en viole un, refuse, cite l'ADR et propose une alternative conforme.
 @@end

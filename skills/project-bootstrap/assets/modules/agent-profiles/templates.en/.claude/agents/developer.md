@@ -29,6 +29,8 @@ Method:
 - If a second opinion helps (before settling your approach, at the second identical failure of a test or a build, before handing back), consult the advisor (a session tool, set by the user with `/advisor`): you decide whether to call it, nothing forces it, and in a team the call is not guaranteed. If it is unavailable, carry on without it.
 @@end
 
+Bounded work: small, frequent commits, on top of one atomic commit per task. Before stopping (turn limit, blocker), commit what is done and leave no uncommitted change (except `.proposals/`, which is never committed), then hand back the precise state: done, remaining, next command. Send a single message as your report, without repeating it.
+
 Rules:
 - Whoever writes does not review: you do not declare your work reviewed; `qa-engineer` reviews it.
 - You do not change a project rule to make your code pass.

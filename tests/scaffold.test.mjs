@@ -3019,6 +3019,72 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     check(`developer (${lang}) : ne cite pas read-only-bash.mjs ni .proposals/ dans une liste de gouvernance du hook`, !/read-only-bash/.test(dv) && !/writeExcept[^\n]*\.proposals/.test(dv));
   }
 
+  // consignes de briefing (#192) : project-lead (section « Brief borné ») et developer, mots-clés du design D5, parité fr/en des modèles
+  {
+    const KEYS = {
+      fr: {
+        title: "## Brief borné",
+        lead: ["état précis", "un seul message", "relis le dépôt", "git log", "git status", "tasks.md", "limite de tours"],
+        dev: ["commits petits et fréquents", "commit atomique par tâche", "état précis", "modification non commitée", "un seul message", ".proposals/"],
+        devLine: "modification non commitée",
+      },
+      en: {
+        title: "## Bounded brief",
+        lead: ["precise state", "a single message", "re-read the repository", "git log", "git status", "tasks.md", "turn limit"],
+        dev: ["small, frequent commits", "one atomic commit per task", "precise state", "uncommitted change", "a single message", ".proposals/"],
+        devLine: "uncommitted change",
+      },
+    };
+    const agentsDir = (lang) => path.join(root, "skills", "project-bootstrap", "assets", "modules", "agent-profiles", lang === "en" ? "templates.en" : "templates", ".claude", "agents");
+    for (const [lang, extra] of LANGS) {
+      const k = KEYS[lang];
+      const r = gen(full, extra);
+      const pl = txt(r, ".claude/agents/project-lead.md");
+      const dv = txt(r, ".claude/agents/developer.md");
+      const start = pl.indexOf(k.title);
+      const section = start < 0 ? "" : pl.slice(start, pl.indexOf("\n## ", start + 2) < 0 ? undefined : pl.indexOf("\n## ", start + 2)).toLowerCase();
+      check(`project-lead (${lang}) : la section « ${k.title.slice(3)} » porte l'état précis, le rapport unique, la relecture du dépôt et la découpe d'une tâche trop longue`, start >= 0 && k.lead.every((w) => section.includes(w)), k.lead.filter((w) => !section.includes(w)).join(", "));
+      check(`project-lead (${lang}) : la section « ${k.title.slice(3)} » ne demande aucun commit`, start >= 0 && !/commit/.test(section));
+      const low = dv.toLowerCase();
+      check(`developer (${lang}) : commits petits et fréquents, commit atomique par tâche conservé, état précis, rapport unique`, k.dev.every((w) => low.includes(w)), k.dev.filter((w) => !low.includes(w)).join(", "));
+      check(`developer (${lang}) : la puce d'origine garde le commit atomique par tâche en Conventional Commits`, low.split("\n").some((l) => l.startsWith("- ") && l.includes(k.dev[1]) && l.includes("conventional commits")));
+      check(`developer (${lang}) : la consigne d'arrêt exclut .proposals/ des modifications à commiter (même ligne)`, low.split("\n").some((l) => l.includes(k.devLine) && l.includes(".proposals/")));
+      // parité des modèles : mêmes marqueurs @@module et mêmes commandes citées, français et anglais
+      for (const name of ["project-lead", "developer"]) {
+        const fr = readFileSync(path.join(agentsDir("fr"), name + ".md"), "utf8");
+        const en = readFileSync(path.join(agentsDir("en"), name + ".md"), "utf8");
+        const markers = (t) => t.split("\n").filter((l) => l.startsWith("@@")).join(",");
+        const commands = (t) => (t.match(/`[^`]+`/g) ?? []).filter((c) => /^`(git|node|archgate|openspec|gh|npm|\/opsx:)/.test(c)).map((c) => c.replace(/<[^>]*>/g, "<>")).sort().join(" | ");
+        if (lang === "fr") check(`${name} : mêmes marqueurs @@module et mêmes commandes citées en français et en anglais`, markers(fr) === markers(en) && commands(fr) === commands(en) && markers(fr).length > 0, `${markers(fr)} / ${markers(en)}`);
+      }
+    }
+  }
+
+  // accord explicite avant un merge (#192, design D7) : aucune règle de permission générée pour push, PR ni merge ; pitfall consigné
+  {
+    const RULE = /git\s+push|gh\s+pr\s+(create|merge)/i;
+    const rulesOf = (settings) => {
+      const strings = [];
+      const walk = (value) => (Array.isArray(value) ? value.forEach(walk) : value && typeof value === "object" ? Object.values(value).forEach(walk) : typeof value === "string" && strings.push(value));
+      for (const key of ["allow", "ask", "deny"]) walk(settings.permissions?.[key]);
+      walk(settings.autoMode);
+      return strings.filter((s) => RULE.test(s));
+    };
+    check("contrôle du test : une règle sur git push, gh pr create ou gh pr merge est détectée dans allow, ask, deny et autoMode", ["allow", "ask", "deny"].every((k) => rulesOf({ permissions: { [k]: ["Bash(git push*)"] } }).length === 1) && rulesOf({ autoMode: { allow: ["gh pr merge 5"] } }).length === 1 && rulesOf({ permissions: { allow: ["Bash(gh pr create:*)"] } }).length === 1 && rulesOf({ permissions: { allow: ["Bash(git status)"] } }).length === 0);
+    for (const [lang, extra] of LANGS) {
+      const r = gen([...full, "dependabot"], extra);
+      const found = rulesOf(JSON.parse(txt(r, ".claude/settings.json")));
+      check(`réglages générés (${lang}, tous les modules) : aucune règle de permission sur git push, gh pr create ni gh pr merge`, found.length === 0, found.join(" | "));
+    }
+    const pitfalls = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
+    const bullets = pitfalls.split("\n").filter((l) => l.startsWith("- "));
+    const WORDS = ["merge", "accord explicite", "push", "mode auto", "non éprouvé", "aucune règle de permission", "claude.md", "arch-020", "2026-11-29"];
+    const bullet = bullets.find((l) => WORDS.every((w) => l.toLowerCase().includes(w)));
+    check("pitfalls.md : une puce consigne l'accord explicite avant un merge, le push en mode auto non éprouvé et l'absence de règle de permission", !!bullet, WORDS.filter((w) => !bullets.some((l) => l.toLowerCase().includes(w))).join(", "));
+    check("pitfalls.md : la puce de gh repo create --push est conservée, distincte de la nouvelle", bullets.some((l) => l.includes("gh repo create --push") && l.includes("`!`") && l !== bullet));
+    check("pitfalls.md : plus de « changement de hook non décidé », note des commandes longues « constatée et reproduite »", !/non décidé/.test(pitfalls) && /Commande longue d'un sous-agent \(constatée et reproduite/.test(pitfalls) && !/non reproduite/.test(pitfalls));
+  }
+
   // pr-readiness-review : détection (skill de lecture seule)
   const PR = {
     fr: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /sans tenir compte de la casse/, /depuis la racine du dépôt/, /`docs\/architecture\/`, `openspec\/specs\/` et `openspec\/changes\/archive\/`/, /manquant/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/, /premier segment du chemin/, /`skills\/…\/templates\/\.claude\/agents\/x\.md`/], origins: [/proposition appliquée par l'utilisateur/, /phase 5 du plugin/, /session sans agent principal/, /`openspec update`/, /écriture d'Archgate/, /PR Dependabot/, /PR de release-please/] },
