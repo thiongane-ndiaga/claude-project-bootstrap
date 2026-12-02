@@ -19,9 +19,9 @@
 
 ## 4. Contrôles
 
-- [ ] 4.1 `node .bootstrap/run-checks.mjs` renvoie 0.
-- [ ] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 4.3 `openspec validate 197-release-please-no-issue --strict --no-interactive` et `openspec validate --all --strict --no-interactive` renvoient 0.
+- [x] 4.1 `node .bootstrap/run-checks.mjs` renvoie 0.
+- [x] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 4.3 `openspec validate 197-release-please-no-issue --strict --no-interactive` et `openspec validate --all --strict --no-interactive` renvoient 0.
 - [ ] 4.4 La PR porte `Refs #197`, pas `Closes #197` (l'issue est fermée par le chef de projet après la phase 5, tâches 5.2 et 5.3), cite les ADR du proposal et indique que `docs/workflow.md`, `.claude/skills/pr-readiness-review/SKILL.md`, `.claude/agents/` et `.bootstrap/` de ce dépôt ne sont pas modifiés par ce changement (ils le seront par une proposition de patch ou une phase 5, avec la trace d'origine) ; vérifier : relecture du corps de la PR par `qa-engineer` (`pr-readiness-review`).
 
 ## 5. Après l'archivage et la release (hors `/opsx:apply`)
