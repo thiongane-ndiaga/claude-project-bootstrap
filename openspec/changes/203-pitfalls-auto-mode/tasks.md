@@ -7,8 +7,8 @@
 
 ## 2. Puce de `pitfalls.md`
 
-- [ ] 2.1 Remplacer la puce « Accord explicite avant un merge (#192) » (ligne 27) par le texte du design D1, sans toucher la puce de `gh repo create --push` (ligne 26). Vérification : `node tests/scaffold.test.mjs` passe pour le contrôle de la puce et les contrôles des lignes 3084 et 3085.
-- [ ] 2.2 Vérifier que le diff ne porte que sur cette puce : `git diff --stat` montre `pitfalls.md` et `tests/scaffold.test.mjs` seulement, aucun fichier de `skills/project-bootstrap/assets/`, de `tests/snapshots/` ni de `.claude/`.
+- [x] 2.1 Remplacer la puce « Accord explicite avant un merge (#192) » (ligne 27) par le texte du design D1, sans toucher la puce de `gh repo create --push` (ligne 26). Vérification : `node tests/scaffold.test.mjs` passe pour le contrôle de la puce et les contrôles des lignes 3084 et 3085.
+- [x] 2.2 Vérifier que le diff ne porte que sur cette puce : `git diff --stat` montre `pitfalls.md` et `tests/scaffold.test.mjs` seulement, aucun fichier de `skills/project-bootstrap/assets/`, de `tests/snapshots/` ni de `.claude/`.
 
 ## 3. Contrôles d'ensemble
 
