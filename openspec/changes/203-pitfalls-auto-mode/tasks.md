@@ -12,8 +12,8 @@
 
 ## 3. Contrôles d'ensemble
 
-- [ ] 3.1 `node .bootstrap/run-checks.mjs` et `node .claude/hooks/quality-gate.mjs` passent (instantanés inchangés, test des réglages générés vert).
-- [ ] 3.2 `openspec validate 203-pitfalls-auto-mode --strict --no-interactive` et `openspec validate --all --strict --no-interactive` passent.
+- [x] 3.1 `node .bootstrap/run-checks.mjs` et `node .claude/hooks/quality-gate.mjs` passent (instantanés inchangés, test des réglages générés vert).
+- [x] 3.2 `openspec validate 203-pitfalls-auto-mode --strict --no-interactive` et `openspec validate --all --strict --no-interactive` passent.
 
 ## Workflow follow-up
 
