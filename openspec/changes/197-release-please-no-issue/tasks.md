@@ -15,7 +15,7 @@
 
 ## 3. Instantanés
 
-- [ ] 3.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs`, puis relire `git diff tests/snapshots/` ; vérifier : seules changent les empreintes de `docs/workflow.md`, d'ARCH-005 (`docs/architecture/adrs/ARCH-005-…md`), de `.claude/skills/pr-readiness-review/SKILL.md` et de `.claude/agents/traceability-checker.md`, dans les instantanés dont la combinaison contient `release` ou `dependabot` ; toute autre clé qui bouge est une erreur.
+- [x] 3.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs`, puis relire `git diff tests/snapshots/` ; vérifier : seules changent les empreintes de `docs/workflow.md`, d'ARCH-005 (`docs/architecture/adrs/ARCH-005-…md`), de `.claude/skills/pr-readiness-review/SKILL.md` et de `.claude/agents/traceability-checker.md`, dans les instantanés dont la combinaison contient `release` ou `dependabot` ; toute autre clé qui bouge est une erreur.
 
 ## 4. Contrôles
 
