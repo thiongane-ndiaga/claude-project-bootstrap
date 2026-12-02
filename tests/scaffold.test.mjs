@@ -161,6 +161,48 @@ for (const c of cases) {
   check("ajout de dependabot à un projet existant : seul .github/dependabot.yml créé", added.res.status === 0 && added.report.created.length === 1 && added.report.created[0] === ".github/dependabot.yml" && added.report.conflicts.length === 0, JSON.stringify(added.report));
 }
 
+// exception de traçabilité de la PR de release-please, une puce par outil (#197)
+{
+  const gen = (modules, extra = {}) => run({ ...base, visibility: "private", modules, ...extra });
+  const txt = (r, rel) => readFileSync(path.join(r.out, ...rel.split("/")), "utf8");
+  const has = (r, rel) => existsSync(path.join(r.out, ...rel.split("/")));
+  const ARCH5 = "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md";
+  const WORKFLOW = "docs/workflow.md";
+  const CHECKER = ".claude/agents/traceability-checker.md";
+  const SKILL = ".claude/skills/pr-readiness-review/SKILL.md";
+  const MODS = ["claude", "github", "archgate", "openspec"];
+  // lignes d'une puce : le motif de la branche de l'outil, ou son équivalent pour Dependabot
+  const rel = (t) => t.split("\n").filter((l) => /release-please--/.test(l));
+  const dep = (t) => t.split("\n").filter((l) => /dependabot\/…/.test(l));
+  for (const [tag, lang, keyN, title] of [["fr", {}, "<CLE-N>", "chore(main): release X.Y.Z"], ["en", { docLanguage: "en" }, "<KEY-N>", "chore(main): release X.Y.Z"]]) {
+    // sans agent-profiles : workflow.md, ARCH-005 et traceability-checker
+    const files = [WORKFLOW, ARCH5, CHECKER];
+    const withRel = gen([...MODS, "release"], lang);
+    check(`release-please (${tag}) : workflow.md, ARCH-005 et traceability-checker citent la branche, le titre, <type>/<issue>-<slug> et Closes #N`, withRel.res.status === 0 && files.every((f) => { const l = rel(txt(withRel, f)).join("\n"); return l.includes("release-please--") && l.includes(title) && l.includes("<type>/<issue>-<slug>") && l.includes("Closes #N"); }), withRel.res.stderr);
+    check(`release-please (${tag}) : avec release sans dependabot, aucun de ces fichiers ne contient dependabot`, files.every((f) => !/dependabot/i.test(txt(withRel, f))));
+    const withoutRel = gen(MODS, lang);
+    check(`release-please (${tag}) : sans release, aucun de ces fichiers ne contient release-please--`, files.every((f) => !/release-please--/.test(txt(withoutRel, f))));
+    const jira = gen([...MODS, "release", "jira"], { ...lang, jira: "ABC", jiraSource: "jira" });
+    check(`release-please (${tag}) : source Jira, <type>/${keyN}-<slug> et Refs ${keyN}`, jira.res.status === 0 && files.every((f) => { const l = rel(txt(jira, f)).join("\n"); return l.includes(`<type>/${keyN}-<slug>`) && l.includes(`Refs ${keyN}`) && !l.includes("Closes #N"); }), jira.res.stderr);
+
+    // avec agent-profiles : pr-readiness-review, sans traceability-checker
+    const prof = gen([...MODS, "agent-profiles", "release"], lang);
+    const profSkill = txt(prof, SKILL);
+    check(`release-please (${tag}) : avec agent-profiles, pr-readiness-review cite la branche sans issue ni Closes #N, sans traceability-checker`, prof.res.status === 0 && has(prof, SKILL) && !has(prof, CHECKER) && rel(profSkill).length > 0 && rel(profSkill).every((l) => l.includes("<type>/<issue>-<slug>") && l.includes("Closes #N") && !/dependabot/i.test(l)), prof.res.stderr);
+    check(`release-please (${tag}) : sans release, pr-readiness-review ne contient pas release-please--`, !/release-please--/.test(txt(gen([...MODS, "agent-profiles"], lang), SKILL)));
+
+    // les deux modules : deux puces distinctes dans chaque fichier, avec ou sans agent-profiles
+    for (const [label, mods, tracked] of [["sans agent-profiles", MODS, files], ["avec agent-profiles", [...MODS, "agent-profiles"], [WORKFLOW, ARCH5, SKILL]]]) {
+      const both = gen([...mods, "release", "dependabot"], lang);
+      check(`release-please et dependabot (${tag}, ${label}) : deux puces distinctes, chacune avec la dérogation à <type>/<issue>-<slug>`, both.res.status === 0 && tracked.every((f) => { const t = txt(both, f); return rel(t).length > 0 && dep(t).length > 0 && rel(t).every((l) => !/dependabot/i.test(l)) && dep(t).every((l) => !/release-please/i.test(l)) && [...rel(t), ...dep(t)].every((l) => l.includes("<type>/<issue>-<slug>")); }), both.res.stderr);
+      const depOnly = gen([...mods, "dependabot"], lang);
+      check(`dependabot (${tag}, ${label}) : puce avec la dérogation à <type>/<issue>-<slug>, sans release-please--`, depOnly.res.status === 0 && tracked.every((f) => { const t = txt(depOnly, f); return dep(t).length > 0 && dep(t).every((l) => l.includes("<type>/<issue>-<slug>")) && !/release-please--/.test(t); }), depOnly.res.stderr);
+      // aucune exception n'est présentée comme la seule
+      check(`workflow.md (${tag}, ${label}) : ni « seule exception » ni « only exception », avec dependabot seul ou avec release`, [depOnly, both].every((r) => !/seule exception|only exception/i.test(txt(r, WORKFLOW))));
+    }
+  }
+}
+
 // modes d'installation des CLI (cliInstall)
 {
   const mods = ["claude", "github", "openspec", "archgate", "githooks"];
