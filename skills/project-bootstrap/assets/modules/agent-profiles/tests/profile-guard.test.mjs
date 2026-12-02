@@ -31,7 +31,8 @@ mkdirSync(path.join(project, "docs", "architecture"), { recursive: true });
 const caseInsensitive = existsSync(path.join(project, ".CLAUDE"));
 // sur un volume insensible à la casse, le hook reprend la casse réelle (realpathSync.native) : même primitive, même volume
 const restoresCase = caseInsensitive && path.basename(realpathSync.native(path.join(project, ".CLAUDE"))) === ".claude";
-console.log(`volume de l'essai : ${caseInsensitive ? (restoresCase ? "insensible à la casse, casse réelle reprise" : "insensible à la casse, casse réelle non reprise") : "sensible à la casse"}`);
+const volume = caseInsensitive ? (restoresCase ? "insensible à la casse, casse réelle reprise" : "insensible à la casse, casse réelle non reprise") : "sensible à la casse";
+console.log(`volume de l'essai : ${volume}`);
 
 // configuration utilisateur factice : le hook ne lit jamais la vraie (skills et plugins)
 const config = path.join(path.dirname(project), "config-utilisateur");
@@ -58,9 +59,11 @@ check("chemin hors du projet refusé", write("architect", path.resolve(project, 
 // tests/ et docs/architecture/ existent (voir le projet d'essai) : le résultat ne dépend plus de l'ordre des cas
 const wantCase = restoresCase ? 0 : 2;
 check(
-  `casse différente (Tests/a.js, DOCS/architecture/x.md) avec tests/ et docs/architecture/ existants : ${restoresCase ? "permise (volume insensible à la casse, casse réelle reprise)" : caseInsensitive ? "refusée (volume insensible à la casse, casse réelle non reprise)" : "refusée (volume sensible à la casse)"}`,
+  `casse différente (Tests/a.js, DOCS/architecture/x.md) avec tests/ et docs/architecture/ existants : ${restoresCase ? "permise" : "refusée"} (volume ${volume})`,
   write("qa-engineer", "Tests/a.js").code === wantCase && write("architect", "DOCS/architecture/x.md").code === wantCase,
 );
+// dossier jamais créé par le projet d'essai (seul tests/ existe) : refusé sur tout volume
+check("casse différente, dossier absent (Test/a.js, test/ n'existe pas) : refusé sur tout volume", write("qa-engineer", "Test/a.js").code === 2);
 check("dossier voisin tests-x/ refusé", write("qa-engineer", "tests-x/a.js").code === 2);
 check("NotebookEdit et MultiEdit bornés", run({ agent_type: "qa-engineer", tool_name: "NotebookEdit", tool_input: { notebook_path: "src/n.ipynb" } }).code === 2 && write("qa-engineer", "src/x.js", "MultiEdit").code === 2);
 check("écriture sans chemin refusée pour un profil", run({ agent_type: "architect", tool_name: "Write", tool_input: {} }).code === 2);
