@@ -3078,9 +3078,11 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     }
     const pitfalls = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
     const bullets = pitfalls.split("\n").filter((l) => l.startsWith("- "));
-    const WORDS = ["merge", "accord explicite", "push", "mode auto", "non éprouvé", "aucune règle de permission", "claude.md", "arch-020", "2026-11-29"];
-    const bullet = bullets.find((l) => WORDS.every((w) => l.toLowerCase().includes(w)));
-    check("pitfalls.md : une puce consigne l'accord explicite avant un merge, le push en mode auto non éprouvé et l'absence de règle de permission", !!bullet, WORDS.filter((w) => !bullets.some((l) => l.toLowerCase().includes(w))).join(", "));
+    const WORDS = ["merge", "accord explicite", "push", "git push", "mode auto", "éprouvé", "sous-agent", "session", "utilisateur", "contredit", "aucune règle de permission", "claude.md", "arch-020", "2026-11-29", "2026-12-01"];
+    const FORBIDDEN = ["non éprouvé", "pas bloqué par défaut"];
+    const bullet = bullets.find((l) => WORDS.every((w) => l.toLowerCase().includes(w)) && FORBIDDEN.every((w) => !l.toLowerCase().includes(w)));
+    const candidate = (bullets.find((l) => l.toLowerCase().includes("accord explicite")) ?? "").toLowerCase();
+    check("pitfalls.md : une puce consigne l'accord explicite avant un merge, le refus éprouvé du 2026-12-01 pour un sous-agent, le push lancé par l'utilisateur et l'absence de règle de permission, sans « non éprouvé »", !!bullet, `manquants : ${WORDS.filter((w) => !candidate.includes(w)).join(", ")} ; interdits présents : ${FORBIDDEN.filter((w) => candidate.includes(w)).join(", ")}`);
     check("pitfalls.md : la puce de gh repo create --push est conservée, distincte de la nouvelle", bullets.some((l) => l.includes("gh repo create --push") && l.includes("`!`") && l !== bullet));
     check("pitfalls.md : plus de « changement de hook non décidé », note des commandes longues « constatée et reproduite »", !/non décidé/.test(pitfalls) && /Commande longue d'un sous-agent \(constatée et reproduite/.test(pitfalls) && !/non reproduite/.test(pitfalls));
   }

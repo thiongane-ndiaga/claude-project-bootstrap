@@ -2,8 +2,8 @@
 
 ## 1. Test de lecture de `pitfalls.md` (d'abord)
 
-- [ ] 1.1 Dans `tests/scaffold.test.mjs` (lignes 3081 à 3083), remplacer `WORDS` par la liste « après » du design D1, ajouter l'absence de `non éprouvé` et de `pas bloqué par défaut` dans la puce trouvée, et adapter le libellé du contrôle (plus de « non éprouvé »). Vérification : `node tests/scaffold.test.mjs` échoue sur ce contrôle et nomme les mots manquants (`sous-agent`, `session`, `contredit`, `2026-12-01`) ; les mots `git push` et `utilisateur` y figurent aussi.
-- [ ] 1.2 Laisser intacts les contrôles des lignes 3073 à 3078 (aucune règle de permission générée), 3084 (puce de `gh repo create --push` distincte) et 3085. Vérification : `git diff tests/scaffold.test.mjs` ne montre que les lignes 3081 à 3083.
+- [x] 1.1 Dans `tests/scaffold.test.mjs` (lignes 3081 à 3083), remplacer `WORDS` par la liste « après » du design D1, ajouter l'absence de `non éprouvé` et de `pas bloqué par défaut` dans la puce trouvée, et adapter le libellé du contrôle (plus de « non éprouvé »). Vérification : `node tests/scaffold.test.mjs` échoue sur ce contrôle et nomme les mots manquants (`sous-agent`, `session`, `contredit`, `2026-12-01`) ; les mots `git push` et `utilisateur` y figurent aussi.
+- [x] 1.2 Laisser intacts les contrôles des lignes 3073 à 3078 (aucune règle de permission générée), 3084 (puce de `gh repo create --push` distincte) et 3085. Vérification : `git diff tests/scaffold.test.mjs` ne montre que les lignes 3081 à 3083.
 
 ## 2. Puce de `pitfalls.md`
 
