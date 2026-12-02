@@ -16,15 +16,15 @@ Accepté. Complète ARCH-011 (décision 2), ARCH-013 (conséquence négative) et
 
 Issue #192 ; changement OpenSpec `192-lighten-project-lead-cost` (design D1 à D4 et D6).
 
-Avec `agent-profiles`, un refus du shell de `project-lead` se termine par le `shellHint` de sa ligne de `PROFILES` : « Délègue cette commande à developer ou demande-la à l'utilisateur. » (anglais : « Delegate this command to developer or ask the user. » ; `profile-guard.mjs` des modèles, lignes 151 et 234). Pour une commande qui écrit un fichier de gouvernance sans rédacteur de profil, ce texte invite à ce qu'ARCH-020 interdit (Don't : « Ne pas déléguer à `developer` l'écriture d'un fichier de gouvernance »). arc42 §8 (ligne 148), §11 (ligne 36) et `pitfalls.md` (ligne 191) le consignent comme un changement de hook non décidé ; la consigne de `project-lead.md` l'emporte en attendant.
+Avec `agent-profiles`, un refus du shell de `project-lead` se termine par le `shellHint` de sa ligne de `PROFILES` : « Délègue cette commande à developer ou demande-la à l'utilisateur. » (anglais : « Delegate this command to developer or ask the user. » ; `profile-guard.mjs` des modèles : option `shellHint` de l'entrée `project-lead` et message du refus du shell). Pour une commande qui écrit un fichier de gouvernance sans rédacteur de profil, ce texte invite à ce qu'ARCH-020 interdit (Don't : « Ne pas déléguer à `developer` l'écriture d'un fichier de gouvernance »). arc42 §8 (bornage des profils d'agents), §11 (risques des profils d'agents) et `pitfalls.md` (section « Profils par défaut, orchestrateur et skills de méthodes ») le consignent comme un changement de hook non décidé ; la consigne de `project-lead.md` l'emporte en attendant.
 
 Contraintes lues :
 
 - ARCH-011, décision 2 : la table `PROFILES` porte les droits et les options, dont `shellHint` ; le changement 192 ne la modifie pas.
 - ARCH-020, décision 1 : liste des fichiers de gouvernance sans rédacteur ; décision 3 : l'utilisateur lance `git apply` sur `.proposals/<nom>.patch` ; Don't : aucune entrée `PROFILES` pour la procédure de proposition.
-- `developer.writeExcept` (ligne 140 du hook) contient aussi des chemins hors de la décision 1 d'ARCH-020 : `docs/architecture/`, `openspec/specs/` et `openspec/changes/archive/`, qui ont un rédacteur (décision 7) ; `.bootstrap/`, écrit par la phase 5 (décision 6) ; `.git/`, absent de la décision 1. Y proposer un patch sous `.proposals/` serait faux.
-- Le message de refus reprend déjà la commande (`commande refusée « … »`, ligne 234) ; la phrase ajoutée, elle, est statique.
-- Le test du refus (`profile-guard.test.mjs`, ligne 219) attend `developer` dans le message.
+- La liste `writeExcept` de `developer` (table `PROFILES` du hook) contient aussi des chemins hors de la décision 1 d'ARCH-020 : `docs/architecture/`, `openspec/specs/` et `openspec/changes/archive/`, qui ont un rédacteur (décision 7) ; `.bootstrap/`, écrit par la phase 5 (décision 6) ; `.git/`, absent de la décision 1. Y proposer un patch sous `.proposals/` serait faux.
+- Le message de refus reprend déjà la commande (`commande refusée « … »`, dans le refus du shell du hook) ; la phrase ajoutée, elle, est statique.
+- Le test du refus (`profile-guard.test.mjs`, vérification « project-lead : shell d'écriture refusé avec invitation à déléguer ») attend `developer` dans le message.
 
 Options comparées (rapport d'`architect`, skill `adr-options-comparison`, à consigner dans l'issue #192) :
 
@@ -54,7 +54,7 @@ Hors de cet ADR : le changement 192 ne documente aucune règle de permission qui
 
 - Écrire le message français selon le design D4 : « Cette commande cite un fichier de gouvernance : si elle l'écrit, ne la délègue pas à `developer` ; fais-lui écrire un patch sous `.proposals/` que l'utilisateur applique. Sinon, délègue-la à `developer` ou demande-la à l'utilisateur. » ; le message anglais équivalent cite `.proposals/`, `developer` et `user`.
 - Garder la liste égale aux douze entrées de la décision 1 d'ARCH-020 (design D2), et vérifier par un test qu'elle est incluse dans `developer.writeExcept` et égale dans les deux langues.
-- Donner le message générique à toute commande refusée qui ne remplit pas la décision 3. Cas limites : voir les scénarios du changement 192 (`openspec/changes/192-lighten-project-lead-cost/specs/agent-profiles/spec.md`).
+- Donner le message générique à toute commande refusée qui ne remplit pas la décision 3. Cas limites : voir les scénarios du changement 192 (`openspec/changes/archive/2026-11-30-192-lighten-project-lead-cost/specs/agent-profiles/spec.md`).
 - Modifier la liste du hook dans la même PR qu'une modification de la décision 1 d'ARCH-020.
 
 ### Don't
@@ -92,7 +92,7 @@ Hors de cet ADR : le changement 192 ne documente aucune règle de permission qui
 - Instantanés de la matrice ; relecture de l'ADR et du changement par `qa-engineer`.
 - Pas de règle Archgate : le sujet est du contenu de modèles.
 
-À l'acceptation d'ARCH-021, `architect` ajoute une ligne de renvoi à ARCH-021 dans le statut d'ARCH-011, d'ARCH-013 et d'ARCH-020, complétés et non amendés ; après l'archivage du changement 192 (`openspec archive 192-lighten-project-lead-cost --yes`, dans la PR), il met à jour arc42 §8 (ligne 148) et §11 (ligne 36) par le skill `arc42-update`.
+À l'acceptation d'ARCH-021, `architect` ajoute une ligne de renvoi à ARCH-021 dans le statut d'ARCH-011, d'ARCH-013 et d'ARCH-020, complétés et non amendés ; après l'archivage du changement 192 (`openspec archive 192-lighten-project-lead-cost --yes`, dans la PR), il met à jour arc42 §8 (puce « Message de refus du shell pour un chemin de gouvernance ») et §11 (risques d'ARCH-021) par le skill `arc42-update`.
 
 ## References
 
