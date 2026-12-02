@@ -2,7 +2,7 @@
 // Tests du hook profile-guard.mjs (ARCH-011) : table des profils, écritures, shell, sous-agent et teammate.
 // Lancé par tests/modules.test.mjs ou seul : node profile-guard.test.mjs
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,16 @@ for (const [dir, file] of [["agent-profiles", "profile-guard.mjs"], ["claude", "
   cpSync(path.join(modules, dir, "templates", ".claude", "hooks", file), path.join(project, ".claude", "hooks", file));
 }
 const guard = path.join(project, ".claude", "hooks", "profile-guard.mjs");
+
+// dossiers réels des périmètres d'écriture : les cas de casse (#182) n'ont de sens que s'ils existent déjà
+mkdirSync(path.join(project, "tests"), { recursive: true });
+mkdirSync(path.join(project, "docs", "architecture"), { recursive: true });
+// sonde du volume de l'essai, sans process.platform : la casse inversée d'un dossier existant (.claude) existe-t-elle ?
+const caseInsensitive = existsSync(path.join(project, ".CLAUDE"));
+// sur un volume insensible à la casse, le hook reprend la casse réelle (realpathSync.native) : même primitive, même volume
+const restoresCase = caseInsensitive && path.basename(realpathSync.native(path.join(project, ".CLAUDE"))) === ".claude";
+const volume = caseInsensitive ? (restoresCase ? "insensible à la casse, casse réelle reprise" : "insensible à la casse, casse réelle non reprise") : "sensible à la casse";
+console.log(`volume de l'essai : ${volume}`);
 
 // configuration utilisateur factice : le hook ne lit jamais la vraie (skills et plugins)
 const config = path.join(path.dirname(project), "config-utilisateur");
@@ -46,7 +56,14 @@ check("qa-engineer : écriture dans src/ refusée", write("qa-engineer", "src/x.
 check("remontée de dossier refusée", write("architect", "docs/architecture/../../src/x.js").code === 2);
 check("préfixe voisin refusé (docs/architecture-old/)", write("architect", "docs/architecture-old/x.md").code === 2);
 check("chemin hors du projet refusé", write("architect", path.resolve(project, "..", "docs", "architecture", "x.md")).code === 2);
-check("casse différente refusée (Tests/)", write("qa-engineer", "Tests/a.js").code === 2 && write("architect", "DOCS/architecture/x.md").code === 2);
+// tests/ et docs/architecture/ existent (voir le projet d'essai) : le résultat ne dépend plus de l'ordre des cas
+const wantCase = restoresCase ? 0 : 2;
+check(
+  `casse différente (Tests/a.js, DOCS/architecture/x.md) avec tests/ et docs/architecture/ existants : ${restoresCase ? "permise" : "refusée"} (volume ${volume})`,
+  write("qa-engineer", "Tests/a.js").code === wantCase && write("architect", "DOCS/architecture/x.md").code === wantCase,
+);
+// dossier jamais créé par le projet d'essai (seul tests/ existe) : refusé sur tout volume
+check("casse différente, dossier absent (Test/a.js, test/ n'existe pas) : refusé sur tout volume", write("qa-engineer", "Test/a.js").code === 2);
 check("dossier voisin tests-x/ refusé", write("qa-engineer", "tests-x/a.js").code === 2);
 check("NotebookEdit et MultiEdit bornés", run({ agent_type: "qa-engineer", tool_name: "NotebookEdit", tool_input: { notebook_path: "src/n.ipynb" } }).code === 2 && write("qa-engineer", "src/x.js", "MultiEdit").code === 2);
 check("écriture sans chemin refusée pour un profil", run({ agent_type: "architect", tool_name: "Write", tool_input: {} }).code === 2);
