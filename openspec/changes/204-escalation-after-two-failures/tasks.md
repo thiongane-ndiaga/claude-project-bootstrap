@@ -16,7 +16,7 @@
 
 ## 3. Instantanés
 
-- [ ] 3.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs`, puis relire `git diff tests/snapshots/` ; vérifier : seuls les instantanés qui contiennent `agent-profiles` changent, uniquement par la ligne d'escalade et la ligne de la table de double encodage ; tout autre instantané qui bouge est une erreur.
+- [x] 3.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs`, puis relire `git diff tests/snapshots/` ; vérifier : seuls les instantanés qui contiennent `agent-profiles` changent, uniquement par la ligne d'escalade et la ligne de la table de double encodage ; tout autre instantané qui bouge est une erreur.
 
 ## 4. Contrôles
 
