@@ -11,7 +11,7 @@
 
 ## 3. Puce de `pitfalls.md`
 
-- [ ] 3.1 Ajouter la puce du design D3 à la fin de la section « Profils par défaut, orchestrateur et skills de méthodes (#138, ARCH-016) », sans toucher aux autres puces. Vérification : le contrôle de la tâche 1.2 passe, ainsi que les contrôles existants sur `pitfalls.md`.
+- [x] 3.1 Ajouter la puce du design D3 à la fin de la section « Profils par défaut, orchestrateur et skills de méthodes (#138, ARCH-016) », sans toucher aux autres puces. Vérification : le contrôle de la tâche 1.2 passe, ainsi que les contrôles existants sur `pitfalls.md`.
 
 ## 4. Contrôles d'ensemble
 
