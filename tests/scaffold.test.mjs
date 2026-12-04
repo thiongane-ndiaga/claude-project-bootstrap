@@ -3151,9 +3151,7 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
   {
     const skillText = readFileSync(path.join(root, "skills", "project-bootstrap", "SKILL.md"), "utf8");
     const phase4 = skillText.slice(skillText.indexOf("## Phase 4"), skillText.indexOf("## Phase 5"));
-    const raw = phase4.split(/
-s*
-/).find((b) => b.includes("génériques")) ?? "";
+    const raw = phase4.split(/\n\s*\n/).find((b) => b.includes("génériques")) ?? "";
     const paragraph = raw.toLowerCase();
     const has = (words) => words.every((w) => paragraph.includes(w));
     const miss = (words) => `manquants : ${words.filter((w) => !paragraph.includes(w)).join(", ")}`;
