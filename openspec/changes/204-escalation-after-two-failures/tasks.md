@@ -9,8 +9,8 @@
 
 ## 2. Modèles
 
-- [ ] 2.1 `agent-profiles/templates/.claude/agents/project-lead.md` : ajouter, après le paragraphe « Garde-fous » de la section « Échelle d'arbitrage » et hors des blocs `@@module`, la ligne française du design D3 ; ne pas toucher au tableau ni à « Garde-fous » ; vérifier : `Grep` de `deux échecs identiques`, et le test 1.1 en français passe.
-- [ ] 2.2 `agent-profiles/templates.en/.claude/agents/project-lead.md` : la ligne anglaise du design D3, même emplacement ; vérifier : parité des blocs `@@module` et des commandes citées (tests existants), test 1.1 en anglais.
+- [x] 2.1 `agent-profiles/templates/.claude/agents/project-lead.md` : ajouter, après le paragraphe « Garde-fous » de la section « Échelle d'arbitrage » et hors des blocs `@@module`, la ligne française du design D3 ; ne pas toucher au tableau ni à « Garde-fous » ; vérifier : `Grep` de `deux échecs identiques`, et le test 1.1 en français passe.
+- [x] 2.2 `agent-profiles/templates.en/.claude/agents/project-lead.md` : la ligne anglaise du design D3, même emplacement ; vérifier : parité des blocs `@@module` et des commandes citées (tests existants), test 1.1 en anglais.
 - [ ] 2.3 `core/templates/CLAUDE.md` et `core/templates.en/CLAUDE.md` : la même ligne, après le tableau de la section « Arbitrage » (`Arbitration`), dans le bloc `@@module:agent-profiles` existant ; vérifier : test 1.2 (égalité avec `project-lead.md`), échelle toujours à cinq lignes.
 - [ ] 2.4 `core/templates/docs/workflow.md` et `core/templates.en/docs/workflow.md` : la même ligne après le paragraphe « Le « toi » est le chef de projet… » (`"You" is the project lead…`) ; et la ligne de la table de double encodage (design D3) dans le bloc `@@module:agent-profiles`, après « Qui écrit ne relit pas » ; vérifier : tests 1.2 et 1.4, et les tests existants de `workflow.md` (échelle identique, table de double encodage).
 
