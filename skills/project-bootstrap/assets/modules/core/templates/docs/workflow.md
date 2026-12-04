@@ -193,6 +193,8 @@ Exception : la mise à jour du plugin (phase 5 du skill `project-bootstrap`). `d
 
 Le « toi » est le chef de projet. La source de vérité est ce qui est écrit dans le dépôt, pas les échanges ; deux tours de confrontation au plus avant d'arbitrer ; une ligne de trace de l'arbitrage dans la livraison (PR ou commit).
 
+Escalade : après deux échecs identiques d'un même agent délégué (même brief, même résultat : limite de tours, refus du hook, test rouge identique), n'en lance pas un troisième ; arrête-toi, rapporte l'état précis (ce qui est fait, la cause établie, ce qui reste) et demande à l'utilisateur.
+
 ## Journal des décisions
 
 @@module:archgate
@@ -331,6 +333,7 @@ Une règle écrite dans `CLAUDE.md` n'est une consigne que tant que rien ne l'em
 @@end
 | Un profil n'appelle qu'un outil MCP de lecture (ou listé dans `mcpAllow`) et aucun skill à `context: fork`. | `.claude/hooks/profile-guard.mjs` (entrée `mcp__.*`) |
 | Qui écrit ne relit pas : ce qu'écrivent les autres profils est relu par `qa-engineer`. | consigne seulement |
+| Après deux échecs identiques d'un même agent délégué, `project-lead` s'arrête et demande à l'utilisateur. | consigne seulement |
 | `project-lead` ne produit ni code ni spec. | `.claude/agents/project-lead.md` (`disallowedTools`), `.claude/hooks/profile-guard.mjs` (écritures et shell) et consigne |
 @@end
 
