@@ -20,9 +20,9 @@
 
 ## 4. Contrôles
 
-- [ ] 4.1 `node .bootstrap/run-checks.mjs` renvoie 0.
-- [ ] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 4.3 `openspec validate 204-escalation-after-two-failures --strict --no-interactive` et `openspec validate --all --strict --no-interactive` renvoient 0.
+- [x] 4.1 `node .bootstrap/run-checks.mjs` renvoie 0.
+- [x] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 4.3 `openspec validate 204-escalation-after-two-failures --strict --no-interactive` et `openspec validate --all --strict --no-interactive` renvoient 0.
 
 ## 5. Après l'archivage et fichiers de gouvernance (hors `/opsx:apply`)
 
