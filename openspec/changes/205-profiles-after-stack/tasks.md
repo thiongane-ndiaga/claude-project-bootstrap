@@ -2,8 +2,8 @@
 
 ## 1. Test de lecture (d'abord)
 
-- [ ] 1.1 Dans `tests/scaffold.test.mjs`, à côté du bloc « SKILL.md du plugin, phase 5 », ajouter les contrôles de la phase 4 de `SKILL.md` (design D5, quatre contrôles : génériques, à la main, traitement à la mise à jour, paragraphe de moins de 500 caractères). Vérification : `node tests/scaffold.test.mjs` échoue sur ces contrôles.
-- [ ] 1.2 À côté du contrôle de `pitfalls.md` (puce de l'accord explicite), ajouter le contrôle de la puce contenant `(#205)` avec les mots-clés du design D5. Vérification : `node tests/scaffold.test.mjs` échoue sur ce contrôle ; les autres contrôles de `pitfalls.md` et de la phase 5 ne sont pas modifiés.
+- [x] 1.1 Dans `tests/scaffold.test.mjs`, à côté du bloc « SKILL.md du plugin, phase 5 », ajouter les contrôles de la phase 4 de `SKILL.md` (design D5, quatre contrôles : génériques, à la main, traitement à la mise à jour, paragraphe de moins de 500 caractères). Vérification : `node tests/scaffold.test.mjs` échoue sur ces contrôles.
+- [x] 1.2 À côté du contrôle de `pitfalls.md` (puce de l'accord explicite), ajouter le contrôle de la puce contenant `(#205)` avec les mots-clés du design D5. Vérification : `node tests/scaffold.test.mjs` échoue sur ce contrôle ; les autres contrôles de `pitfalls.md` et de la phase 5 ne sont pas modifiés.
 
 ## 2. Texte de la phase 4 de `SKILL.md`
 

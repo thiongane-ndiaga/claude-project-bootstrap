@@ -3127,6 +3127,9 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     const candidate = (bullets.find((l) => l.toLowerCase().includes("accord explicite")) ?? "").toLowerCase();
     check("pitfalls.md : une puce consigne l'accord explicite avant un merge, le refus éprouvé du 2026-12-01 pour un sous-agent, le push lancé par l'utilisateur et l'absence de règle de permission, sans « non éprouvé »", !!bullet, `manquants : ${WORDS.filter((w) => !candidate.includes(w)).join(", ")} ; interdits présents : ${FORBIDDEN.filter((w) => candidate.includes(w)).join(", ")} ; refus lié au sous-agent : ${REFUSAL.test(candidate)}`);
     check("pitfalls.md : la puce de gh repo create --push est conservée, distincte de la nouvelle", bullets.some((l) => l.includes("gh repo create --push") && l.includes("`!`") && l !== bullet));
+    const spec = bullets.find((l) => l.includes("(#205)"));
+    const SPEC_WORDS = ["developer", "qa-engineer", "génériques", "aucune stack", "à la main", "adr de stack", "commandes de build et de test", "conventions", "fusion à trois voies", "keep", "dernier recours", "phase 5"];
+    check("pitfalls.md : la puce (#205) dit que developer et qa-engineer sont génériques, complétés à la main après l'ADR de stack, puis fusionnés à la phase 5 (keep en dernier recours)", !!spec && SPEC_WORDS.every((w) => spec.toLowerCase().includes(w)), spec ? `manquants : ${SPEC_WORDS.filter((w) => !spec.toLowerCase().includes(w)).join(", ")}` : "puce (#205) absente");
     check("pitfalls.md : plus de « changement de hook non décidé », note des commandes longues « constatée et reproduite »", !/non décidé/.test(pitfalls) && /Commande longue d'un sous-agent \(constatée et reproduite/.test(pitfalls) && !/non reproduite/.test(pitfalls));
   }
 
@@ -3142,6 +3145,25 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     check(`pr-readiness-review (${lang}) : liste de gouvernance, exclusions, comparaison depuis la racine sans casse, trois points, .proposals/ retiré`, GOV.every((g) => prr.includes(g)) && t.names.every((re) => re.test(prr)), [...GOV.filter((g) => !prr.includes(g)), ...t.names.filter((re) => !re.test(prr)).map(String)].join(" ; "));
     check(`pr-readiness-review (${lang}) : sept origines admises`, t.origins.length === 7 && t.origins.every((re) => re.test(prr)), t.origins.filter((re) => !re.test(prr)).map(String).join(" ; "));
     check(`pr-readiness-review (${lang}) : toujours sans commande gh d'écriture ni le mot Agent`, !/gh (issue|pr) (create|merge|edit|comment|close)|gh release/.test(prr) && !/\bAgent\b/.test(prr));
+  }
+
+  // SKILL.md du plugin, phase 4 : spécialisation de developer et de qa-engineer après l'ADR de stack (#205)
+  {
+    const skillText = readFileSync(path.join(root, "skills", "project-bootstrap", "SKILL.md"), "utf8");
+    const phase4 = skillText.slice(skillText.indexOf("## Phase 4"), skillText.indexOf("## Phase 5"));
+    const raw = phase4.split(/
+s*
+/).find((b) => b.includes("génériques")) ?? "";
+    const paragraph = raw.toLowerCase();
+    const has = (words) => words.every((w) => paragraph.includes(w));
+    const miss = (words) => `manquants : ${words.filter((w) => !paragraph.includes(w)).join(", ")}`;
+    const W1 = ["developer", "qa-engineer", "génériques", "aucune stack"];
+    const W2 = ["à la main", "adr de stack", "commandes de build et de test", "conventions de la stack"];
+    const W3 = ["modification du projet", "fusion à trois voies", "phase 5", "keep", "dernier recours"];
+    check("SKILL.md phase 4 : developer et qa-engineer restent génériques, le plugin n'écrit aucune stack (#205)", has(W1), miss(W1));
+    check("SKILL.md phase 4 : le projet complète les deux profils à la main après son ADR de stack (#205)", has(W2), miss(W2));
+    check("SKILL.md phase 4 : le fichier devient une modification du projet, fusion à trois voies à la phase 5, keep en dernier recours (#205)", has(W3), miss(W3));
+    check("SKILL.md phase 4 : le paragraphe ajouté compte moins de 500 caractères et se trouve entre ## Phase 4 et ## Phase 5 (#205)", raw.length > 0 && raw.length < 500 && skillText.indexOf("## Phase 4") < skillText.indexOf(raw) && skillText.indexOf(raw) < skillText.indexOf("## Phase 5"), `longueur : ${raw.length}`);
   }
 
   // SKILL.md du plugin, phase 5
