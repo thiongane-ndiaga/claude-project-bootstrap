@@ -113,6 +113,8 @@ Les ADR d'outillage générés sont au statut **Proposé** : l'utilisateur les r
 
 Propose ensuite de rédiger arc42 §1 à §3, puis d'ouvrir la première issue « Décision d'architecture » pour la stack.
 
+Une fois l'ADR de stack accepté, avec `agent-profiles` : `developer` et `qa-engineer` restent génériques et le plugin n'écrit aucune stack. Le projet les complète à la main (commandes de build et de test, conventions de la stack). Le fichier devient une modification du projet : fusion à trois voies à la phase 5, `keep` en dernier recours (`references/versioning.md`). Détail : `references/pitfalls.md`.
+
 ## Phase 5 — Mise à jour d'un projet déjà bootstrappé
 
 À lancer quand le plugin a été mis à jour (`claude plugin update project-bootstrap@thiongane-ndiaga`, puis redémarrage) ou quand l'utilisateur demande de « mettre à jour le bootstrap ». Politique de version et ce qu'une release change pour les projets : `references/versioning.md`.

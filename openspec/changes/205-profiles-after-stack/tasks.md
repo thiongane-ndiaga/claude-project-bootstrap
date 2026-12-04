@@ -7,7 +7,7 @@
 
 ## 2. Texte de la phase 4 de `SKILL.md`
 
-- [ ] 2.1 Ajouter le paragraphe du design D2 à la fin de la phase 4, après « Propose ensuite de rédiger arc42 §1 à §3… » et avant `## Phase 5`. Vérification : les contrôles de la tâche 1.1 passent, ainsi que le contrôle de position (`[STOP]`, reprise, accord avant les actions GitHub) et ceux de la phase 5.
+- [x] 2.1 Ajouter le paragraphe du design D2 à la fin de la phase 4, après « Propose ensuite de rédiger arc42 §1 à §3… » et avant `## Phase 5`. Vérification : les contrôles de la tâche 1.1 passent, ainsi que le contrôle de position (`[STOP]`, reprise, accord avant les actions GitHub) et ceux de la phase 5.
 
 ## 3. Puce de `pitfalls.md`
 
