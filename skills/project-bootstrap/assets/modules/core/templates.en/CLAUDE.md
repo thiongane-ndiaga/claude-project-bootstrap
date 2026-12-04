@@ -127,4 +127,6 @@ In the ladder, "you" means the main agent (`project-lead`). Each agent's write r
 | 3 | Disagreement with no applicable rule, moderate risk | you, decision logged; when in doubt, the user; counter-opinion from `second-opinion` if it exists |
 | 4 | Structural decision (stack, scope, security) or irreversible | the user, after an ADR if needed and the counter-opinion of `second-opinion` if it exists |
 | 5 | Any externally visible write | the user, always |
+
+Escalation: after two identical failures of the same delegated agent (same brief, same result: turn limit, hook refusal, identical red test), do not launch a third; stop, report the precise state (what is done, the established cause, what remains) and ask the user.
 @@end
