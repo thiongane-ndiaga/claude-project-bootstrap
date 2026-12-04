@@ -36,10 +36,18 @@ Identifiers are in English; the documentation is in the project's language.
 @@end
 @@module:dependabot
 @@module:issue-source
-- **Exception**: Dependabot PRs (branch `dependabot/…`, title `ci(deps): …`) have neither an issue nor `Closes #N`.
+- **Exception**: Dependabot PRs (branch `dependabot/…`, title `ci(deps): …`) do not follow `<type>/<issue>-<slug>` and have neither an issue nor `Closes #N`.
 @@end
 @@module:jira-source
-- **Exception**: Dependabot PRs (branch `dependabot/…`, title `ci(deps): …`) have neither an issue nor `Refs <KEY-N>`.
+- **Exception**: Dependabot PRs (branch `dependabot/…`, title `ci(deps): …`) do not follow `<type>/<KEY-N>-<slug>` and have neither an issue nor `Refs <KEY-N>`.
+@@end
+@@end
+@@module:release
+@@module:issue-source
+- **Exception**: release-please PRs (branch `release-please--…`, title `chore(main): release X.Y.Z`) do not follow `<type>/<issue>-<slug>` and have neither an issue nor `Closes #N`.
+@@end
+@@module:jira-source
+- **Exception**: release-please PRs (branch `release-please--…`, title `chore(main): release X.Y.Z`) do not follow `<type>/<KEY-N>-<slug>` and have neither an issue nor `Refs <KEY-N>`.
 @@end
 @@end
 @@module:github

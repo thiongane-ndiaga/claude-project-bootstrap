@@ -36,10 +36,18 @@ La langue des identifiants est l'anglais, celle de la documentation est la langu
 @@end
 @@module:dependabot
 @@module:issue-source
-- **Exception** : les PR de Dependabot (branche `dependabot/…`, titre `ci(deps): …`) n'ont ni issue ni `Closes #N`.
+- **Exception** : les PR de Dependabot (branche `dependabot/…`, titre `ci(deps): …`) ne suivent pas `<type>/<issue>-<slug>` et n'ont ni issue ni `Closes #N`.
 @@end
 @@module:jira-source
-- **Exception** : les PR de Dependabot (branche `dependabot/…`, titre `ci(deps): …`) n'ont ni issue ni `Refs <CLE-N>`.
+- **Exception** : les PR de Dependabot (branche `dependabot/…`, titre `ci(deps): …`) ne suivent pas `<type>/<CLE-N>-<slug>` et n'ont ni issue ni `Refs <CLE-N>`.
+@@end
+@@end
+@@module:release
+@@module:issue-source
+- **Exception** : les PR de release-please (branche `release-please--…`, titre `chore(main): release X.Y.Z`) ne suivent pas `<type>/<issue>-<slug>` et n'ont ni issue ni `Closes #N`.
+@@end
+@@module:jira-source
+- **Exception** : les PR de release-please (branche `release-please--…`, titre `chore(main): release X.Y.Z`) ne suivent pas `<type>/<CLE-N>-<slug>` et n'ont ni issue ni `Refs <CLE-N>`.
 @@end
 @@end
 @@module:github

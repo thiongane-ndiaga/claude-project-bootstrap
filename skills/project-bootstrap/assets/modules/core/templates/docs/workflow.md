@@ -101,10 +101,10 @@ Chaque couche a un rôle :
 @@end
 @@module:dependabot
 @@module:issue-source
-- **PR de Dependabot** (`ci(deps): …`, branche `dependabot/…`) : seule exception à la branche `<type>/<issue>-<slug>` et à `Closes #N`. Relire le diff (SHA et commentaire de version), vérifier la CI, puis squash merge.
+- **PR de Dependabot** (`ci(deps): …`, branche `dependabot/…`) : exception à la branche `<type>/<issue>-<slug>` et à `Closes #N`. Relire le diff (SHA et commentaire de version), vérifier la CI, puis squash merge.
 @@end
 @@module:jira-source
-- **PR de Dependabot** (`ci(deps): …`, branche `dependabot/…`) : seule exception à la branche `<type>/<CLE-N>-<slug>` et à `Refs <CLE-N>`. Relire le diff (SHA et commentaire de version), vérifier la CI, puis squash merge.
+- **PR de Dependabot** (`ci(deps): …`, branche `dependabot/…`) : exception à la branche `<type>/<CLE-N>-<slug>` et à `Refs <CLE-N>`. Relire le diff (SHA et commentaire de version), vérifier la CI, puis squash merge.
 @@end
 @@end
 @@end
@@ -128,6 +128,12 @@ Chaque couche a un rôle :
 @@end
 @@module:release
 - **Release** : release-please tient à jour une PR « chore(main): release X.Y.Z » (`CHANGELOG.md`, `.release-please-manifest.json`). La merger crée le tag `vX.Y.Z` et la GitHub Release. Le déploiement est hors périmètre (futur ADR).
+@@module:issue-source
+- **PR de release-please** (`chore(main): release X.Y.Z`, branche `release-please--…`) : exception à la branche `<type>/<issue>-<slug>` et à `Closes #N` ; voir **Release**.
+@@end
+@@module:jira-source
+- **PR de release-please** (`chore(main): release X.Y.Z`, branche `release-please--…`) : exception à la branche `<type>/<CLE-N>-<slug>` et à `Refs <CLE-N>` ; voir **Release**.
+@@end
 @@end
 
 @@module:agent-profiles

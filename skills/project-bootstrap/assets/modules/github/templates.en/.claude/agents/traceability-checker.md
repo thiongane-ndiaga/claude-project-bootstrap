@@ -26,10 +26,18 @@ Check:
 @@end
 @@module:dependabot
 @@module:issue-source
-  Exception: a `dependabot/…` branch (title `ci(deps): …`) has neither an issue nor `Closes #N`.
+  Exception: a `dependabot/…` branch (title `ci(deps): …`) does not follow `<type>/<issue>-<slug>` and has neither an issue nor `Closes #N`.
 @@end
 @@module:jira-source
-  Exception: a `dependabot/…` branch (title `ci(deps): …`) has neither an issue nor `Refs <KEY-N>`.
+  Exception: a `dependabot/…` branch (title `ci(deps): …`) does not follow `<type>/<KEY-N>-<slug>` and has neither an issue nor `Refs <KEY-N>`.
+@@end
+@@end
+@@module:release
+@@module:issue-source
+  Exception: a `release-please--…` branch (title `chore(main): release X.Y.Z`) does not follow `<type>/<issue>-<slug>` and has neither an issue nor `Closes #N`.
+@@end
+@@module:jira-source
+  Exception: a `release-please--…` branch (title `chore(main): release X.Y.Z`) does not follow `<type>/<KEY-N>-<slug>` and has neither an issue nor `Refs <KEY-N>`.
 @@end
 @@end
 @@module:openspec
