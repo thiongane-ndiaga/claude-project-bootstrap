@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.26](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.25...v0.1.26) (2026-12-04)
+
+
+### Features
+
+* state the release-please exception in the generated traceability rules ([#214](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/214)) ([ee52481](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/ee524813d8e258ed6a3c8f55ada8649396040a40))
+
 ## [0.1.25](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.24...v0.1.25) (2026-12-02)
 
 
