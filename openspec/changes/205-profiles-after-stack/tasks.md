@@ -15,9 +15,9 @@
 
 ## 4. Contrôles d'ensemble
 
-- [ ] 4.1 `node .bootstrap/run-checks.mjs` passe (instantanés inchangés : `git diff --stat` ne montre que `SKILL.md`, `pitfalls.md` et `tests/scaffold.test.mjs`, aucun fichier de `skills/project-bootstrap/assets/`, de `tests/snapshots/` ni de `.claude/`).
-- [ ] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 4.3 `openspec validate 205-profiles-after-stack --strict --no-interactive` et `openspec validate --all --strict --no-interactive` passent.
+- [x] 4.1 `node .bootstrap/run-checks.mjs` passe (instantanés inchangés : `git diff --stat` ne montre que `SKILL.md`, `pitfalls.md` et `tests/scaffold.test.mjs`, aucun fichier de `skills/project-bootstrap/assets/`, de `tests/snapshots/` ni de `.claude/`).
+- [x] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 4.3 `openspec validate 205-profiles-after-stack --strict --no-interactive` et `openspec validate --all --strict --no-interactive` passent.
 
 ## Workflow follow-up
 
