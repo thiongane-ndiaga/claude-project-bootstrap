@@ -3070,7 +3070,8 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     const d = DEV[lang];
     check(`project-lead (${lang}) : la gouvernance est exclue de la délégation`, p.out.test(pl) && p.notDelegated.test(pl) && !p.sansExclusion.test(pl), pl.split("\n")[7]);
     {
-      const miss = (part) => missing(lineStarting(pl, K[part].start), K[part].words);
+      const withHooks = txt(gen([...full, "githooks"], extra), ".claude/agents/project-lead.md");
+      const miss = (part) => missing(lineStarting(part === "hooks" ? withHooks : pl, K[part].start), K[part].words);
       check(`project-lead (${lang}) : le push n'est jamais délégué, l'utilisateur le lance, commande exacte, branches nommées, sans --force ni --no-verify, corps de PR sous .proposals/`, miss("lead").length === 0, miss("lead").join(", "));
       check(`project-lead (${lang}) : avec github, gh pr create --body-file .proposals/ après accord de l'utilisateur pour cette PR dans la session, sinon la commande est donnée`, miss("github").length === 0, miss("github").join(", "));
       check(`project-lead (${lang}) : avec githooks, le push de plusieurs branches exige un rapport quality-gate de qa-engineer au SHA de tête, et --no-verify n'est jamais relayé`, miss("hooks").length === 0, miss("hooks").join(", "));

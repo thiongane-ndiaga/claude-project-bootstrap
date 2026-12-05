@@ -15,8 +15,8 @@
 
 ## 2. Modèles de project-lead (design D1, D3)
 
-- [ ] 2.1 `agent-profiles/templates/.claude/agents/project-lead.md` : phrase d'ouverture remplacée ; puce `github` complétée (`.proposals/<nom>.md`, `gh pr create --body-file …`) ; bloc `@@module:githooks` ajouté après le bloc `github` ; rien d'autre ; vérifier : `Grep` des mots-clés dans les lignes de D1, puis 1.1 à 1.3 en français.
-- [ ] 2.2 `agent-profiles/templates.en/.claude/agents/project-lead.md` : même contenu en anglais, mêmes marqueurs et mêmes commandes citées ; vérifier : 1.1 à 1.3 en anglais et parité des blocs `@@module`.
+- [x] 2.1 `agent-profiles/templates/.claude/agents/project-lead.md` : phrase d'ouverture remplacée ; puce `github` complétée (`.proposals/<nom>.md`, `gh pr create --body-file …`) ; bloc `@@module:githooks` ajouté après le bloc `github` ; rien d'autre ; vérifier : `Grep` des mots-clés dans les lignes de D1, puis 1.1 à 1.3 en français.
+- [x] 2.2 `agent-profiles/templates.en/.claude/agents/project-lead.md` : même contenu en anglais, mêmes marqueurs et mêmes commandes citées ; vérifier : 1.1 à 1.3 en anglais et parité des blocs `@@module`.
 
 ## 3. Modèles de developer (design D1)
 
