@@ -179,7 +179,7 @@ No profile writes `CLAUDE.md`, `AGENTS.md`, `docs/workflow.md`, `.claude/`, `.gi
 2. `project-lead` gives the user, on that file, `git apply --check`, then `git apply --stat`, then `git apply`, naming the paths to review with care (`.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `.githooks/`).
 3. The user reviews and runs the commands. A session without `mainAgent` remains a route.
 
-Exception: the plugin update (phase 5 of the `project-bootstrap` skill). `developer` runs `scaffold.mjs --update`, `--config <copy>` or `--update --adopt` on the brief of `project-lead`, after the user's explicit agreement on the dry run and the diff; `migrate.mjs --apply` stays run by the user. A push is made by `developer` on the delegation of `project-lead`, with the user's explicit agreement for each push.
+Exception: the plugin update (phase 5 of the `project-bootstrap` skill). `developer` runs `scaffold.mjs --update`, `--config <copy>` or `--update --adopt` on the brief of `project-lead`, after the user's explicit agreement on the dry run and the diff; `migrate.mjs --apply` stays run by the user. A push is run by the user (`!`), never by a profile: `project-lead` gives the exact command, `developer` prepares the branch and the PR body (`.proposals/<name>.md`, never committed).
 
 ## Arbitration ladder
 
