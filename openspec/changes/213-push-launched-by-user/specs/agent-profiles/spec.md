@@ -158,7 +158,7 @@ Avec `githooks`, `project-lead.md` SHALL n'admettre un seul `git push` de plusie
 Un test de génération SHALL vérifier, en français et en anglais, que `project-lead.md`, `developer.md` et `docs/workflow.md` disent que le push est lancé par l'utilisateur et ne contiennent plus la délégation du push à `developer`. Le même test SHALL vérifier que les consignes de PR et de lot suivent les modules `github` et `githooks`, et que `pitfalls.md` renvoie à ARCH-023.
 
 #### Scenario: Textes en français et en anglais
-- **WHEN** le projet est généré avec tous les modules, en français puis en anglais
+- **WHEN** le projet est généré avec les modules de `full`, plus `githooks` pour le bloc des hooks, en français puis en anglais
 - **THEN** `project-lead.md`, `developer.md` et `docs/workflow.md` portent chacun les mots-clés du design D1 du changement `213-push-launched-by-user` dans le paragraphe visé, et non ailleurs dans le fichier
 
 #### Scenario: Ancienne délégation
