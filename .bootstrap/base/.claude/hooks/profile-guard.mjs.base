@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 // (son agent_type est le sien) : n'y mettre que des agents déjà bornés par leur propre frontmatter, sans outil Agent.
 // writeExcept : le profil écrit partout sauf sous ces entrées (dossier terminé par « / », sinon fichier exact), sans tenir compte de la casse ; shellOpen : shell non borné.
 // namedAgents : types que le profil peut lancer avec un name égal au type (teammate nommé comme son profil) ; skillsOpen : skills non bornés ;
-// shellHint : phrase ajoutée à un refus du shell.
+// shellHint : phrase ajoutée à un refus du shell ; remplacée par GOVERNANCE_MESSAGE quand la commande cite un fichier de gouvernance (voir plus bas).
 // Commandes gh de pilotage de project-lead : verbe d'écriture d'issue ou de PR, jetons du jeu fermé de read-only-bash.mjs,
 // chaîne entre guillemets droits seulement comme valeur de --title, -t ou --subject (ni $, ni accent grave, ni guillemet : aucune substitution),
 // --body-file et -F avec un chemin relatif sans « .. », options dangereuses refusées.
@@ -108,6 +108,27 @@ function forkedSkill(name, root) {
 const QUALITY_GATE = /^node \.claude[\\/]hooks[\\/]quality-gate\.mjs$/;
 const RUN_CHECKS = /^node \.bootstrap[\\/]run-checks\.mjs$/;
 const REVIEW_CONTEXT = /^archgate review-context( --(staged|run-checks|verbose|strict|base( [\w./-]+)?|domain [\w-]+))*$/;
+
+// Fichiers de gouvernance sans rédacteur de profil (ARCH-020, décision 1), en minuscules ; un dossier se termine par « / ».
+// Liste distincte de developer.writeExcept (qui contient aussi des chemins avec rédacteur) : elle ne sert qu'à choisir la phrase d'un refus du shell.
+const GOVERNANCE = ["claude.md", "agents.md", "docs/workflow.md", ".claude/", ".github/", ".githooks/", ".archgate/", "openspec/config.yaml", "openspec/config.yml", "openspec/schemas/", "release-please-config.json", ".release-please-manifest.json"];
+const GOVERNANCE_MESSAGE =
+  "Cette commande cite un fichier de gouvernance : si elle l'écrit, ne la délègue pas à developer ; fais-lui écrire un patch sous .proposals/ que l'utilisateur applique. Sinon, délègue-la à developer ou demande-la à l'utilisateur.";
+// Jetons de la commande : séparateurs blancs, guillemets, = > < | ; & ( ) , et « : » dans une option (-Path:CLAUDE.md) ;
+// minuscules, barres obliques inverses changées en « / », « ./ » initial retiré. Égalité ou début de jeton, jamais de sous-chaîne ; un choix de phrase, pas un droit.
+function commandTokens(command) {
+  return command
+    .split(/[\s"'=<>|;&(),]+/u)
+    .flatMap((token) => (token.startsWith("-") ? token.split(":") : [token]))
+    .map((token) => token.toLowerCase().replace(/\\/g, "/").replace(/^\.\//, ""))
+    .filter(Boolean);
+}
+function citesGovernance(command) {
+  const tokens = commandTokens(command);
+  const folder = (entry, token) => token === entry.slice(0, -1) || token.startsWith(entry);
+  if (tokens[0] === "git" && tokens[1] === "apply" && tokens.some((token) => token.startsWith(".proposals/"))) return true;
+  return tokens.some((token) => GOVERNANCE.some((entry) => (entry.endsWith("/") ? folder(entry, token) : token === entry)));
+}
 
 const PROFILES = {
   architect: {
@@ -231,7 +252,7 @@ try {
     if (!profile.shellOpen && !profile.shell.some((match) => (typeof match === "function" ? match(command) : match.test(command)))) {
       const readOnly = path.join(path.dirname(fileURLToPath(import.meta.url)), "read-only-bash.mjs");
       const res = spawnSync(process.execPath, [readOnly], { input: raw, encoding: "utf8" });
-      if (res.status !== 0) deny((res.stderr.trim() || `commande refusée « ${command} »`) + (profile.shellHint ? " " + profile.shellHint : ""));
+      if (res.status !== 0) deny((res.stderr.trim() || `commande refusée « ${command} »`) + (profile.shellHint ? " " + (citesGovernance(command) ? GOVERNANCE_MESSAGE : profile.shellHint) : ""));
     }
   }
 } catch (err) {

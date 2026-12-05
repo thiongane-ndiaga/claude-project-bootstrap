@@ -26,9 +26,10 @@ Chaque couche a un rôle :
 - Avec `agent-profiles`, `project-lead` archive par `openspec archive <id> --yes` : son hook de bornage refuse `/opsx:archive` et `/opsx:sync`, qui éditent et déplacent des fichiers.
 - **PR** : titre Conventional Commit, corps avec `Closes #N`. Le titre est contrôlé par la CI (job `pr-title`). Profil `qa-engineer` (skill `pr-readiness-review`) avant de demander le merge.
 - **Squash merge** : le titre de PR devient le commit sur `main` (réglage de squash du dépôt : titre seul, jamais de `Closes #N` dans un commit) ; l'issue se ferme.
-- **PR de Dependabot** (`ci(deps): …`, branche `dependabot/…`) : seule exception à la branche `<type>/<issue>-<slug>` et à `Closes #N`. Relire le diff (SHA et commentaire de version), vérifier la CI, puis squash merge.
+- **PR de Dependabot** (`ci(deps): …`, branche `dependabot/…`) : exception à la branche `<type>/<issue>-<slug>` et à `Closes #N`. Relire le diff (SHA et commentaire de version), vérifier la CI, puis squash merge.
 - **arc42** : la PR met à jour les sections impactées (profil `architect`, skill `arc42-update`) ; la section 9 ne fait que pointer vers les ADR.
 - **Release** : release-please tient à jour une PR « chore(main): release X.Y.Z » (`CHANGELOG.md`, `.release-please-manifest.json`). La merger crée le tag `vX.Y.Z` et la GitHub Release. Pas de déploiement : le plugin est installé depuis ce dépôt (marketplace).
+- **PR de release-please** (`chore(main): release X.Y.Z`, branche `release-please--…`) : exception à la branche `<type>/<issue>-<slug>` et à `Closes #N` ; voir **Release**.
 
 ## Qui fait quoi
 
