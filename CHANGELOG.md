@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.27](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.26...v0.1.27) (2026-12-05)
+
+
+### Features
+
+* escalate to the user after two identical failures of a delegated agent ([#218](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/218)) ([4176629](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/4176629b2fb453373a7f194eaa458365b662a425))
+
 ## [0.1.26](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.25...v0.1.26) (2026-12-04)
 
 
