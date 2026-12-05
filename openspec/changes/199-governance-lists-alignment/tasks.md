@@ -31,10 +31,10 @@
 
 ## 6. Contrôles
 
-- [ ] 6.1 `node skills/project-bootstrap/assets/modules/agent-profiles/tests/profile-guard.test.mjs` renvoie 0.
-- [ ] 6.2 `node .bootstrap/run-checks.mjs` renvoie 0.
-- [ ] 6.3 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 6.4 `openspec validate --all --strict --no-interactive` renvoie 0.
+- [x] 6.1 `node skills/project-bootstrap/assets/modules/agent-profiles/tests/profile-guard.test.mjs` renvoie 0.
+- [x] 6.2 `node .bootstrap/run-checks.mjs` renvoie 0.
+- [x] 6.3 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 6.4 `openspec validate --all --strict --no-interactive` renvoie 0.
 - [ ] 6.5 La PR (`Closes #199`) cite ARCH-022 et indique que `.claude/skills/pr-readiness-review/SKILL.md`, `.claude/agents/project-lead.md` et `.bootstrap/base` de ce dépôt ne sont pas modifiés par ce changement (ils le seront par une phase 5 après la release, avec la trace d'origine).
 
 ## 7. Archivage
