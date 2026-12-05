@@ -23,7 +23,7 @@
 
 ## 4. Instantanés
 
-- [ ] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis relire `git diff tests/snapshots/` ; vérifier (listes établies par recherche dans `tests/snapshots/`) : `.claude/agents/project-lead.md` figure dans 8 instantanés (`advisor`, `advisor-on`, `agent-profiles`, `agent-profiles-main`, `agent-profiles-optional`, `full`, `full-en`, `full-public`) et `.claude/skills/pr-readiness-review/SKILL.md` dans 5 d'entre eux (`advisor-on`, `agent-profiles-optional`, `full`, `full-en`, `full-public`) ; seuls ces 8 instantanés changent, avec la ligne de `project-lead.md` dans les 8 et celle de `pr-readiness-review` dans les 5 ; tout autre fichier ou ligne qui bouge est une erreur.
+- [x] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis relire `git diff tests/snapshots/` ; vérifier (listes établies par recherche dans `tests/snapshots/`) : `.claude/agents/project-lead.md` figure dans 8 instantanés (`advisor`, `advisor-on`, `agent-profiles`, `agent-profiles-main`, `agent-profiles-optional`, `full`, `full-en`, `full-public`) et `.claude/skills/pr-readiness-review/SKILL.md` dans 5 d'entre eux (`advisor-on`, `agent-profiles-optional`, `full`, `full-en`, `full-public`) ; seuls ces 8 instantanés changent, avec la ligne de `project-lead.md` dans les 8 et celle de `pr-readiness-review` dans les 5 ; tout autre fichier ou ligne qui bouge est une erreur.
 
 ## 5. Pitfalls (facultatif)
 
