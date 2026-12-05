@@ -3188,8 +3188,8 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     check(`pr-readiness-review (${lang}) : toujours sans commande gh d'écriture ni le mot Agent`, !/gh (issue|pr) (create|merge|edit|comment|close)|gh release/.test(prr) && !/\bAgent\b/.test(prr));
     // #199 (ARCH-022) : mots-clés cherchés dans la puce concernée, non dans tout le fichier (« phase 5 » et git diff --name-only existent ailleurs)
     const W = {
-      fr: { start: "- Fichiers de gouvernance :", marker: "Exclus :", origin: "- Origine des fichiers de gouvernance", gitWords: ["`.git/`", "absent de ", "git diff --name-only"], traceWords: ["`git log main..HEAD -- .bootstrap/base/`", "`.bootstrap/base/`", "phase 5", "tracé seul", "jamais avec les bases"] },
-      en: { start: "- Governance files:", marker: "Excluded:", origin: "- Origin of governance files", gitWords: ["`.git/`", "absent from", "git diff --name-only"], traceWords: ["`git log main..HEAD -- .bootstrap/base/`", "`.bootstrap/base/`", "phase 5", "traced alone", "never with the bases"] },
+      fr: { start: "- Fichiers de gouvernance :", marker: "Exclus :", origin: "- Origine des fichiers de gouvernance", gitWords: ["`.git/`", "absent de ", "git diff --name-only"], traceWords: ["`git log main..HEAD -- .bootstrap/base/`", "`.bootstrap/base/`", "phase 5", "tracé seul", "sinon chaque base est tracée", "`.bootstrap/manifest.json`", "`checks.json`", "`run-checks.mjs`", "jamais avec les bases"] },
+      en: { start: "- Governance files:", marker: "Excluded:", origin: "- Origin of governance files", gitWords: ["`.git/`", "absent from", "git diff --name-only"], traceWords: ["`git log main..HEAD -- .bootstrap/base/`", "`.bootstrap/base/`", "phase 5", "traced alone", "otherwise each base is traced", "`.bootstrap/manifest.json`", "`checks.json`", "`run-checks.mjs`", "never with the bases"] },
     }[lang];
     const detect = prr.split("\n").filter((l) => l.startsWith(W.start));
     const [picked = "", excluded = ""] = (detect[0] ?? "").split(W.marker);
@@ -3197,14 +3197,14 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     check(`pr-readiness-review (${lang}) : une seule puce de détection et une seule puce d'origine, marqueur « ${W.marker} » unique`, detect.length === 1 && origin.length === 1 && (detect[0] ?? "").split(W.marker).length === 2);
     check(`pr-readiness-review (${lang}) : .bootstrap/ relevé dans la partie avant le marqueur, sans .bootstrap/base/`, picked.includes("`.bootstrap/`") && !excluded.includes("`.bootstrap/`") && !(detect[0] ?? "").includes(".bootstrap/base/"));
     check(`pr-readiness-review (${lang}) : .git/ exclu avec sa raison (absent de git diff --name-only), dans la phrase après le marqueur`, W.gitWords.every((w) => excluded.includes(w)), W.gitWords.filter((w) => !excluded.includes(w)).join(", "));
-    check(`pr-readiness-review (${lang}) : puce d'origine avec la trace groupée de .bootstrap/base/ (git log, phase 5, manifest tracé seul, jamais avec les bases)`, W.traceWords.every((w) => (origin[0] ?? "").includes(w)), W.traceWords.filter((w) => !(origin[0] ?? "").includes(w)).join(", "));
+    check(`pr-readiness-review (${lang}) : puce d'origine avec la trace groupée de .bootstrap/base/ (git log, phase 5, manifest tracé seul, repli base par base, fichiers tracés un à un, jamais avec les bases)`, W.traceWords.every((w) => (origin[0] ?? "").includes(w)), W.traceWords.filter((w) => !(origin[0] ?? "").includes(w)).join(", "));
     // project-lead.md : voies de .bootstrap/ (décision 2 d'ARCH-022), puce propre hors des blocs de module
-    const LEAD = {
-      fr: ["`manifest.json`", "`run-checks.mjs`", "`base/`", "`checks.json`", "phase 5", "`references/versioning.md`", "réparation", "session sans", "mainAgent"],
-      en: ["`manifest.json`", "`run-checks.mjs`", "`base/`", "`checks.json`", "phase 5", "`references/versioning.md`", "repair", "session without", "mainAgent"],
+    const LEAD_WORDS = {
+      fr: ["`manifest.json`", "`run-checks.mjs`", "`base/`", "`checks.json`", "phase 5", "`references/versioning.md`", "réparation", "par proposition", "session sans", "mainAgent"],
+      en: ["`manifest.json`", "`run-checks.mjs`", "`base/`", "`checks.json`", "phase 5", "`references/versioning.md`", "repair", "by proposal", "session without", "mainAgent"],
     }[lang];
     const leadBullets = txt(gen(full, extra), ".claude/agents/project-lead.md").split("\n").filter((l) => l.startsWith("- `.bootstrap/`"));
-    check(`project-lead (${lang}) : une puce « .bootstrap/ » cite la phase 5 pour manifest.json, run-checks.mjs et base/, la réparation, et la proposition ou la session sans mainAgent pour checks.json`, leadBullets.length === 1 && LEAD.every((w) => leadBullets[0].includes(w)), leadBullets.length === 1 ? LEAD.filter((w) => !leadBullets[0].includes(w)).join(", ") : `${leadBullets.length} puce(s)`);
+    check(`project-lead (${lang}) : une puce « .bootstrap/ » cite la phase 5 pour manifest.json, run-checks.mjs et base/, la réparation, et la proposition ou la session sans mainAgent pour checks.json`, leadBullets.length === 1 && LEAD_WORDS.every((w) => leadBullets[0].includes(w)), leadBullets.length === 1 ? LEAD_WORDS.filter((w) => !leadBullets[0].includes(w)).join(", ") : `${leadBullets.length} puce(s)`);
   }
   {
     // la puce « .bootstrap/ » de project-lead.md est hors des blocs de module (.bootstrap/ existe dans tout projet), dans les deux langues, aux mêmes jetons
