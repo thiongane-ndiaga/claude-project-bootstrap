@@ -3083,7 +3083,7 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
       const bare = lead(["claude", "agent-profiles"]);
       const onlyGithub = lead(["claude", "github", "agent-profiles"]);
       const onlyHooks = lead(["claude", "githooks", "agent-profiles"]);
-      check(`project-lead (${lang}) : gh pr create --body-file suit le module github`, onlyGithub.includes("gh pr create --body-file") && onlyGithub.includes(K.github.words[0]) && !bare.includes("gh pr create") && !bare.includes("--body-file") && !onlyHooks.includes("gh pr create") && !onlyHooks.includes("--body-file"));
+      check(`project-lead (${lang}) : gh pr create --body-file suit le module github`, onlyGithub.includes("gh pr create --body-file") && onlyGithub.includes(K.github.words[0]) && !bare.includes("gh pr create") && !bare.includes("--body-file") && !/\bgh /.test(bare) && !onlyHooks.includes("gh pr create") && !onlyHooks.includes("--body-file") && !/\bgh /.test(onlyHooks));
       check(`project-lead (${lang}) : la règle du lot (pre-push, SHA de tête, --no-verify jamais relayé) suit le module githooks`, onlyHooks.includes("pre-push") && onlyHooks.includes(K.headSha) && onlyHooks.includes(K.relay) && !bare.includes("pre-push") && !bare.includes(K.headSha) && !bare.includes(K.relay) && !onlyGithub.includes("pre-push") && !onlyGithub.includes(K.headSha) && !onlyGithub.includes(K.relay));
       check(`project-lead (${lang}) : sans github ni githooks, le paragraphe d'ouverture garde le push lancé par l'utilisateur`, missing(lineStarting(bare, K.lead.start), K.lead.words).length === 0);
     }
