@@ -27,7 +27,7 @@
 
 ## 5. Pitfalls (facultatif)
 
-- [ ] 5.1 `references/pitfalls.md` : une puce dans la section des profils : la puce « Fichiers de gouvernance » de `pr-readiness-review` est liée par test à `developer.writeExcept` et aux marqueurs « Exclus : » / « Excluded: » ; un `keep` sur le skill garde l'ancienne puce (rapport `kept`) ; vérifier : `Grep` de la puce, les tests de `pitfalls.md` de `tests/scaffold.test.mjs` restent verts. Sinon, noter l'omission dans la PR.
+- [x] 5.1 `references/pitfalls.md` : une puce dans la section des profils : la puce « Fichiers de gouvernance » de `pr-readiness-review` est liée par test à `developer.writeExcept` et aux marqueurs « Exclus : » / « Excluded: » ; un `keep` sur le skill garde l'ancienne puce (rapport `kept`) ; vérifier : `Grep` de la puce, les tests de `pitfalls.md` de `tests/scaffold.test.mjs` restent verts. Sinon, noter l'omission dans la PR.
 
 ## 6. Contrôles
 
