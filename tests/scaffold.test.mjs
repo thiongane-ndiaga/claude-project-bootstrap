@@ -3176,16 +3176,42 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
 
   // pr-readiness-review : détection (skill de lecture seule)
   const PR = {
-    fr: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /sans tenir compte de la casse/, /depuis la racine du dépôt/, /`docs\/architecture\/`, `openspec\/specs\/` et `openspec\/changes\/archive\/`/, /manquant/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/, /premier segment du chemin/, /`skills\/…\/templates\/\.claude\/agents\/x\.md`/], origins: [/proposition appliquée par l'utilisateur/, /phase 5 du plugin/, /session sans agent principal/, /`openspec update`/, /écriture d'Archgate/, /PR Dependabot/, /PR de release-please/] },
-    en: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /ignoring case/, /from the repository root/, /`docs\/architecture\/`, `openspec\/specs\/` and `openspec\/changes\/archive\/`/, /missing/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/, /first segment of the path/, /`skills\/…\/templates\/\.claude\/agents\/x\.md`/], origins: [/proposal applied by the user/, /plugin phase 5/, /session without a main agent/, /`openspec update`/, /an Archgate write/, /Dependabot PR/, /release-please PR/] },
+    fr: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /sans tenir compte de la casse/, /depuis la racine du dépôt/, /`docs\/architecture\/`, `openspec\/specs\/`, `openspec\/changes\/archive\/` et `\.git\/`/, /manquant/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/, /premier segment du chemin/, /`skills\/…\/templates\/\.claude\/agents\/x\.md`/], origins: [/proposition appliquée par l'utilisateur/, /phase 5 du plugin/, /session sans agent principal/, /`openspec update`/, /écriture d'Archgate/, /PR Dependabot/, /PR de release-please/] },
+    en: { names: [/`git diff --name-only main\.\.\.HEAD`/, /`main\.\.HEAD`/, /ignoring case/, /from the repository root/, /`docs\/architecture\/`, `openspec\/specs\/`, `openspec\/changes\/archive\/` and `\.git\/`/, /missing/, /`git rm --cached`/, /`git add -f`/, /`skills\/…\/templates\/docs\/workflow\.md`/, /first segment of the path/, /`skills\/…\/templates\/\.claude\/agents\/x\.md`/], origins: [/proposal applied by the user/, /plugin phase 5/, /session without a main agent/, /`openspec update`/, /an Archgate write/, /Dependabot PR/, /release-please PR/] },
   };
-  const GOV = ["`CLAUDE.md`", "`AGENTS.md`", "`docs/workflow.md`", "`release-please-config.json`", "`.release-please-manifest.json`", "`openspec/config.yaml`", "`openspec/config.yml`", "`.archgate/`", "`.claude/`", "`.github/`", "`.githooks/`", "`openspec/schemas/`", "`.proposals/`"];
+  const GOV = ["`CLAUDE.md`", "`AGENTS.md`", "`docs/workflow.md`", "`release-please-config.json`", "`.release-please-manifest.json`", "`openspec/config.yaml`", "`openspec/config.yml`", "`.archgate/`", "`.bootstrap/`", "`.claude/`", "`.github/`", "`.githooks/`", "`openspec/schemas/`", "`.proposals/`"];
   for (const [lang, extra] of LANGS) {
     const prr = txt(gen([...full, "dependabot"], extra), ".claude/skills/pr-readiness-review/SKILL.md");
     const t = PR[lang];
     check(`pr-readiness-review (${lang}) : liste de gouvernance, exclusions, comparaison depuis la racine sans casse, trois points, .proposals/ retiré`, GOV.every((g) => prr.includes(g)) && t.names.every((re) => re.test(prr)), [...GOV.filter((g) => !prr.includes(g)), ...t.names.filter((re) => !re.test(prr)).map(String)].join(" ; "));
     check(`pr-readiness-review (${lang}) : sept origines admises`, t.origins.length === 7 && t.origins.every((re) => re.test(prr)), t.origins.filter((re) => !re.test(prr)).map(String).join(" ; "));
     check(`pr-readiness-review (${lang}) : toujours sans commande gh d'écriture ni le mot Agent`, !/gh (issue|pr) (create|merge|edit|comment|close)|gh release/.test(prr) && !/\bAgent\b/.test(prr));
+    // #199 (ARCH-022) : mots-clés cherchés dans la puce concernée, non dans tout le fichier (« phase 5 » et git diff --name-only existent ailleurs)
+    const W = {
+      fr: { start: "- Fichiers de gouvernance :", marker: "Exclus :", origin: "- Origine des fichiers de gouvernance", gitWords: ["`.git/`", "absent de ", "git diff --name-only"], traceWords: ["`git log main..HEAD -- .bootstrap/base/`", "`.bootstrap/base/`", "phase 5", "tracé seul", "jamais avec les bases"] },
+      en: { start: "- Governance files:", marker: "Excluded:", origin: "- Origin of governance files", gitWords: ["`.git/`", "absent from", "git diff --name-only"], traceWords: ["`git log main..HEAD -- .bootstrap/base/`", "`.bootstrap/base/`", "phase 5", "traced alone", "never with the bases"] },
+    }[lang];
+    const detect = prr.split("\n").filter((l) => l.startsWith(W.start));
+    const [picked = "", excluded = ""] = (detect[0] ?? "").split(W.marker);
+    const origin = prr.split("\n").filter((l) => l.startsWith(W.origin));
+    check(`pr-readiness-review (${lang}) : une seule puce de détection et une seule puce d'origine, marqueur « ${W.marker} » unique`, detect.length === 1 && origin.length === 1 && (detect[0] ?? "").split(W.marker).length === 2);
+    check(`pr-readiness-review (${lang}) : .bootstrap/ relevé dans la partie avant le marqueur, sans .bootstrap/base/`, picked.includes("`.bootstrap/`") && !excluded.includes("`.bootstrap/`") && !(detect[0] ?? "").includes(".bootstrap/base/"));
+    check(`pr-readiness-review (${lang}) : .git/ exclu avec sa raison (absent de git diff --name-only), dans la phrase après le marqueur`, W.gitWords.every((w) => excluded.includes(w)), W.gitWords.filter((w) => !excluded.includes(w)).join(", "));
+    check(`pr-readiness-review (${lang}) : puce d'origine avec la trace groupée de .bootstrap/base/ (git log, phase 5, manifest tracé seul, jamais avec les bases)`, W.traceWords.every((w) => (origin[0] ?? "").includes(w)), W.traceWords.filter((w) => !(origin[0] ?? "").includes(w)).join(", "));
+    // project-lead.md : voies de .bootstrap/ (décision 2 d'ARCH-022), puce propre hors des blocs de module
+    const LEAD = {
+      fr: ["`manifest.json`", "`run-checks.mjs`", "`base/`", "`checks.json`", "phase 5", "`references/versioning.md`", "réparation", "session sans", "mainAgent"],
+      en: ["`manifest.json`", "`run-checks.mjs`", "`base/`", "`checks.json`", "phase 5", "`references/versioning.md`", "repair", "session without", "mainAgent"],
+    }[lang];
+    const leadBullets = txt(gen(full, extra), ".claude/agents/project-lead.md").split("\n").filter((l) => l.startsWith("- `.bootstrap/`"));
+    check(`project-lead (${lang}) : une puce « .bootstrap/ » cite la phase 5 pour manifest.json, run-checks.mjs et base/, la réparation, et la proposition ou la session sans mainAgent pour checks.json`, leadBullets.length === 1 && LEAD.every((w) => leadBullets[0].includes(w)), leadBullets.length === 1 ? LEAD.filter((w) => !leadBullets[0].includes(w)).join(", ") : `${leadBullets.length} puce(s)`);
+  }
+  {
+    // la puce « .bootstrap/ » de project-lead.md est hors des blocs de module (.bootstrap/ existe dans tout projet), dans les deux langues, aux mêmes jetons
+    const rawLead = Object.fromEntries(["fr", "en"].map((l) => [l, readFileSync(path.join(root, "skills", "project-bootstrap", "assets", "modules", "agent-profiles", l === "en" ? "templates.en" : "templates", ".claude", "agents", "project-lead.md"), "utf8").split("\n")]));
+    const inModule = (lines) => { let open = false; return lines.some((l) => { if (l.startsWith("@@module:")) open = true; else if (l.startsWith("@@end")) open = false; return open && l.startsWith("- `.bootstrap/`"); }); };
+    const tokens = (l) => (rawLead[l].find((x) => x.startsWith("- `.bootstrap/`")) ?? "").match(/`[^`]+`/g)?.sort().join("|") ?? "";
+    check("project-lead : la puce « .bootstrap/ » est hors des blocs de module et cite les mêmes jetons en français et en anglais", ["fr", "en"].every((l) => rawLead[l].filter((x) => x.startsWith("- `.bootstrap/`")).length === 1 && !inModule(rawLead[l])) && tokens("fr") === tokens("en") && tokens("fr").length > 0);
   }
 
   // SKILL.md du plugin, phase 4 : spécialisation de developer et de qa-engineer après l'ADR de stack (#205)
