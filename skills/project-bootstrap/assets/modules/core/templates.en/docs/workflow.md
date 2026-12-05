@@ -193,6 +193,8 @@ Exception: the plugin update (phase 5 of the `project-bootstrap` skill). `develo
 
 "You" is the project lead. The source of truth is what is written in the repository, not the exchanges; at most two rounds of confrontation before arbitrating; one line of arbitration trace in the delivery (PR or commit).
 
+Escalation: after two identical failures of the same delegated agent (same brief, same result: turn limit, hook refusal, identical red test), do not launch a third; stop, report the precise state (what is done, the established cause, what remains) and ask the user.
+
 ## Decision log
 
 @@module:archgate
@@ -331,6 +333,7 @@ A rule written in `CLAUDE.md` is only an instruction as long as nothing prevents
 @@end
 | A profile calls only a read MCP tool (or one listed in `mcpAllow`) and no `context: fork` skill. | `.claude/hooks/profile-guard.mjs` (`mcp__.*` entry) |
 | Whoever writes does not review: what the other profiles write is reviewed by `qa-engineer`. | instruction only |
+| After two identical failures of the same delegated agent, `project-lead` stops and asks the user. | instruction only |
 | `project-lead` produces neither code nor specs. | `.claude/agents/project-lead.md` (`disallowedTools`), `.claude/hooks/profile-guard.mjs` (writes and shell) and instruction |
 @@end
 

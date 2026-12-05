@@ -3102,6 +3102,47 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     }
   }
 
+  // escalade après deux échecs identiques (#204) : une ligne hors du tableau, la même dans project-lead.md, CLAUDE.md et docs/workflow.md
+  {
+    const KEYS = {
+      fr: {
+        start: "Escalade :",
+        words: ["deux échecs identiques", "même brief", "même résultat", "limite de tours", "refus du hook", "test rouge", "troisième", "état précis", "cause établie", "ce qui reste", "utilisateur"],
+        table: ["deux échecs identiques", "project-lead", "consigne seulement"],
+      },
+      en: {
+        start: "Escalation:",
+        words: ["two identical failures", "same brief", "same result", "turn limit", "hook refusal", "red test", "third", "precise state", "established cause", "what remains", "the user"],
+        table: ["two identical failures", "project-lead", "instruction only"],
+      },
+    };
+    const LEAD = ".claude/agents/project-lead.md";
+    const lines = (t, start) => t.split("\n").filter((l) => l.startsWith(start));
+    const ladder = (t) => t.split("\n").filter((l) => /^\| [1-5] \|/.test(l));
+    for (const [lang, extra] of LANGS) {
+      const k = KEYS[lang];
+      const r = gen(full, extra);
+      const lead = lines(txt(r, LEAD), k.start);
+      const low = (lead[0] ?? "").toLowerCase();
+      check(`escalade (${lang}) : project-lead.md porte une seule ligne ${k.start} avec tous les mots-clés, moins de 500 caractères, hors tableau`, lead.length === 1 && k.words.every((w) => low.includes(w)) && lead[0].length < 500 && !lead[0].startsWith("|"), lead.length ? `manquants : ${k.words.filter((w) => !low.includes(w)).join(", ")} ; longueur ${lead[0].length}` : "ligne absente");
+      for (const file of ["CLAUDE.md", "docs/workflow.md"]) {
+        const t = txt(r, file);
+        const own = lines(t, k.start);
+        check(`escalade (${lang}) : ${file} porte une seule ligne égale à celle de project-lead.md, et l'échelle garde cinq lignes`, own.length === 1 && own[0] === lead[0] && ladder(t).length === 5, `${own.length} ligne(s)`);
+      }
+      // ligne hors des blocs de module : présente avec claude et agent-profiles seuls, puis avec tous les modules
+      const minimal = gen(["claude", "agent-profiles"], extra);
+      const everything = gen([...full, "dependabot", "release"], extra);
+      check(`escalade (${lang}) : project-lead.md contient la ligne une fois avec claude et agent-profiles seuls, puis avec tous les modules`, [minimal, everything].every((x) => x.res.status === 0 && lines(txt(x, LEAD), k.start).length === 1), minimal.res.stderr + everything.res.stderr);
+      // sans agent-profiles : ni la ligne ni le mot-clé dans CLAUDE.md et docs/workflow.md
+      const bare = gen(["claude", "github"], extra);
+      check(`escalade (${lang}) : sans agent-profiles, ni CLAUDE.md ni docs/workflow.md ne contiennent la ligne ni « ${k.words[0]} »`, bare.res.status === 0 && ["CLAUDE.md", "docs/workflow.md"].every((f) => !txt(bare, f).includes(k.start) && !txt(bare, f).toLowerCase().includes(k.words[0])), bare.res.stderr);
+      // table de double encodage : ligne dédiée, garde-fou « consigne seulement »
+      const row = txt(r, "docs/workflow.md").split("\n").find((l) => l.startsWith("| ") && l.toLowerCase().includes(k.table[0]));
+      check(`escalade (${lang}) : la table de double encodage de workflow.md a une ligne sur les deux échecs identiques, garde-fou « ${k.table[2]} »`, !!row && row.toLowerCase().includes(k.table[1]) && row.trimEnd().endsWith(`| ${k.table[2]} |`), row ?? "ligne absente");
+    }
+  }
+
   // accord explicite avant un merge (#192, design D7) : aucune règle de permission générée pour push, PR ni merge ; pitfall consigné
   {
     const RULE = /git\s+push|gh\s+pr\s+(create|merge)/i;

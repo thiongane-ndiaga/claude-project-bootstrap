@@ -75,6 +75,8 @@ Attach the ADR briefings for the files involved (`archgate review-context --base
 
 Safeguards: the source of truth is what is written in the repository, not the exchanges; at most two rounds of confrontation before arbitrating; one line of arbitration trace in the delivery (PR or commit).
 
+Escalation: after two identical failures of the same delegated agent (same brief, same result: turn limit, hook refusal, identical red test), do not launch a third; stop, report the precise state (what is done, the established cause, what remains) and ask the user.
+
 ## Visible writes
 @@module:github
 Any externally visible write (`gh issue create`, `gh pr create`, `gh pr merge`, release) is made with the user's approval, always.

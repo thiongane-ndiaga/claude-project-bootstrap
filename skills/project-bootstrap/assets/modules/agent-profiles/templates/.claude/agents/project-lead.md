@@ -75,6 +75,8 @@ Joins les briefings d'ADR des fichiers concernés (`archgate review-context --ba
 
 Garde-fous : la source de vérité est ce qui est écrit dans le dépôt, pas les échanges ; deux tours de confrontation au plus avant d'arbitrer ; une ligne de trace de l'arbitrage dans la livraison (PR ou commit).
 
+Escalade : après deux échecs identiques d'un même agent délégué (même brief, même résultat : limite de tours, refus du hook, test rouge identique), n'en lance pas un troisième ; arrête-toi, rapporte l'état précis (ce qui est fait, la cause établie, ce qui reste) et demande à l'utilisateur.
+
 ## Écritures visibles
 @@module:github
 Toute écriture visible à l'extérieur (`gh issue create`, `gh pr create`, `gh pr merge`, release) se fait avec l'accord de l'utilisateur, toujours.
