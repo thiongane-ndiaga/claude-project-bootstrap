@@ -382,10 +382,12 @@ for (const lang of ["fr", "en"]) {
     synthetic(`[${lang}] modèle synthétique aligné : aucune erreur (docs/workflow.md répété, .proposals/ toléré, jeton skills/… ignoré)`, alignmentErrors(all, model(PICKED, EXCLUDED, lang), lang), null);
     synthetic(`[${lang}] entrée de plus dans la liste : échec qui la nomme`, alignmentErrors([...all, "nouveau/"], model(PICKED, EXCLUDED, lang), lang), "nouveau/");
     synthetic(`[${lang}] entrée dans les deux parties : échec qui la nomme`, alignmentErrors(all, model(PICKED, [...EXCLUDED, ".claude/"], lang), lang), ".claude/ : dans les deux parties");
-    synthetic(`[${lang}] .bootstrap/ après le marqueur : échec qui le nomme`, alignmentErrors(all, model(without(PICKED, ".bootstrap/"), [...EXCLUDED, ".bootstrap/"], lang), lang), ".bootstrap/");
+    synthetic(`[${lang}] .bootstrap/ après le marqueur : échec qui le nomme`, alignmentErrors(all, model(without(PICKED, ".bootstrap/"), [...EXCLUDED, ".bootstrap/"], lang), lang), "phrase d'exclusion : .bootstrap/");
     synthetic(`[${lang}] chemin inconnu dans la partie relevée : échec qui le nomme`, alignmentErrors(all, model([...PICKED, "inconnu/"], EXCLUDED, lang), lang), "inconnu/ : chemin relevé inconnu");
     synthetic(`[${lang}] .proposals/ retiré de la partie relevée : échec`, alignmentErrors(all, model(PICKED, EXCLUDED, lang).replace(", `.proposals/` (", " ("), lang), ".proposals/ : absent");
     synthetic(`[${lang}] jeton skills/… non confondu avec docs/workflow.md : l'entrée manquante est nommée`, alignmentErrors(all, model(without(PICKED, "docs/workflow.md"), EXCLUDED, lang).replace("`docs/workflow.md` ; ", ""), lang), "docs/workflow.md : absent");
+    synthetic(`[${lang}] jeton skills/x/templates/CLAUDE.md (sans …) : ignoré par la seule règle skills/`, alignmentErrors(all, model([...PICKED, "skills/x/templates/CLAUDE.md"], EXCLUDED, lang), lang), null);
+    synthetic(`[${lang}] jeton x/templates/CLAUDE.md hors de skills/ : échec qui le nomme (contrôle de la règle)`, alignmentErrors(all, model([...PICKED, "x/templates/CLAUDE.md"], EXCLUDED, lang), lang), "x/templates/claude.md : chemin relevé inconnu");
     synthetic(`[${lang}] puce absente : échec`, alignmentErrors(all, "# Skill\n- autre puce", lang), "0 ligne");
     synthetic(`[${lang}] puce en double : échec`, alignmentErrors(all, `${model(PICKED, EXCLUDED, lang)}\n${bullet(PICKED, EXCLUDED, lang)}`, lang), "2 ligne");
     synthetic(`[${lang}] marqueur absent : échec`, alignmentErrors(all, model(PICKED, EXCLUDED, lang).replace(BULLET[lang].marker, "Sauf"), lang), "0 fois");
