@@ -313,8 +313,8 @@
       "status": "created"
     },
     "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": {
-      "sha256": "24e9931b868a01e7f071ab3b39cc623573e8831cf75634ceba19af25cea73dab",
-      "generated": "23f8149007d98ec8d5d1d1a89eb281f2de8cf9e37a771385a7f986f2e6825561",
+      "sha256": "7157caf205373ab8e9ddfe437185d8f9c6826e4d79c82a8cd0443a4d5282b35e",
+      "generated": "77a974f9d12bbe0bd2610e6e805b17e61c787cc31824b95f31a457b39318e0cf",
       "status": "adopted"
     },
     "docs/architecture/arc42/01-introduction-et-objectifs.md": {
@@ -378,8 +378,8 @@
       "status": "created"
     },
     "docs/workflow.md": {
-      "sha256": "695f1ced82a7bbf65ace6dffdcf94822e1e50ed066884d0aa20cf27c5cd8ec18",
-      "generated": "079233ee38425e8659dd2c37921648e380bdc296616040e87d823781195d79b4",
+      "sha256": "c4c72c7b6a97894a8280871dfc721532d50f0eaae4d3bf2077f1f21ed77f6e3a",
+      "generated": "9f2436651f51b8ece3864680bc31c7f0364a3d9de58fed947bf96c344e782698",
       "status": "adopted"
     },
     "release-please-config.json": {
