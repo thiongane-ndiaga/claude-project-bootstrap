@@ -30,7 +30,7 @@
 
 ## 5. Instantanés
 
-- [ ] 5.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis relire `git diff tests/snapshots/` ; vérifier (liste établie par recherche de `agents/project-lead.md` dans `tests/snapshots/`) : seuls `advisor`, `advisor-on`, `agent-profiles`, `agent-profiles-main`, `agent-profiles-optional`, `full`, `full-en` et `full-public` changent, avec les lignes de `.claude/agents/project-lead.md`, `.claude/agents/developer.md` et `docs/workflow.md` ; tout autre fichier ou ligne qui bouge est une erreur.
+- [x] 5.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis relire `git diff tests/snapshots/` ; vérifier (liste établie par recherche de `agents/project-lead.md` dans `tests/snapshots/`) : seuls `advisor`, `advisor-on`, `agent-profiles`, `agent-profiles-main`, `agent-profiles-optional`, `full`, `full-en` et `full-public` changent, avec les lignes de `.claude/agents/project-lead.md`, `.claude/agents/developer.md` et `docs/workflow.md` ; tout autre fichier ou ligne qui bouge est une erreur.
 
 ## 6. Contrôles
 

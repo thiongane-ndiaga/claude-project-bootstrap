@@ -8,10 +8,10 @@
   ".claude/agents/architect.md": "26cd6a348562f5f061da86b1645bf498a2595f5e14efe5ad9eae7a6952e4ae64",
   ".claude/agents/business-analyst.md": "ffcf5046dc920671e145205fda442a73cdfb3344612fc37454a363b036fe4242",
   ".claude/agents/compliance-reviewer.md": "6e3e2da09f0feeb8608f5ec69037dfb8dd3aa86ce334e8e34449d2868a4c5ec8",
-  ".claude/agents/developer.md": "b18d7fe63120aa2d6bdc20f766225e604efbc021999dd000fcf7f56cb864c458",
+  ".claude/agents/developer.md": "717d99cc9d1366eb36f88c3b65ea404ea7ccc87e3993733869c416818d587a69",
   ".claude/agents/devops-engineer.md": "0e1a833d60aac41fb9eef41fbf850fc6e465abf4ae3b18e7d5757766a3df10bf",
   ".claude/agents/product-owner.md": "c9dfef1df1ad77a3007c0a259308c3defefdedb3aeff2cbdeea7ef3f2fc3c427",
-  ".claude/agents/project-lead.md": "4b89a10205d16ae7d486959e24d8f1792e7edb199163b083f708c46c8880c7f1",
+  ".claude/agents/project-lead.md": "9eb64179997a9b2a47b62297df16c01a9c0ffe140208567e164bb1c227d0b12d",
   ".claude/agents/qa-engineer.md": "aab8c7c2206a93b20e2dab01ca070bc9a979104ab32644e2287cec183a170b5c",
   ".claude/agents/scout.md": "1b78179b04de2061526dead4a9724d0c3d3aa59c6d570cbc4bce4b3c43ea4480",
   ".claude/agents/second-opinion.md": "f7a977473b4c4bcce0d7cc73b5d4e7b4aafbbe24b13d0a1dd1d9f575f85d7ee9",
@@ -39,7 +39,7 @@
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.md": "2ae075a69737915bd36413b892146d39f2c8a8ad47c2c2d70ff0b0115290cc2b",
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.rules.ts": "d97ccc2509925a1eb5fe920be145620746a17c1c1a76d062ab6c510157b7aff8",
   "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": "4a41fd53b1383ab71c27dad89eb8b830908c5a7a99205a48a6a669dc57c8dde5",
-  "docs/workflow.md": "b14f853e8f254d458b08cb4478c96b88615b938ab0ab65234dff2ef4d293cacd",
+  "docs/workflow.md": "81fdad98d26b897a17bf06ea7bb7e3fbf34628f0771a67031a472c087153a2ff",
   "scripts/check-pr-title.mjs": "6bd4d1a35fc2ad9c483c7ae09361b8061d8c3681e4c744528e219f9f2f61c401",
   "scripts/sync-labels.mjs": "fec29054527bad66276014e15548ce0913ee9e923d14a30881f2b4a3d73e33b6"
 }
