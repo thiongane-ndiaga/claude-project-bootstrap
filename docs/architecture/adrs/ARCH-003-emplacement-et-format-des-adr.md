@@ -9,7 +9,7 @@ rules: true
 
 ## Statut
 
-Proposé.
+Accepté.
 
 ## Context
 
