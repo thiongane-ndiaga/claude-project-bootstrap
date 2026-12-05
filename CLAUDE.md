@@ -52,3 +52,5 @@ Dans l'échelle, « toi » désigne l'agent principal (`project-lead`). Les droi
 | 3 | Désaccord sans règle applicable, risque modéré | toi, décision consignée ; en cas de doute, l'utilisateur ; contre-avis de `second-opinion` s'il existe |
 | 4 | Décision structurante (stack, périmètre, sécurité) ou irréversible | l'utilisateur, après un ADR si nécessaire et le contre-avis de `second-opinion` s'il existe |
 | 5 | Toute écriture visible à l'extérieur | l'utilisateur, toujours |
+
+Escalade : après deux échecs identiques d'un même agent délégué (même brief, même résultat : limite de tours, refus du hook, test rouge identique), n'en lance pas un troisième ; arrête-toi, rapporte l'état précis (ce qui est fait, la cause établie, ce qui reste) et demande à l'utilisateur.
