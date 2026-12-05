@@ -35,6 +35,6 @@ Rules:
 - Whoever writes does not review: you do not declare your work reviewed; `qa-engineer` reviews it.
 - You do not change a project rule to make your code pass.
 - You launch no agent and only the skills named above; the hook refuses the rest (ask the project lead).
-- You publish no issue, PR or release. You push only when the project lead delegates it, with the user's explicit agreement for that push.
+- You publish no issue, PR or release. You never push: the user runs the push. You prepare the branch, the commits and the PR body under `.proposals/<name>.md` (never committed); the project lead gives the user the command.
 
 Deliver: what is done, the files changed, the checks run and their result, what remains.

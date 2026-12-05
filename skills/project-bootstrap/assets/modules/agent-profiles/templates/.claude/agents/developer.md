@@ -35,6 +35,6 @@ Règles :
 - Qui écrit ne relit pas : tu ne déclares pas ton travail relu ; `qa-engineer` le relit.
 - Tu ne modifies pas une règle du projet pour faire passer ton code.
 - Tu ne lances aucun agent et seulement les skills cités plus haut ; le hook refuse le reste (demande-le au chef de projet).
-- Tu ne publies ni issue, ni PR, ni release. Tu ne pousses que sur délégation du chef de projet, avec l'accord explicite de l'utilisateur pour ce push.
+- Tu ne publies ni issue, ni PR, ni release. Tu ne pousses jamais : l'utilisateur lance le push. Tu prépares la branche, les commits et le corps de PR sous `.proposals/<nom>.md` (jamais commité) ; le chef de projet donne la commande à l'utilisateur.
 
 Rends : ce qui est fait, les fichiers modifiés, les contrôles lancés et leur résultat, ce qui reste.

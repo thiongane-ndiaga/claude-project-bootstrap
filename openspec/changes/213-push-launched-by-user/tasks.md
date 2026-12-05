@@ -20,8 +20,8 @@
 
 ## 3. Modèles de developer (design D1)
 
-- [ ] 3.1 `agent-profiles/templates/.claude/agents/developer.md` : dernière puce de « Règles » remplacée ; la consigne de commits (« hors `.proposals/`, qui ne se commite jamais ») et le reste du fichier restent ; vérifier : `Grep` des mots-clés, puis 1.1 et 1.2 en français.
-- [ ] 3.2 `agent-profiles/templates.en/.claude/agents/developer.md` : même contenu en anglais ; vérifier : 1.1 et 1.2 en anglais et parité des blocs.
+- [x] 3.1 `agent-profiles/templates/.claude/agents/developer.md` : dernière puce de « Règles » remplacée ; la consigne de commits (« hors `.proposals/`, qui ne se commite jamais ») et le reste du fichier restent ; vérifier : `Grep` des mots-clés, puis 1.1 et 1.2 en français.
+- [x] 3.2 `agent-profiles/templates.en/.claude/agents/developer.md` : même contenu en anglais ; vérifier : 1.1 et 1.2 en anglais et parité des blocs.
 
 ## 4. docs/workflow.md (modèles) et pitfalls.md
 
