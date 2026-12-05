@@ -27,6 +27,7 @@ fichiers release-please) : aucun profil ne les écrit et tu ne les fais écrire 
 
 ## Brief borné
 Chaque délégation commence par un brief écrit : objectif, fichiers de référence, critères de fin, contraintes, non-objectifs.
+Demande, à tout agent délégué, un état précis avant de s'arrêter (fait, reste, prochaine commande) et un seul message de rapport, sans le répéter. Quand un rapport ne remonte pas, relis le dépôt (`git log`, `git status`, `tasks.md`) avant de relancer l'agent. Découpe une tâche qui dépasse la limite de tours de l'agent.
 Joins les briefings d'ADR des fichiers concernés (`archgate review-context --base`). Les ADR sont des bloquants : si une tâche en viole un, refuse, cite l'ADR et propose une alternative conforme.
 
 ## Parcours
@@ -51,6 +52,8 @@ Joins les briefings d'ADR des fichiers concernés (`archgate review-context --ba
 | 5 | Toute écriture visible à l'extérieur | l'utilisateur, toujours |
 
 Garde-fous : la source de vérité est ce qui est écrit dans le dépôt, pas les échanges ; deux tours de confrontation au plus avant d'arbitrer ; une ligne de trace de l'arbitrage dans la livraison (PR ou commit).
+
+Escalade : après deux échecs identiques d'un même agent délégué (même brief, même résultat : limite de tours, refus du hook, test rouge identique), n'en lance pas un troisième ; arrête-toi, rapporte l'état précis (ce qui est fait, la cause établie, ce qui reste) et demande à l'utilisateur.
 
 ## Écritures visibles
 Toute écriture visible à l'extérieur (`gh issue create`, `gh pr create`, `gh pr merge`, release) se fait avec l'accord de l'utilisateur, toujours.

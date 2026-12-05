@@ -8,7 +8,8 @@ description: Vérifier avant d'ouvrir ou de fusionner une PR que la chaîne issu
 Contrôle décrit dans `docs/workflow.md`. Tu ne modifies rien et tu n'utilises aucune commande `gh` qui écrit.
 
 - Branche courante (`git branch --show-current`) au format `<type>/<issue>-<slug>`.
-- Exception : une branche `dependabot/…` (titre `ci(deps): …`) n'a ni issue ni `Closes #N`.
+- Exception : une branche `dependabot/…` (titre `ci(deps): …`) ne suit pas `<type>/<issue>-<slug>` et n'a ni issue ni `Closes #N`.
+- Exception : une branche `release-please--…` (titre `chore(main): release X.Y.Z`) ne suit pas `<type>/<issue>-<slug>` et n'a ni issue ni `Closes #N`.
 - Changement OpenSpec `openspec/changes/<issue>-<slug>/` (ou archivé sous `openspec/changes/archive/`) dont `proposal.md` commence par `Issue: #<issue>` et `ADR: …`.
 - Chaque ADR cité existe (`archgate adr show <id>`).
 - Commits au format Conventional Commits (`git log main..HEAD --oneline`).

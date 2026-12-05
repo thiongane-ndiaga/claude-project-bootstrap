@@ -2,7 +2,7 @@
   "schema": 1,
   "plugin": {
     "name": "project-bootstrap",
-    "version": "0.1.24"
+    "version": "0.1.26"
   },
   "modules": [
     "core",
@@ -118,8 +118,8 @@
       "status": "created"
     },
     ".claude/agents/developer.md": {
-      "sha256": "7b18388294d539c64a186126abd184d5fe863887bfce2bdfaeed096db9df53b7",
-      "generated": "7b18388294d539c64a186126abd184d5fe863887bfce2bdfaeed096db9df53b7",
+      "sha256": "6a219393da3a263a647390d15ec71012a9a637270ccaf14af374dcd6048757f4",
+      "generated": "6a219393da3a263a647390d15ec71012a9a637270ccaf14af374dcd6048757f4",
       "status": "created"
     },
     ".claude/agents/devops-engineer.md": {
@@ -133,8 +133,8 @@
       "status": "created"
     },
     ".claude/agents/project-lead.md": {
-      "sha256": "3d2adceaf4d727a154a0535a6234109681880a5e03c3e6097124fd67c289babc",
-      "generated": "3d2adceaf4d727a154a0535a6234109681880a5e03c3e6097124fd67c289babc",
+      "sha256": "40a20c71194f5379a32a07a1e7cbf2604692ac20ccea88cdf3c5a690d873f5a9",
+      "generated": "40a20c71194f5379a32a07a1e7cbf2604692ac20ccea88cdf3c5a690d873f5a9",
       "status": "created"
     },
     ".claude/agents/qa-engineer.md": {
@@ -158,8 +158,8 @@
       "status": "created"
     },
     ".claude/hooks/profile-guard.mjs": {
-      "sha256": "8fb47074071b5c6a02829aecd5fc09d87565fe593d79642348792567c5beddac",
-      "generated": "8fb47074071b5c6a02829aecd5fc09d87565fe593d79642348792567c5beddac",
+      "sha256": "b2c04581aebb46aadba833f9560367562f9e38b2273d3c1a44ebea8ab6ea16c9",
+      "generated": "b2c04581aebb46aadba833f9560367562f9e38b2273d3c1a44ebea8ab6ea16c9",
       "status": "created"
     },
     ".claude/hooks/quality-gate.mjs": {
@@ -188,8 +188,8 @@
       "status": "created"
     },
     ".claude/skills/pr-readiness-review/SKILL.md": {
-      "sha256": "cd0a2e95c04c160b884deb3a2a87366be640e388a56de7340a144e67cd853039",
-      "generated": "cd0a2e95c04c160b884deb3a2a87366be640e388a56de7340a144e67cd853039",
+      "sha256": "b74194f82a7a72eac25e4496605c8103c22c0ecc5e2eb476e14be008613596a1",
+      "generated": "b74194f82a7a72eac25e4496605c8103c22c0ecc5e2eb476e14be008613596a1",
       "status": "created"
     },
     ".claude/skills/spec-review/SKILL.md": {
@@ -273,8 +273,8 @@
       "status": "adopted"
     },
     "CLAUDE.md": {
-      "sha256": "5429adc9468c6e47bc971e6c42d4478deeea2c68a451479517209c5b852b6c5e",
-      "generated": "ee60850046b4628f7a588443c05c5bca0e00e72fcc5e540d9bd4e3c3773b6e92",
+      "sha256": "84b94a7cfe9a9cab0b174a38855ac2b43060d6e01ef89af8632dd5d2664606f3",
+      "generated": "387411f238792fc82daef7d773bcddc9510b2b9893d0e8fffdc15ed46ded53e2",
       "status": "reconciled"
     },
     "docs/architecture/adrs/ARCH-001-documentation-d-architecture-arc42-et-adr.md": {
