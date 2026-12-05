@@ -12,7 +12,7 @@
 
 ## 2. Modèles de pr-readiness-review
 
-- [ ] 2.1 `agent-profiles/templates/.claude/skills/pr-readiness-review/SKILL.md` : puce « Fichiers de gouvernance » avec `.bootstrap/` dans la partie relevée et phrase « Exclus : … et `.git/` (absent de `git diff --name-only` …) » ; puce « Origine » avec la trace groupée de `.bootstrap/base/` (design D2) ; aucune autre modification, aucune origine ajoutée ; vérifier : `Grep` des mots-clés de D2 dans la puce concernée (design D2, « Où chercher »), puis 1.1 et 1.3 en français.
+- [x] 2.1 `agent-profiles/templates/.claude/skills/pr-readiness-review/SKILL.md` : puce « Fichiers de gouvernance » avec `.bootstrap/` dans la partie relevée et phrase « Exclus : … et `.git/` (absent de `git diff --name-only` …) » ; puce « Origine » avec la trace groupée de `.bootstrap/base/` (design D2) ; aucune autre modification, aucune origine ajoutée ; vérifier : `Grep` des mots-clés de D2 dans la puce concernée (design D2, « Où chercher »), puis 1.1 et 1.3 en français.
 - [ ] 2.2 `agent-profiles/templates.en/.claude/skills/pr-readiness-review/SKILL.md` : même contenu en anglais, mêmes jetons ; vérifier : 1.1 et 1.3 en anglais, parité des blocs `@@module`.
 
 ## 3. Voies de .bootstrap/ dans project-lead.md (volet de la décision 2 d'ARCH-022, demandé par son Compliance and Enforcement)
