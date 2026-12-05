@@ -18,7 +18,7 @@
 ## 3. Voies de .bootstrap/ dans project-lead.md (volet de la décision 2 d'ARCH-022, demandé par son Compliance and Enforcement)
 
 - [x] 3.1 `tests/scaffold.test.mjs` (en premier, doit échouer) : `project-lead.md` français et anglais cite les mots-clés de design D4, cherchés dans la puce qui commence par « - `.bootstrap/` » et non dans tout le fichier (« phase 5 » et « session sans » / « session without » existent déjà ailleurs), a les mêmes blocs `@@module` et les mêmes commandes citées dans les deux langues ; vérifier : l'assertion échoue sur le texte d'avant.
-- [ ] 3.2 `agent-profiles/templates/.claude/agents/project-lead.md` : puce `.bootstrap/` après celle des fichiers de gouvernance de « Déléguer », hors des blocs de module ; ne pas toucher au hook, à `GOVERNANCE` ni à la décision 1 d'ARCH-020 ; vérifier : `Grep` des mots-clés et 3.1 en français.
+- [x] 3.2 `agent-profiles/templates/.claude/agents/project-lead.md` : puce `.bootstrap/` après celle des fichiers de gouvernance de « Déléguer », hors des blocs de module ; ne pas toucher au hook, à `GOVERNANCE` ni à la décision 1 d'ARCH-020 ; vérifier : `Grep` des mots-clés et 3.1 en français.
 - [ ] 3.3 `agent-profiles/templates.en/.claude/agents/project-lead.md` : même contenu en anglais ; vérifier : 3.1 en anglais et parité.
 
 ## 4. Instantanés
