@@ -233,8 +233,10 @@ check("project-lead : aucune écriture, quel que soit l'outil", ["Write", "Edit"
 check("project-lead : lecture seule permise", lead("git status").code === 0 && lead("gh pr view 5").code === 0 && lead("openspec list", "PowerShell").code === 0);
 {
   const refused = lead("git commit -m x");
-  check("project-lead : shell d'écriture refusé avec invitation à déléguer", ["rm x", "git commit -m x", "git push", "Set-Content x y", "gh api repos/x", "gh release create v1"].every((c) => lead(c).code === 2) && /developer/.test(refused.err), refused.err);
+  check("project-lead : shell d'écriture refusé avec invitation à déléguer", ["rm x", "git commit -m x", "Set-Content x y", "gh api repos/x", "gh release create v1"].every((c) => lead(c).code === 2) && /developer/.test(refused.err), refused.err);
 }
+// push lancé par l'utilisateur (#213, ARCH-023) : refusé à project-lead (code 2), le message n'est pas vérifié (phrase commune à tous les refus du shell)
+check("project-lead : git push refusé (code 2), seul l'utilisateur pousse", ["git push", "git push -u origin x"].every((c) => lead(c).code === 2));
 check("project-lead : pilotage permis", ["openspec archive 141-x --yes", gate, "node .bootstrap/run-checks.mjs", "archgate review-context --base --run-checks", "archgate session-context", "archgate session-context --max-entries 5"].every((c) => lead(c).code === 0));
 check("project-lead : archivage sans --yes ou chaîné refusé", lead("openspec archive 141-x").code === 2 && lead("openspec archive 141-x --yes && rm y").code === 2 && lead("openspec archive 141-x --yes; Remove-Item y", "PowerShell").code === 2);
 check("project-lead : gh issue et gh pr permis", ["gh pr merge 5 --squash", "gh pr merge 5 --squash --delete-branch", "gh pr create --fill", "gh issue create --title \"Titre simple\" --body-file corps.md", "gh issue create -t \"Titre (simple)\" --body-file=docs/corps.md", "gh issue comment 5 --body-file c.md", "gh issue edit 5 --add-label enhancement", "gh pr ready 5", "gh issue close 5", "gh issue reopen 5"].every((c) => lead(c).code === 0));
@@ -261,7 +263,7 @@ const governanceCases = {
   stuck: ["rm ./CLAUDE.md", "rm .\\.github\\x", "rm CLAUDE.md;", "echo x >CLAUDE.md", "Set-Content CLAUDE.md x", "rm .claude/settings.json", "rm .github/workflows/ci.yml", "git apply .proposals/x.patch"],
   generic: [
     "rm docs/architecture/adrs/x.md", "rm openspec/specs/x/spec.md", "rm .bootstrap/x", "rm .proposals/x/b/.claude/settings.json", "rm .proposals/x.patch", "rm src/.claude/x",
-    "rm .claudeignore", "rm .github-x", "rm CLAUDE.md.bak", "rm xCLAUDE.md", "rm C:/r/CLAUDE.md", "rm x", "git push", "gh api repos/x", "Set-Content x y", "git commit -m x",
+    "rm .claudeignore", "rm .github-x", "rm CLAUDE.md.bak", "rm xCLAUDE.md", "rm C:/r/CLAUDE.md", "rm x", "gh api repos/x", "Set-Content x y", "git commit -m x",
   ],
 };
 

@@ -3029,20 +3029,63 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
 
   // prompts : project-lead et developer, français et anglais
   const PL = {
-    fr: { out: /fichiers hors gouvernance/, notDelegated: /Les fichiers de gouvernance ne se délèguent pas/, sansExclusion: /\(code, commits, pushes, fichiers\)/, push: /Un push se délègue à `developer`, avec l'accord explicite de l'utilisateur pour chaque push/, proposal: /patch `\.proposals\/<nom>\.patch`/, order: /`git apply --check`, puis `git apply --stat`, puis `git apply`/, sens: /nommant les chemins à relire avec soin \(`\.claude\/hooks\/`, `\.claude\/settings\.json`, `\.github\/workflows\/`, `\.githooks\/`\)/, noLead: /session sans `mainAgent`/, phase5: /phase 5 de `SKILL\.md`/, migrate: /`migrate\.mjs --apply` reste à l'utilisateur/, user: /il relit et lance/ },
-    en: { out: /files outside governance/, notDelegated: /Governance files are not delegated/, sansExclusion: /\(code, commits, pushes, files\)/, push: /A push is delegated to `developer`, with the user's explicit agreement for each push/, proposal: /`\.proposals\/<name>\.patch` patch/, order: /`git apply --check`, then `git apply --stat`, then `git apply`/, sens: /naming the paths to review with care \(`\.claude\/hooks\/`, `\.claude\/settings\.json`, `\.github\/workflows\/`, `\.githooks\/`\)/, noLead: /session without `mainAgent`/, phase5: /phase 5 of `SKILL\.md`/, migrate: /`migrate\.mjs --apply` stays with the user/, user: /they review and run/ },
+    fr: { out: /fichiers hors gouvernance/, notDelegated: /Les fichiers de gouvernance ne se délèguent pas/, sansExclusion: /\(code, commits, pushes, fichiers\)/, proposal: /patch `\.proposals\/<nom>\.patch`/, order: /`git apply --check`, puis `git apply --stat`, puis `git apply`/, sens: /nommant les chemins à relire avec soin \(`\.claude\/hooks\/`, `\.claude\/settings\.json`, `\.github\/workflows\/`, `\.githooks\/`\)/, noLead: /session sans `mainAgent`/, phase5: /phase 5 de `SKILL\.md`/, migrate: /`migrate\.mjs --apply` reste à l'utilisateur/, user: /il relit et lance/ },
+    en: { out: /files outside governance/, notDelegated: /Governance files are not delegated/, sansExclusion: /\(code, commits, pushes, files\)/, proposal: /`\.proposals\/<name>\.patch` patch/, order: /`git apply --check`, then `git apply --stat`, then `git apply`/, sens: /naming the paths to review with care \(`\.claude\/hooks\/`, `\.claude\/settings\.json`, `\.github\/workflows\/`, `\.githooks\/`\)/, noLead: /session without `mainAgent`/, phase5: /phase 5 of `SKILL\.md`/, migrate: /`migrate\.mjs --apply` stays with the user/, user: /they review and run/ },
   };
   const DEV = {
-    fr: { never: /n'écris jamais le fichier, ni par `Write`, ni par le shell/, patch: /`\.proposals\/<nom>\.patch`/, headers: /`a\/<chemin>` et `b\/<chemin>`/, git: "git -C .proposals/<nom> diff --no-index --no-prefix --no-renames --output=../<nom>.patch a b", exit1: /code de sortie 1/, newDel: /un fichier nouveau n'existe que sous `b\/`, un fichier supprimé que sous `a\/`/, lf: /en LF/, phase5: /`scaffold\.mjs --update`, `--config <copie>` ou `--update --adopt`/, accord: /accord explicite de l'utilisateur sur la simulation et le diff/, migrate: /tu ne lances jamais `migrate\.mjs --apply`/, publish: /Tu ne publies ni issue, ni PR, ni release\. Tu ne pousses que sur délégation du chef de projet, avec l'accord explicite de l'utilisateur pour ce push/, sansProcedure: /ne publies rien/ },
-    en: { never: /never write the file, neither with `Write` nor through the shell/, patch: /`\.proposals\/<name>\.patch`/, headers: /`a\/<path>` and `b\/<path>`/, git: "git -C .proposals/<name> diff --no-index --no-prefix --no-renames --output=../<name>.patch a b", exit1: /exit code 1/, newDel: /a new file exists only under `b\/`, a deleted file only under `a\/`/, lf: /in LF/, phase5: /`scaffold\.mjs --update`, `--config <copy>` or `--update --adopt`/, accord: /explicit agreement on the dry run and the diff/, migrate: /never run `migrate\.mjs --apply`/, publish: /You publish no issue, PR or release\. You push only when the project lead delegates it, with the user's explicit agreement for that push/, sansProcedure: /publish nothing/ },
+    fr: { never: /n'écris jamais le fichier, ni par `Write`, ni par le shell/, patch: /`\.proposals\/<nom>\.patch`/, headers: /`a\/<chemin>` et `b\/<chemin>`/, git: "git -C .proposals/<nom> diff --no-index --no-prefix --no-renames --output=../<nom>.patch a b", exit1: /code de sortie 1/, newDel: /un fichier nouveau n'existe que sous `b\/`, un fichier supprimé que sous `a\/`/, lf: /en LF/, phase5: /`scaffold\.mjs --update`, `--config <copie>` ou `--update --adopt`/, accord: /accord explicite de l'utilisateur sur la simulation et le diff/, migrate: /tu ne lances jamais `migrate\.mjs --apply`/, sansProcedure: /ne publies rien/ },
+    en: { never: /never write the file, neither with `Write` nor through the shell/, patch: /`\.proposals\/<name>\.patch`/, headers: /`a\/<path>` and `b\/<path>`/, git: "git -C .proposals/<name> diff --no-index --no-prefix --no-renames --output=../<name>.patch a b", exit1: /exit code 1/, newDel: /a new file exists only under `b\/`, a deleted file only under `a\/`/, lf: /in LF/, phase5: /`scaffold\.mjs --update`, `--config <copy>` or `--update --adopt`/, accord: /explicit agreement on the dry run and the diff/, migrate: /never run `migrate\.mjs --apply`/, sansProcedure: /publish nothing/ },
   };
+  // push lancé par l'utilisateur (#213, ARCH-023, design D1) : mots-clés cherchés dans la ligne concernée, jamais dans tout le fichier
+  const PUSH = {
+    fr: {
+      lead: { start: "Tu es le chef de projet", words: ["Un push n'est jamais délégué", "l'utilisateur le lance lui-même (`!`)", "la commande exacte et le rythme", "branches nommées", "git push -u origin <b1> <b2>", "sans `--force` ni `--no-verify`", "`developer` prépare la branche et le corps de PR", ".proposals/<nom>.md", "jamais commité"] },
+      github: { start: "Pour un corps long", words: ["gh pr create --body-file .proposals/<nom>.md", "accord de l'utilisateur pour cette PR", "dans ta session", "donne-lui la commande"] },
+      hooks: { start: "Pour un seul `git push`", words: ["quality-gate", "qa-engineer", "SHA de tête", "sans commit depuis", "sans modification non commitée", "ne relaie jamais `git push --no-verify`"] },
+      dev: { start: "- Tu ne publies", words: ["Tu ne publies ni issue, ni PR, ni release", "Tu ne pousses jamais", "l'utilisateur lance le push", "prépares la branche, les commits et le corps de PR", ".proposals/<nom>.md", "jamais commité"] },
+      wf: { start: "Exception", words: ["Un push est lancé par l'utilisateur (`!`), jamais par un profil", "la commande exacte", "prépare la branche et le corps de PR", ".proposals/<nom>.md", "jamais commité"] },
+      gone: ["Un push se délègue à", "Un push est fait par", "Tu ne pousses que sur délégation"],
+      headSha: "SHA de tête", relay: "ne relaie jamais `git push --no-verify`",
+    },
+    en: {
+      lead: { start: "You are the project lead", words: ["A push is never delegated", "the user runs it themselves (`!`)", "the exact command and the pace", "named branches", "git push -u origin <b1> <b2>", "without `--force` or `--no-verify`", "`developer` prepares the branch and the PR body", ".proposals/<name>.md", "never committed"] },
+      github: { start: "For a long", words: ["gh pr create --body-file .proposals/<name>.md", "agreement for that PR", "in your session", "give them the command"] },
+      hooks: { start: "For a single `git push`", words: ["quality-gate", "qa-engineer", "head SHA", "no commit since", "no uncommitted change", "never relay `git push --no-verify`"] },
+      dev: { start: "- You publish no", words: ["You publish no issue, PR or release", "You never push", "the user runs the push", "prepare the branch, the commits and the PR body", ".proposals/<name>.md", "never committed"] },
+      wf: { start: "Exception", words: ["A push is run by the user (`!`), never by a profile", "the exact command", "prepares the branch and the PR body", ".proposals/<name>.md", "never committed"] },
+      gone: ["A push is delegated to", "A push is made by", "You push only when"],
+      headSha: "head SHA", relay: "never relay `git push --no-verify`",
+    },
+  };
+  // la seule ligne qui commence par `start` ; vide s'il y en a zéro ou plusieurs
+  const lineStarting = (text, start) => { const hits = text.split("\n").filter((l) => l.startsWith(start)); return hits.length === 1 ? hits[0] : ""; };
+  const missing = (line, words) => (line === "" ? ["ligne absente ou ambiguë"] : words.filter((w) => !line.includes(w)));
   for (const [lang, extra] of LANGS) {
     const r = gen(full, extra);
     const pl = txt(r, ".claude/agents/project-lead.md");
     const dv = txt(r, ".claude/agents/developer.md");
+    const wfDoc = txt(r, "docs/workflow.md");
     const p = PL[lang];
+    const K = PUSH[lang];
     const d = DEV[lang];
-    check(`project-lead (${lang}) : la gouvernance est exclue de la délégation, le push exige l'accord par push`, p.out.test(pl) && p.notDelegated.test(pl) && p.push.test(pl) && !p.sansExclusion.test(pl), pl.split("\n")[7]);
+    check(`project-lead (${lang}) : la gouvernance est exclue de la délégation`, p.out.test(pl) && p.notDelegated.test(pl) && !p.sansExclusion.test(pl), pl.split("\n")[7]);
+    {
+      const miss = (part) => missing(lineStarting(pl, K[part].start), K[part].words);
+      check(`project-lead (${lang}) : le push n'est jamais délégué, l'utilisateur le lance, commande exacte, branches nommées, sans --force ni --no-verify, corps de PR sous .proposals/`, miss("lead").length === 0, miss("lead").join(", "));
+      check(`project-lead (${lang}) : avec github, gh pr create --body-file .proposals/ après accord de l'utilisateur pour cette PR dans la session, sinon la commande est donnée`, miss("github").length === 0, miss("github").join(", "));
+      check(`project-lead (${lang}) : avec githooks, le push de plusieurs branches exige un rapport quality-gate de qa-engineer au SHA de tête, et --no-verify n'est jamais relayé`, miss("hooks").length === 0, miss("hooks").join(", "));
+      const all = { "project-lead.md": pl, "developer.md": dv, "docs/workflow.md": wfDoc };
+      const left = Object.entries(all).flatMap(([name, text]) => K.gone.filter((s) => text.includes(s)).map((s) => `${name} : ${s}`));
+      check(`project-lead, developer et docs/workflow.md (${lang}) : l'ancienne délégation du push a disparu`, left.length === 0, left.join(" ; "));
+      // variantes par module : chaque texte suit son marqueur @@module
+      const lead = (mods) => txt(gen(mods, extra), ".claude/agents/project-lead.md");
+      const bare = lead(["claude", "agent-profiles"]);
+      const onlyGithub = lead(["claude", "github", "agent-profiles"]);
+      const onlyHooks = lead(["claude", "githooks", "agent-profiles"]);
+      check(`project-lead (${lang}) : gh pr create --body-file suit le module github`, onlyGithub.includes("gh pr create --body-file") && onlyGithub.includes(K.github.words[0]) && !bare.includes("gh pr create") && !bare.includes("--body-file") && !onlyHooks.includes("gh pr create") && !onlyHooks.includes("--body-file"));
+      check(`project-lead (${lang}) : la règle du lot (pre-push, SHA de tête, --no-verify jamais relayé) suit le module githooks`, onlyHooks.includes("pre-push") && onlyHooks.includes(K.headSha) && onlyHooks.includes(K.relay) && !bare.includes("pre-push") && !bare.includes(K.headSha) && !bare.includes(K.relay) && !onlyGithub.includes("pre-push") && !onlyGithub.includes(K.headSha) && !onlyGithub.includes(K.relay));
+      check(`project-lead (${lang}) : sans github ni githooks, le paragraphe d'ouverture garde le push lancé par l'utilisateur`, missing(lineStarting(bare, K.lead.start), K.lead.words).length === 0);
+    }
     check(`project-lead (${lang}) : patch .proposals/, git apply --check puis --stat puis sans option, chemins à relire, relecture par l'utilisateur`, p.proposal.test(pl) && p.order.test(pl) && p.sens.test(pl) && p.user.test(pl));
     check(`project-lead (${lang}) : session sans mainAgent, phase 5 par developer, migrate.mjs --apply à l'utilisateur`, p.noLead.test(pl) && p.phase5.test(pl) && p.migrate.test(pl));
     check(`project-lead (${lang}) : ne cite pas read-only-bash.mjs (ses commandes git ne sont pas contrôlées comme une liste en lecture seule)`, !/read-only-bash/.test(pl));
@@ -3057,7 +3100,7 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     }
     check(`developer (${lang}) : n'écrit jamais la gouvernance, patch sous .proposals/ aux en-têtes a/ et b/, commande git en un appel`, d.never.test(dv) && d.patch.test(dv) && d.headers.test(dv) && dv.includes("`" + d.git + "`") && d.exit1.test(dv) && d.newDel.test(dv) && d.lf.test(dv));
     check(`developer (${lang}) : exception de la phase 5 avec accord sur la simulation et le diff, jamais migrate.mjs --apply`, d.phase5.test(dv) && d.accord.test(dv) && d.migrate.test(dv));
-    check(`developer (${lang}) : ni issue, ni PR, ni release ; push seulement sur délégation avec accord, sans la règle « ne rien publier »`, d.publish.test(dv) && !d.sansProcedure.test(dv));
+    check(`developer (${lang}) : ni issue, ni PR, ni release ; ne pousse jamais, prépare la branche, les commits et le corps de PR sous .proposals/, sans la règle « ne rien publier »`, missing(lineStarting(dv, K.dev.start), K.dev.words).length === 0 && !d.sansProcedure.test(dv), missing(lineStarting(dv, K.dev.start), K.dev.words).join(", "));
     check(`developer (${lang}) : ne cite pas read-only-bash.mjs ni .proposals/ dans une liste de gouvernance du hook`, !/read-only-bash/.test(dv) && !/writeExcept[^\n]*\.proposals/.test(dv));
   }
 
@@ -3161,8 +3204,8 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     }
     const pitfalls = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
     const bullets = pitfalls.split("\n").filter((l) => l.startsWith("- "));
-    const WORDS = ["merge", "accord explicite", "push", "git push", "mode auto", "éprouvé", "sous-agent", "session", "utilisateur", "contredit", "aucune règle de permission", "claude.md", "arch-020", "2026-11-29", "2026-12-01", "#213", "essai unique", "refuse", "gh pr create", "gh pr merge", "profile-guard"];
-    const FORBIDDEN = ["non éprouvé", "pas bloqué par défaut"];
+    const WORDS = ["merge", "accord explicite", "push", "git push", "mode auto", "éprouvé", "sous-agent", "session", "utilisateur", "contredit", "aucune règle de permission", "claude.md", "arch-020", "arch-023", "2026-11-29", "2026-12-01", "#213", "essai unique", "refuse", "gh pr create", "gh pr merge", "profile-guard"];
+    const FORBIDDEN = ["non éprouvé", "pas bloqué par défaut", "l'exige pour chaque push", "correction suivie par #213"];
     const REFUSAL = /refuse[^.]*sous-agent/i; // le refus et le sous-agent dans une même phrase
     const bullet = bullets.find((l) => WORDS.every((w) => l.toLowerCase().includes(w)) && FORBIDDEN.every((w) => !l.toLowerCase().includes(w)) && REFUSAL.test(l));
     const candidate = (bullets.find((l) => l.toLowerCase().includes("accord explicite")) ?? "").toLowerCase();
@@ -3253,7 +3296,14 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     const sub = sec.slice(subStart);
     const devLine = sec.split("\n").find((l) => l.startsWith("| `developer` |")) ?? "";
     check(`workflow.md (${lang}) : sous-section de la procédure dans « ${T.who} », après le tableau`, subStart > sec.lastIndexOf("\n| ") && (sec.match(/^### /gm) ?? []).length === 1, sec.slice(-300));
-    check(`workflow.md (${lang}) : .proposals/, git apply --check puis --stat puis sans option, exception de la phase 5, push délégué avec accord`, sub.includes("`.proposals/") && sub.indexOf("git apply --check") > -1 && sub.indexOf("git apply --check") < sub.indexOf("git apply --stat") && sub.indexOf("git apply --stat") < sub.search(/git apply(?! --)/) && (lang === "fr" ? /phase 5/.test(sub) && /accord explicite/.test(sub) && /`developer`/.test(sub) : /phase 5/.test(sub) && /explicit agreement/.test(sub) && /`developer`/.test(sub)), sub.slice(0, 400));
+    check(`workflow.md (${lang}) : .proposals/, git apply --check puis --stat puis sans option, exception de la phase 5 avec accord explicite`, sub.includes("`.proposals/") && sub.indexOf("git apply --check") > -1 && sub.indexOf("git apply --check") < sub.indexOf("git apply --stat") && sub.indexOf("git apply --stat") < sub.search(/git apply(?! --)/) && (lang === "fr" ? /phase 5/.test(sub) && /accord explicite/.test(sub) && /`developer`/.test(sub) : /phase 5/.test(sub) && /explicit agreement/.test(sub) && /`developer`/.test(sub)), sub.slice(0, 400));
+    {
+      const K = PUSH[lang];
+      const miss = missing(lineStarting(sub, K.wf.start), K.wf.words);
+      check(`workflow.md (${lang}) : le paragraphe « ${K.wf.start} » dit que le push est lancé par l'utilisateur, jamais par un profil, avec la commande exacte et le corps de PR sous .proposals/`, miss.length === 0, miss.join(", "));
+      const paragraph = lineStarting(sub, K.wf.start);
+      check(`workflow.md (${lang}) : le paragraphe « ${K.wf.start} » garde l'exception de la phase 5 et migrate.mjs --apply à l'utilisateur`, paragraph.includes("phase 5") && paragraph.includes("migrate.mjs --apply"), paragraph);
+    }
     check(`workflow.md (${lang}) : .proposals/ n'est pas dans la ligne developer`, devLine.length > 0 && !devLine.includes(".proposals"));
     check(`workflow.md (${lang}) : sans agent-profiles, aucune mention de .proposals/`, !txt(gen(without, extra), "docs/workflow.md").includes(".proposals"));
   }
