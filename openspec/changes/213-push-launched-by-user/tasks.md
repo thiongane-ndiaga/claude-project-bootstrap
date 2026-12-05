@@ -26,7 +26,7 @@
 ## 4. docs/workflow.md (modèles) et pitfalls.md
 
 - [x] 4.1 `core/templates/docs/workflow.md` et `core/templates.en/docs/workflow.md` : dernière phrase du paragraphe « Exception » / « Exception: » remplacée (ligne 182, bloc `@@module:agent-profiles`) ; marqueurs `@@module` inchangés et identiques dans les deux langues ; cellule `developer` du tableau sans `.proposals/` ; vérifier : 1.2 et 1.4, puis le test de marqueurs identiques et le test « Ligne developer égale à writeExcept ».
-- [ ] 4.2 `references/pitfalls.md` : les deux passages de la puce de la ligne 27 remplacés (design D5) ; vérifier : 1.5, puis le test « la puce de gh repo create --push est conservée ».
+- [x] 4.2 `references/pitfalls.md` : les deux passages de la puce de la ligne 27 remplacés (design D5) ; vérifier : 1.5, puis le test « la puce de gh repo create --push est conservée ».
 
 ## 5. Instantanés
 
