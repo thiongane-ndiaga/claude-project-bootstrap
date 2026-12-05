@@ -264,6 +264,41 @@ const governanceCases = {
     "rm .claudeignore", "rm .github-x", "rm CLAUDE.md.bak", "rm xCLAUDE.md", "rm C:/r/CLAUDE.md", "rm x", "git push", "gh api repos/x", "Set-Content x y", "git commit -m x",
   ],
 };
+
+// alignement de la puce « Fichiers de gouvernance » de pr-readiness-review sur developer.writeExcept (#199, ARCH-022, décision 5)
+// Références écrites ici : le partage exact des dix-sept entrées entre la partie relevée et la phrase d'exclusion.
+const PICKED = [".archgate/", ".bootstrap/", ".claude/", ".githooks/", ".github/", ".release-please-manifest.json", "agents.md", "claude.md", "docs/workflow.md", "openspec/config.yaml", "openspec/config.yml", "openspec/schemas/", "release-please-config.json"];
+const EXCLUDED = ["docs/architecture/", "openspec/specs/", "openspec/changes/archive/", ".git/"];
+const BULLET = { fr: { start: "- Fichiers de gouvernance :", marker: "Exclus :" }, en: { start: "- Governance files:", marker: "Excluded:" } };
+const backticked = (text) => new Set([...text.matchAll(/`([^`]+)`/g)].map((m) => m[1].toLowerCase()));
+const sameSet = (found, expected) => found.length === expected.length && expected.every((e) => found.includes(e));
+// reçoit la liste (developer.writeExcept, en minuscules) et le texte du modèle ; rend les erreurs, vide si la puce est alignée
+const alignmentErrors = (writeExcept, text, lang) => {
+  const { start, marker } = BULLET[lang];
+  const lines = text.split(/\r?\n/).filter((l) => l.startsWith(start));
+  if (lines.length !== 1) return [`${lines.length} ligne(s) commencent par « ${start} » (une attendue)`];
+  const cut = lines[0].split(marker);
+  if (cut.length !== 2) return [`le marqueur « ${marker} » apparaît ${cut.length - 1} fois dans la puce (une attendue)`];
+  const picked = backticked(cut[0]);
+  const excluded = backticked(cut[1]);
+  const errors = [];
+  for (const entry of writeExcept) {
+    const where = [picked.has(entry) && "partie relevée", excluded.has(entry) && "phrase d'exclusion"].filter(Boolean);
+    if (where.length === 0) errors.push(`${entry} : absent de la puce`);
+    if (where.length === 2) errors.push(`${entry} : dans les deux parties`);
+  }
+  const inPicked = writeExcept.filter((e) => picked.has(e));
+  const inExcluded = writeExcept.filter((e) => excluded.has(e));
+  if (!sameSet(inPicked, PICKED)) errors.push(`partie relevée : ${inPicked.sort().join(", ")} au lieu de ${PICKED.join(", ")}`);
+  if (!sameSet(inExcluded, EXCLUDED)) errors.push(`phrase d'exclusion : ${inExcluded.sort().join(", ")} au lieu de ${EXCLUDED.join(", ")}`);
+  for (const token of picked) {
+    if (/\s/.test(token) || token.includes("…") || token.startsWith("skills/")) continue;
+    if (token !== ".proposals/" && !writeExcept.includes(token)) errors.push(`${token} : chemin relevé inconnu du hook`);
+  }
+  if (!picked.has(".proposals/")) errors.push(".proposals/ : absent de la partie relevée");
+  return errors;
+};
+
 const detections = {};
 for (const lang of ["fr", "en"]) {
   const tag = `[${lang}]`;
@@ -324,12 +359,40 @@ for (const lang of ["fr", "en"]) {
   check(`${tag} chaque chemin de la liste est dans developer.writeExcept`, listed.every((e) => writeExcept.includes(e)), listed.filter((e) => !writeExcept.includes(e)).join(", "));
   const rest = writeExcept.filter((e) => !listed.includes(e)).sort();
   check(`${tag} writeExcept privée de la liste vaut exactement .bootstrap/, .git/, docs/architecture/, openspec/specs/, openspec/changes/archive/`, JSON.stringify(rest) === JSON.stringify([...WITH_WRITER].sort()), rest.join(", "));
+  const prrText = readFileSync(path.join(modules, "agent-profiles", folder, ".claude", "skills", "pr-readiness-review", "SKILL.md"), "utf8");
+  const misaligned = alignmentErrors(writeExcept, prrText, lang);
+  check(`${tag} pr-readiness-review : la puce « Fichiers de gouvernance » reprend developer.writeExcept, partage exact entre les deux parties`, misaligned.length === 0, misaligned.join(" | "));
   detections[lang] = {
     outcomes: [...governanceCases.list, ...governanceCases.folders, ...governanceCases.stuck, ...governanceCases.generic].map((c) => refusal("project-lead", c).suffix === governance),
     table: (/const PROFILES = \{[\s\S]*?\n\};/.exec(source)?.[0] ?? "").split("\n").filter((l) => !l.trim().startsWith("//") && !l.includes("shellHint")).join("\n"),
     governance,
   };
   rmSync(path.dirname(dir), { recursive: true, force: true });
+}
+// garde-fous de la comparaison : cas synthétiques, aucun modèle réel n'est modifié pour prouver qu'elle échoue
+{
+  const all = [...PICKED, ...EXCLUDED];
+  const tick = (list) => list.map((t) => `\`${t}\``).join(", ");
+  const bullet = (picked, excluded, lang = "fr", { start = BULLET[lang].start, marker = BULLET[lang].marker } = {}) =>
+    `${start} liste (\`git diff --name-only main...HEAD\`) : ${tick(picked)}, \`.proposals/\` (\`docs/workflow.md\` ; \`skills/…/templates/docs/workflow.md\` et \`.claude/…\` non relevés). ${marker} ${tick(excluded)}. Les trois points de \`main...HEAD\` et \`main..HEAD\`.`;
+  const model = (picked, excluded, lang) => `# Skill\n- autre puce\n${bullet(picked, excluded, lang)}\n- suite`;
+  const synthetic = (name, errors, expected) => check(`garde-fou de l'alignement : ${name}`, expected === null ? errors.length === 0 : errors.length > 0 && (expected === "" || errors.some((e) => e.includes(expected))), errors.join(" | "));
+  for (const lang of ["fr", "en"]) {
+    const without = (list, entry) => list.filter((e) => e !== entry);
+    synthetic(`[${lang}] modèle synthétique aligné : aucune erreur (docs/workflow.md répété, .proposals/ toléré, jeton skills/… ignoré)`, alignmentErrors(all, model(PICKED, EXCLUDED, lang), lang), null);
+    synthetic(`[${lang}] entrée de plus dans la liste : échec qui la nomme`, alignmentErrors([...all, "nouveau/"], model(PICKED, EXCLUDED, lang), lang), "nouveau/");
+    synthetic(`[${lang}] entrée dans les deux parties : échec qui la nomme`, alignmentErrors(all, model(PICKED, [...EXCLUDED, ".claude/"], lang), lang), ".claude/ : dans les deux parties");
+    synthetic(`[${lang}] .bootstrap/ après le marqueur : échec qui le nomme`, alignmentErrors(all, model(without(PICKED, ".bootstrap/"), [...EXCLUDED, ".bootstrap/"], lang), lang), "phrase d'exclusion : .bootstrap/");
+    synthetic(`[${lang}] chemin inconnu dans la partie relevée : échec qui le nomme`, alignmentErrors(all, model([...PICKED, "inconnu/"], EXCLUDED, lang), lang), "inconnu/ : chemin relevé inconnu");
+    synthetic(`[${lang}] .proposals/ retiré de la partie relevée : échec`, alignmentErrors(all, model(PICKED, EXCLUDED, lang).replace(", `.proposals/` (", " ("), lang), ".proposals/ : absent");
+    synthetic(`[${lang}] jeton skills/… non confondu avec docs/workflow.md : l'entrée manquante est nommée`, alignmentErrors(all, model(without(PICKED, "docs/workflow.md"), EXCLUDED, lang).replace("`docs/workflow.md` ; ", ""), lang), "docs/workflow.md : absent");
+    synthetic(`[${lang}] jeton skills/x/templates/CLAUDE.md (sans …) : ignoré par la seule règle skills/`, alignmentErrors(all, model([...PICKED, "skills/x/templates/CLAUDE.md"], EXCLUDED, lang), lang), null);
+    synthetic(`[${lang}] jeton x/templates/CLAUDE.md hors de skills/ : échec qui le nomme (contrôle de la règle)`, alignmentErrors(all, model([...PICKED, "x/templates/CLAUDE.md"], EXCLUDED, lang), lang), "x/templates/claude.md : chemin relevé inconnu");
+    synthetic(`[${lang}] puce absente : échec`, alignmentErrors(all, "# Skill\n- autre puce", lang), "0 ligne");
+    synthetic(`[${lang}] puce en double : échec`, alignmentErrors(all, `${model(PICKED, EXCLUDED, lang)}\n${bullet(PICKED, EXCLUDED, lang)}`, lang), "2 ligne");
+    synthetic(`[${lang}] marqueur absent : échec`, alignmentErrors(all, model(PICKED, EXCLUDED, lang).replace(BULLET[lang].marker, "Sauf"), lang), "0 fois");
+    synthetic(`[${lang}] marqueur en double : échec`, alignmentErrors(all, model(PICKED, EXCLUDED, lang).replace("Les trois points", `${BULLET[lang].marker} les trois points`), lang), "2 fois");
+  }
 }
 if (detections.fr && detections.en) {
   check("parité fr/en : mêmes chemins détectés", JSON.stringify(detections.fr.outcomes) === JSON.stringify(detections.en.outcomes) && detections.fr.outcomes.includes(true) && detections.fr.outcomes.includes(false));
