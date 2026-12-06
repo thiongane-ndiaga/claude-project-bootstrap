@@ -8,7 +8,7 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, converted_to_draft, closed]
 
-# GITHUB_TOKEN is not used: only PROJECT_TOKEN (classic PAT, scopes project and repo) writes to the Project.
+# GITHUB_TOKEN is not used: only PROJECT_TOKEN (classic PAT, project, repo and read:org scopes) writes to the Project.
 permissions: {}
 
 concurrency:
@@ -50,8 +50,8 @@ jobs:
           gh_call() {
             if out=$("$@" 2>&1); then return 0; fi
             case "$out" in
-              *"Bad credentials"*|*"HTTP 401"*|*"HTTP 403"*|*"required scopes"*|*"Resource not accessible"*|*"Could not resolve to a Repository"*)
-                fail "The PROJECT_TOKEN secret token is rejected, expired or without access: it must be a classic PAT with the project and repo scopes (see github-setup.md of the project-bootstrap skill, step 4)" ;;
+              *"Bad credentials"*|*"HTTP 401"*|*"HTTP 403"*|*"required scopes"*|*"Resource not accessible"*|*"Could not resolve to a Repository"*|*"unknown owner type"*)
+                fail "The PROJECT_TOKEN secret token is rejected, expired or without access: it must be a classic PAT with the project, repo and read:org scopes; also check PROJECT_OWNER (see github-setup.md of the project-bootstrap skill, step 4)" ;;
             esac
             return 1
           }

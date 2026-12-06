@@ -16,7 +16,7 @@
 
 ## 3. Modèle anglais du workflow
 
-- [ ] 3.1 `projects/templates.en/.github/workflows/project-status.yml` : mêmes changements qu'en 2.1 et 2.2, textes anglais du design D2 (`… project, repo and read:org scopes; also check PROJECT_OWNER …`) ; vérifier : 1.1 à 1.4 passent en anglais, le test de parité des squelettes YAML des deux langues passe.
+- [x] 3.1 `projects/templates.en/.github/workflows/project-status.yml` : mêmes changements qu'en 2.1 et 2.2, textes anglais du design D2 (`… project, repo and read:org scopes; also check PROJECT_OWNER …`) ; vérifier : 1.1 à 1.4 passent en anglais, le test de parité des squelettes YAML des deux langues passe.
 
 ## 4. Instantanés
 
