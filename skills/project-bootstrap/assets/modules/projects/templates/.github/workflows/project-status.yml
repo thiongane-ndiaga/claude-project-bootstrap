@@ -8,7 +8,7 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, converted_to_draft, closed]
 
-# GITHUB_TOKEN n'est pas utilisé : seul PROJECT_TOKEN (PAT classique, scopes project et repo) écrit dans le Project.
+# GITHUB_TOKEN n'est pas utilisé : seul PROJECT_TOKEN (PAT classique, scopes project, repo et read:org) écrit dans le Project.
 permissions: {}
 
 concurrency:
@@ -50,8 +50,8 @@ jobs:
           gh_call() {
             if out=$("$@" 2>&1); then return 0; fi
             case "$out" in
-              *"Bad credentials"*|*"HTTP 401"*|*"HTTP 403"*|*"required scopes"*|*"Resource not accessible"*|*"Could not resolve to a Repository"*)
-                fail "Le jeton du secret PROJECT_TOKEN est refusé, expiré ou sans accès : il doit être un PAT classique avec les scopes project et repo (voir github-setup.md du skill project-bootstrap, étape 4)" ;;
+              *"Bad credentials"*|*"HTTP 401"*|*"HTTP 403"*|*"required scopes"*|*"Resource not accessible"*|*"Could not resolve to a Repository"*|*"unknown owner type"*)
+                fail "Le jeton du secret PROJECT_TOKEN est refusé, expiré ou sans accès : il doit être un PAT classique avec les scopes project, repo et read:org ; vérifier aussi PROJECT_OWNER (voir github-setup.md du skill project-bootstrap, étape 4)" ;;
             esac
             return 1
           }
