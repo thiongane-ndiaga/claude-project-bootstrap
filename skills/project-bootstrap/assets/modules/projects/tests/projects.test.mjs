@@ -145,6 +145,7 @@ const TOKEN_CASES = [
   ["Your token has not been granted the required scopes to execute this query.", true],
   ["Resource not accessible by personal access token (HTTP 403)", true],
   ["gh: Could not resolve to a Repository with the name 'proprietaire/depot'. (repository)", true],
+  ["gh: unknown owner type", true],
   ["gh: Could not resolve to an Issue with the number of 1403. (repository.issue)", false],
   ["gh: Could not resolve to an Issue with the number of 401. (repository.issue)", false],
   ["GraphQL: Could not resolve to a ProjectV2 with the number 403", false],
@@ -154,6 +155,24 @@ function tokenClassification(patterns) {
   const re = new RegExp(patterns.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"));
   return TOKEN_CASES.filter(([message, isToken]) => re.test(message) !== isToken).map(([message, isToken]) => `« ${message} » ${isToken ? "devrait être" : "ne devrait pas être"} classé jeton refusé`);
 }
+// scopes attendus dans le message de refus et le commentaire d'en-tête, par langue
+const SCOPES = { fr: "scopes project, repo et read:org", en: "project, repo and read:org scopes" };
+// corps des scripts du workflow
+const scriptOf = (t) => runBlocks(t).map((b) => b.body).join("\n");
+// ligne `fail "` du message de refus du jeton : nomme PROJECT_TOKEN, les trois scopes, puis renvoie à PROJECT_OWNER
+const denyMessageOk = (t, lang) => scriptOf(t).split("\n").some((l) => /^\s*fail "/.test(l) && l.includes("PROJECT_TOKEN") && l.includes(SCOPES[lang]) && l.includes("PROJECT_OWNER"));
+// ligne de commentaire qui précède `permissions:`
+const headerOk = (t, lang) => {
+  const all = lines(t);
+  const i = all.findIndex((l) => /^permissions:/.test(l));
+  const h = i > 0 ? all[i - 1] : "";
+  return h.startsWith("#") && h.includes("PROJECT_TOKEN") && h.includes(SCOPES[lang]);
+};
+// motifs de l'alternance du case de gh_call
+const tokenPatternsOf = (t) => {
+  const alternation = scriptOf(t).split("\n").find((l) => /^\s*\*"[^"]+"\*(?:\|\*"[^"]+"\*)*\)\s*$/.test(l)) ?? "";
+  return [...alternation.matchAll(/\*"([^"]+)"\*/g)].map((m) => m[1]);
+};
 // préfixes de jeton GitHub : personnel (classique), OAuth, utilisateur vers serveur, serveur vers serveur, actualisation, fine-grained
 const TOKEN_PREFIX = /(?:ghp|gho|ghu|ghs|ghr|github_pat)_/;
 const VALUE_RE = /^\$\{\{ (?:secrets|vars)\.[A-Z_]+(?: \|\| github\.repository_owner)? \}\}$/;
@@ -227,8 +246,8 @@ for (const lang of ["fr", "en"]) {
   // cible et classement des erreurs
   const script = apply.length === 1 ? runBlocks(apply[0]).map((b) => b.body).join("\n") : "";
   check(`${tag} : cible lue par ^[a-z]+/([0-9]+)- avec exclusion de dependabot/ et release-please--`, script.includes("^[a-z]+/([0-9]+)-") && script.includes("dependabot/*") && script.includes("release-please--*"));
-  const scopes = lang === "fr" ? "scopes project et repo" : "project and repo scopes";
-  check(`${tag} : l'échec nomme PROJECT_TOKEN et ses scopes (« ${scopes} »)`, script.split("\n").some((l) => /^\s*fail "/.test(l) && l.includes("PROJECT_TOKEN") && l.includes(scopes)));
+  check(`${tag} : le message de refus nomme PROJECT_TOKEN, ses scopes (« ${SCOPES[lang]} ») et PROJECT_OWNER`, denyMessageOk(t, lang));
+  check(`${tag} : le commentaire d'en-tête nomme PROJECT_TOKEN et ses scopes (« ${SCOPES[lang]} »)`, headerOk(t, lang));
   // chaque appel de gh (api, project, pr) passe par gh_call, jamais directement
   const ghLines = script.split("\n").filter((l) => !/^\s*#/.test(l) && /\bgh (?:api|project|pr)\b/.test(l));
   check(`${tag} : chaque appel de gh passe par gh_call`, ghLines.length >= 5 && ghLines.every((l) => /^\s*gh_call gh /.test(l)), ghLines.filter((l) => !/^\s*gh_call gh /.test(l)).join(" | "));
@@ -261,9 +280,14 @@ for (const lang of ["fr", "en"]) {
   check("autocontrôle : réponse brute de l'API dans le journal détectée", workflowProblems(alter('PROJECT_ID="$out"', 'PROJECT_ID="$out"; echo "$out"')).some((x) => /journal/.test(x)));
   check("autocontrôle : chacun des six préfixes de jeton GitHub est détecté", ["ghp", "gho", "ghu", "ghs", "ghr", "github_pat"].every((x) => TOKEN_PREFIX.test(`${x}_x`)) && !TOKEN_PREFIX.test("GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}"));
   const oldPatterns = ["Bad credentials", "401", "403", "scope", "expired", "Resource not accessible", "Could not resolve to a Repository"];
-  const newPatterns = ["Bad credentials", "HTTP 401", "HTTP 403", "required scopes", "Resource not accessible", "Could not resolve to a Repository"];
+  const newPatterns = ["Bad credentials", "HTTP 401", "HTTP 403", "required scopes", "Resource not accessible", "Could not resolve to a Repository", "unknown owner type"];
   check("autocontrôle : la classification du jeton rejette les motifs nus 401, 403 et scope", tokenClassification(oldPatterns).some((x) => /1403/.test(x)) && tokenClassification(oldPatterns).some((x) => /number 403/.test(x)), tokenClassification(oldPatterns).join(" ; "));
   check("autocontrôle : la classification du jeton accepte les motifs précis", tokenClassification(newPatterns).length === 0, tokenClassification(newPatterns).join(" ; "));
+  check("autocontrôle : le modèle généré passe les contrôles du message de refus et de l'en-tête", denyMessageOk(sample, "fr") && headerOk(sample, "fr"));
+  check("autocontrôle : unknown owner type retiré de l'alternance détecté", tokenClassification(tokenPatternsOf(alter('|*"unknown owner type"*', ""))).some((x) => /unknown owner type/.test(x)));
+  check("autocontrôle : read:org retiré du message de refus détecté", !denyMessageOk(alter("project, repo et read:org ; vérifier", "project et repo ; vérifier"), "fr"));
+  check("autocontrôle : PROJECT_OWNER retiré du message de refus détecté", !denyMessageOk(alter("vérifier aussi PROJECT_OWNER ", ""), "fr"));
+  check("autocontrôle : read:org retiré de l'en-tête détecté", !headerOk(alter("scopes project, repo et read:org) écrit", "scopes project et repo) écrit"), "fr"));
 }
 
 

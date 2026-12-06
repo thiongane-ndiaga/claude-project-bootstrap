@@ -3326,6 +3326,15 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     const gov = pit.split("\n").find((l) => l.startsWith("- ") && l.includes("(#199, ARCH-022)")) ?? "";
     const GOV_WORDS = ["#199", "arch-022", "#198", "modèle de pr", "liée par un test", "casse le test", "phase 5", "kept", "conflicts"];
     check("pitfalls.md : la puce de #199 dit que la liste des origines du modèle de PR (#198) est liée par un test à pr-readiness-review, garde l'ancien modèle jusqu'à la phase 5 (kept, conflicts)", !!gov && GOV_WORDS.every((w) => gov.toLowerCase().includes(w)), gov ? `manquants : ${GOV_WORDS.filter((w) => !gov.toLowerCase().includes(w)).join(", ")}` : "puce (#199, ARCH-022) absente");
+    // #225 : la puce du jeton consigne le résultat de l'essai des scopes ; la ligne du PAT de github-setup.md nomme les trois scopes
+    const tok = pit.split("\n").map((l) => l.trim()).find((l) => l.startsWith("- Le jeton doit être un PAT **classique**")) ?? "";
+    const TOK_WORDS = ["read:org", "unknown owner type", "compte personnel", "à confirmer séparément"];
+    const tokMissing = TOK_WORDS.filter((w) => !tok.includes(w));
+    check("pitfalls.md : la puce du jeton consigne l'essai des scopes (read:org, unknown owner type, compte personnel, repo à confirmer séparément) et ne dit plus « non essayé » (#225)", !!tok && tokMissing.length === 0 && !tok.includes("non essayé"), tok ? `manquants : ${tokMissing.join(", ")}${tok.includes("non essayé") ? " ; « non essayé » présent" : ""}` : "puce absente");
+    const setup = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "github-setup.md"), "utf8");
+    const pat = setup.split("\n").find((l) => l.includes("Tokens (classic)")) ?? "";
+    const PAT_WORDS = ["`project`", "`repo`", "`read:org`"];
+    check("github-setup.md : la ligne du PAT (étape 4) nomme les scopes project, repo et read:org (#225)", !!pat && PAT_WORDS.every((w) => pat.includes(w)), pat ? `manquants : ${PAT_WORDS.filter((w) => !pat.includes(w)).join(", ")}` : "ligne du PAT absente");
   }
   {
     // la puce « .bootstrap/ » de project-lead.md est hors des blocs de module (.bootstrap/ existe dans tout projet), dans les deux langues, aux mêmes jetons
