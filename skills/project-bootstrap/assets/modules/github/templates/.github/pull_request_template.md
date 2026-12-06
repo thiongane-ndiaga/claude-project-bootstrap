@@ -27,6 +27,11 @@ Refs {{JIRA_KEY_EXAMPLE}}
 
 ## Résumé
 <!-- Ce qui change. -->
+@@module:agent-profiles
+
+## Fichiers de gouvernance modifiés et origine
+<!-- Une ligne par fichier : `chemin` : origine. Origines admises : proposition appliquée par l'utilisateur, phase 5 du plugin, session sans agent principal, `openspec update`, écriture d'Archgate, PR Dependabot ou PR de release-please. « aucun » si la branche n'en modifie pas. Proposition : patch `.proposals/<nom>.patch`. -->
+@@end
 
 ## Checklist
 @@module:openspec
