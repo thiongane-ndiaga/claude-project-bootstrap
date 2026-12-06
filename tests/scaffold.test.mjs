@@ -3310,7 +3310,7 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
         "marqueur du modèle répété": [prr, tpl.replace(m.tplTo, m.tplTo + m.tplTo)],
       };
       for (const [what, [p, t]] of Object.entries(mutated)) {
-        check(`modèle de PR (${lang}) : contrôle par mutation, le test de parité échoue avec ${what}`, a !== null && (p !== prr || t !== tpl) && !parity(p, t, lang));
+        check(`modèle de PR (${lang}) : contrôle par mutation, le test de parité échoue avec ${what}`, parity(prr, tpl, lang) && a !== null && (p !== prr || t !== tpl) && !parity(p, t, lang));
       }
       // qa-engineer (spec « Origine reformulée ou permutée ») : une origine reformulée dans un seul fichier, les sept expressions
       // de PR[lang].origins restant satisfaites, n'est détectée que par l'égalité stricte ; parité de départ exigée (pas de passage à vide)
