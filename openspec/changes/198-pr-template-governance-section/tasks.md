@@ -19,7 +19,7 @@
 ## 4. Contrôles
 
 - [x] 4.1 `node .bootstrap/run-checks.mjs` renvoie 0 (tests de génération, matrice, état, tests de modules dont `jira` et `gitlab`).
-- [ ] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 4.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
 - [x] 4.3 `openspec validate --all --strict --no-interactive` renvoie 0.
 - [x] 4.4 `git diff --stat main...HEAD` (toute la branche, commits compris) ne montre aucun fichier de gouvernance (`.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md`) ni `pr-readiness-review/SKILL.md`.
 
