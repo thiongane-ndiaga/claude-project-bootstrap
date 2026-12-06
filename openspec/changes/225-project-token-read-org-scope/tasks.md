@@ -24,9 +24,9 @@
 
 ## 5. Documentation du skill
 
-- [ ] 5.1 `references/github-setup.md`, étape 4, sous-puce 1 : scopes `project`, `repo` et `read:org`, avec renvoi à `pitfalls.md` pour le résultat de l'essai (design D5) ; la sous-puce 4 n'est pas touchée ; vérifier : 1.6 passe, le texte ne contient plus « à confirmer à l'essai ».
-- [ ] 5.2 `references/pitfalls.md`, puce du jeton (ligne 59) et phrase d'ouverture de la section (ligne 57) : le constat remplace « non essayé » (design D5) ; `repo` noté « à confirmer séparément » ; vérifier : 1.5 passe.
-- [ ] 5.3 Contrôle sans modification : `docs/workflow.md` des modèles `core/templates{,.en}`, `docs/workflow.md` du dépôt, `.bootstrap/base/docs/workflow.md.base` et les modèles d'ARCH-004 de `archgate/templates{,.en}` ne citent aucun scope du jeton (recherche de `scope`, `portée`, `repo`, `read:org` près de `PROJECT_TOKEN`) ; vérifier : aucune occurrence ; sinon, la corriger dans ce groupe pour les modèles, signaler au chef de projet les copies du dépôt (gouvernance, phase 5).
+- [x] 5.1 `references/github-setup.md`, étape 4, sous-puce 1 : scopes `project`, `repo` et `read:org`, avec renvoi à `pitfalls.md` pour le résultat de l'essai (design D5) ; la sous-puce 4 n'est pas touchée ; vérifier : 1.6 passe, le texte ne contient plus « à confirmer à l'essai ».
+- [x] 5.2 `references/pitfalls.md`, puce du jeton (ligne 59) et phrase d'ouverture de la section (ligne 57) : le constat remplace « non essayé » (design D5) ; `repo` noté « à confirmer séparément » ; vérifier : 1.5 passe.
+- [x] 5.3 Contrôle sans modification : `docs/workflow.md` des modèles `core/templates{,.en}`, `docs/workflow.md` du dépôt, `.bootstrap/base/docs/workflow.md.base` et les modèles d'ARCH-004 de `archgate/templates{,.en}` ne citent aucun scope du jeton (recherche de `scope`, `portée`, `repo`, `read:org` près de `PROJECT_TOKEN`) ; vérifier : aucune occurrence ; sinon, la corriger dans ce groupe pour les modèles, signaler au chef de projet les copies du dépôt (gouvernance, phase 5).
 
 ## 6. Contrôles, PR et archivage
 
