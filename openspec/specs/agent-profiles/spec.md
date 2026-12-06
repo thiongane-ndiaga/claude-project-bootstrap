@@ -379,11 +379,11 @@ La configuration SHALL accepter une clé facultative `profiles`, liste de noms p
 - **THEN** le hook se termine avec le code 2 ; `git log` et `gh issue view` sont permis
 
 ### Requirement: Profil developer
-`developer` SHALL être généré avec `agent-profiles` sans figurer dans `profiles`. Il SHALL implémenter le brief, faire un commit atomique par tâche, lancer les tests, ne pousser que sur délégation et rendre un travail relu par `qa-engineer`. Avec `openspec`, il SHALL lancer le skill `openspec-apply-change` ; sans `business-analyst`, il SHALL rédiger et réviser le changement. Son shell n'est pas borné ; il MUST NOT disposer de `Agent` ni lancer d'autre skill que celui d'apply.
+`developer` SHALL être généré avec `agent-profiles` sans figurer dans `profiles`. Il SHALL implémenter le brief, faire un commit atomique par tâche, lancer les tests, ne jamais pousser, et rendre un travail relu par `qa-engineer`. Avec `openspec`, il SHALL lancer le skill `openspec-apply-change` ; sans `business-analyst`, il SHALL rédiger et réviser le changement. Son shell n'est pas borné ; il MUST NOT disposer de `Agent` ni lancer d'autre skill que celui d'apply.
 
 #### Scenario: Profil généré
 - **WHEN** `developer` est généré
-- **THEN** son frontmatter a `Skill` sans `Agent` et le profil dit que `qa-engineer` relit son travail, qu'il ne publie ni issue, ni PR, ni release et ne pousse que sur délégation de `project-lead` avec l'accord explicite de l'utilisateur, et qu'il ne lance aucun agent ni autre skill que celui d'apply
+- **THEN** son frontmatter a `Skill` sans `Agent` et le profil dit que `qa-engineer` relit son travail, qu'il ne publie ni issue, ni PR, ni release, qu'il ne pousse jamais (le push est lancé par l'utilisateur), et qu'il ne lance aucun agent ni autre skill que celui d'apply
 
 #### Scenario: Profil par défaut
 - **WHEN** un projet est généré avec `agent-profiles` sans clé `profiles`
@@ -692,7 +692,7 @@ Avec `agent-profiles`, `project-lead.md` SHALL déléguer `/opsx:apply` à `deve
 - **THEN** il cite les fichiers de gouvernance exclus de la délégation à `developer` et à faire appliquer par l'utilisateur, et l'absence d'isolation en worktree pour `developer`
 
 ### Requirement: Bornage de project-lead
-La table `PROFILES` SHALL contenir `project-lead` : aucune écriture (`write` vide), shell limité à la lecture seule de `read-only-bash.mjs` et aux commandes de pilotage, agents limités aux profils de la table autres que lui-même, outils MCP classés, skills sans liste (`skillsOpen`). Un refus du shell SHALL inviter à déléguer à `developer` ou à demander à l'utilisateur, sauf pour un chemin de gouvernance.
+La table `PROFILES` SHALL contenir `project-lead` : aucune écriture (`write` vide), shell limité à la lecture seule de `read-only-bash.mjs` et aux commandes de pilotage, agents limités aux profils de la table autres que lui-même, outils MCP classés, skills sans liste (`skillsOpen`). Un refus du shell SHALL inviter à déléguer à `developer` ou à demander à l'utilisateur, sauf pour un chemin de gouvernance. Cette invitation ne vaut pas pour un push, que seul l'utilisateur lance.
 
 #### Scenario: Entrée de table
 - **WHEN** la table du hook est lue
@@ -703,8 +703,12 @@ La table `PROFILES` SHALL contenir `project-lead` : aucune écriture (`write` vi
 - **THEN** le hook se termine avec le code 2
 
 #### Scenario: Écriture par le shell
-- **WHEN** `project-lead` lance `rm x`, `Set-Content x y`, `git commit -m x` ou `git push`
+- **WHEN** `project-lead` lance `rm x`, `Set-Content x y` ou `git commit -m x`
 - **THEN** le hook se termine avec le code 2 et le message invite à déléguer à `developer`
+
+#### Scenario: Push refusé
+- **WHEN** `project-lead` lance `git push` ou `git push -u origin x`
+- **THEN** le hook se termine avec le code 2, sans assertion sur le message
 
 ### Requirement: Commandes de pilotage de project-lead
 `project-lead` SHALL pouvoir lancer, en plus de la lecture seule : `openspec archive <id> --yes`, `node .claude/hooks/quality-gate.mjs`, `node .bootstrap/run-checks.mjs`, `archgate review-context` avec les options de `qa-engineer`, `archgate session-context` avec `--max-entries <n>`, et `gh issue` ou `gh pr` avec `create`, `comment`, `edit`, `close`, `reopen`, `merge` ou `ready`.
@@ -868,16 +872,20 @@ Avec `agent-profiles`, le `.gitignore` généré SHALL contenir la ligne `.propo
 - **WHEN** `developer.md` et `project-lead.md` sont générés en français puis en anglais
 - **THEN** les deux versions ont les mêmes blocs de module et les mêmes commandes citées
 
-### Requirement: Push délégué à developer
-`project-lead.md` et `developer.md` SHALL dire que le push est fait par `developer`, sur délégation de `project-lead`, avec l'accord explicite de l'utilisateur pour chaque push. `project-lead` MUST NOT déléguer un push sans cet accord, et `developer` MUST NOT pousser sans délégation.
+### Requirement: Push lancé par l'utilisateur
+`project-lead.md` et `developer.md` SHALL dire que le push est lancé par l'utilisateur (`!`) et qu'aucun profil ne le lance. `project-lead` SHALL donner la commande exacte et le rythme ; `developer` SHALL préparer la branche, ses commits et le corps de PR sous `.proposals/<nom>.md`, jamais commité, et MUST NOT pousser. Les deux prompts MUST NOT demander de déléguer un push, même avec un accord rapporté.
 
 #### Scenario: Consigne de project-lead
 - **WHEN** `project-lead.md` est généré
-- **THEN** il confie le push à `developer` après l'accord explicite de l'utilisateur pour chaque push
+- **THEN** il dit que le push n'est jamais délégué, que l'utilisateur le lance lui-même, que `project-lead` en donne la commande exacte et le rythme et que `developer` prépare la branche et le corps de PR
 
 #### Scenario: Consigne de developer
 - **WHEN** `developer.md` est généré
-- **THEN** il dit de ne pousser que sur délégation de `project-lead` avec l'accord explicite de l'utilisateur, et de ne publier ni issue, ni PR, ni release
+- **THEN** il dit de ne jamais pousser, de préparer la branche, les commits et le corps de PR sous `.proposals/<nom>.md` sans le commiter, et de ne publier ni issue, ni PR, ni release
+
+#### Scenario: Ancienne délégation absente
+- **WHEN** `project-lead.md` et `developer.md` sont générés, en français ou en anglais
+- **THEN** ni l'un ni l'autre ne confie le push à `developer`, ne le conditionne à une délégation de `project-lead` ni à l'accord de l'utilisateur pour chaque push
 
 ### Requirement: Mise à jour du projet par developer en phase 5
 `SKILL.md` SHALL dire, à la phase 5, que `developer` lance `scaffold.mjs --update`, `--config <copie>` ou `--update --adopt` sur brief de `project-lead`, après l'accord explicite de l'utilisateur sur la simulation et la relecture du diff. `migrate.mjs --apply` MUST rester lancé par l'utilisateur.
@@ -926,7 +934,7 @@ Quand le shell d'un profil à `shellHint` (donc `project-lead`) est refusé et q
 - **THEN** le hook se termine avec le code 2 (droits inchangés) et le message de gouvernance renvoie à l'utilisateur, qui seul lance `git apply`, sans la phrase du message générique
 
 #### Scenario: Autre commande refusée
-- **WHEN** `project-lead` lance `rm x`, `git push` ou `gh api repos/x`
+- **WHEN** `project-lead` lance `rm x` ou `gh api repos/x`
 - **THEN** le hook se termine avec le code 2 et le message invite à déléguer à `developer` ou à demander à l'utilisateur
 
 #### Scenario: Texte statique
@@ -1103,3 +1111,55 @@ Chaque jeton de chemin de la partie relevée de la puce SHALL figurer dans `deve
 #### Scenario: Parité des langues
 - **WHEN** `project-lead.md` est généré en français puis en anglais
 - **THEN** les deux versions portent les mêmes blocs de module et les mêmes commandes citées
+
+### Requirement: Commande de push donnée par project-lead
+La commande de push que `project-lead` donne à l'utilisateur SHALL nommer chaque branche (`git push -u origin <b1> <b2>`) et MUST NOT contenir `--force`, `--no-verify`, une URL ni une branche implicite. Avec `githooks`, `project-lead` MUST NOT relayer le contournement `--no-verify` que propose le message d'échec du `pre-push` : il fait corriger l'échec par `developer`.
+
+#### Scenario: Commande exacte
+- **WHEN** `project-lead.md` est généré, en français ou en anglais
+- **THEN** il dit de donner la commande exacte, branches nommées, sans `--force` ni `--no-verify`
+
+#### Scenario: Contournement non relayé
+- **WHEN** `project-lead.md` est généré avec `githooks`, en français ou en anglais
+- **THEN** il dit de ne pas relayer `--no-verify` et de faire corriger l'échec du `pre-push` par `developer`
+
+### Requirement: Corps de PR et gh pr create
+Avec `github`, `project-lead.md` SHALL dire de lancer, après le push, `gh pr create --body-file .proposals/<nom>.md` si l'accord de l'utilisateur pour cette PR est dans sa session, sinon de lui donner la commande. Sans `github`, ce texte et toute commande `gh` MUST NOT y figurer. Le corps long d'une issue ou d'une PR SHALL passer par `--body-file`.
+
+#### Scenario: Avec github
+- **WHEN** `project-lead.md` est généré avec `github`, en français ou en anglais
+- **THEN** il cite `gh pr create --body-file .proposals/<nom>.md`, l'accord de l'utilisateur pour cette PR dans sa session et la commande donnée à l'utilisateur sinon
+
+#### Scenario: Sans github
+- **WHEN** `project-lead.md` est généré sans `github`
+- **THEN** il ne contient ni `gh pr create` ni `--body-file`
+
+### Requirement: Push de plusieurs branches sous pre-push
+Avec `githooks`, `project-lead.md` SHALL n'admettre un seul `git push` de plusieurs branches que si un rapport `quality-gate` de `qa-engineer` cite le SHA de tête de chaque branche, qu'aucun commit n'a suivi et que l'une des branches est extraite sans modification non commitée. Sans `githooks`, cette consigne MUST NOT apparaître.
+
+#### Scenario: Avec githooks
+- **WHEN** `project-lead.md` est généré avec `githooks`, en français ou en anglais
+- **THEN** il cite le rapport `quality-gate` de `qa-engineer`, le SHA de tête de chaque branche, l'absence de commit depuis et la branche extraite sans modification non commitée
+
+#### Scenario: Sans githooks
+- **WHEN** `project-lead.md` est généré sans `githooks`
+- **THEN** il ne cite ni `pre-push` ni le SHA de tête
+
+### Requirement: Texte du push verrouillé par un test de génération
+Un test de génération SHALL vérifier, en français et en anglais, que `project-lead.md`, `developer.md` et `docs/workflow.md` disent que le push est lancé par l'utilisateur et ne contiennent plus la délégation du push à `developer`. Le même test SHALL vérifier que les consignes de PR et de lot suivent les modules `github` et `githooks`, et que `pitfalls.md` renvoie à ARCH-023.
+
+#### Scenario: Textes en français et en anglais
+- **WHEN** le projet est généré avec les modules de `full`, plus `githooks` pour le bloc des hooks, en français puis en anglais
+- **THEN** `project-lead.md`, `developer.md` et `docs/workflow.md` portent chacun les mots-clés du design D1 du changement `213-push-launched-by-user` dans le paragraphe visé, et non ailleurs dans le fichier
+
+#### Scenario: Ancienne délégation
+- **WHEN** le même projet est généré
+- **THEN** aucun de ces trois fichiers ne contient l'ancienne phrase du push (« Un push se délègue à `developer` », « Un push est fait par `developer` », leurs équivalents anglais, ni « Tu ne pousses que sur délégation », « You push only when the project lead delegates it »)
+
+#### Scenario: Consignes selon les modules
+- **WHEN** `project-lead.md` est généré avec puis sans `github`, avec puis sans `githooks`
+- **THEN** la consigne de `gh pr create` suit `github`, celle du lot suit `githooks`, et les blocs de module sont les mêmes en français et en anglais
+
+#### Scenario: Puce de pitfalls.md
+- **WHEN** le test lit `references/pitfalls.md`
+- **THEN** la puce de l'essai du 2026-12-01 cite ARCH-023 et #213, ne dit plus que le projet exige l'accord pour chaque push ni que la correction est « suivie par #213 », et garde les mots-clés du scénario « Pitfall consigné »

@@ -179,7 +179,7 @@ Aucun profil n'écrit `CLAUDE.md`, `AGENTS.md`, `docs/workflow.md`, `.claude/`, 
 2. `project-lead` donne à l'utilisateur, sur ce fichier, `git apply --check`, puis `git apply --stat`, puis `git apply`, en nommant les chemins à relire avec soin (`.claude/hooks/`, `.claude/settings.json`, `.github/workflows/`, `.githooks/`).
 3. L'utilisateur relit et lance les commandes. Une session sans `mainAgent` reste une voie.
 
-Exception : la mise à jour du plugin (phase 5 du skill `project-bootstrap`). `developer` lance `scaffold.mjs --update`, `--config <copie>` ou `--update --adopt` sur brief de `project-lead`, après l'accord explicite de l'utilisateur sur la simulation et le diff ; `migrate.mjs --apply` reste lancé par l'utilisateur. Un push est fait par `developer` sur délégation de `project-lead`, avec l'accord explicite de l'utilisateur pour chaque push.
+Exception : la mise à jour du plugin (phase 5 du skill `project-bootstrap`). `developer` lance `scaffold.mjs --update`, `--config <copie>` ou `--update --adopt` sur brief de `project-lead`, après l'accord explicite de l'utilisateur sur la simulation et le diff ; `migrate.mjs --apply` reste lancé par l'utilisateur. Un push est lancé par l'utilisateur (`!`), jamais par un profil : `project-lead` donne la commande exacte, `developer` prépare la branche et le corps de PR (`.proposals/<nom>.md`, jamais commité).
 
 ## Échelle d'arbitrage
 
