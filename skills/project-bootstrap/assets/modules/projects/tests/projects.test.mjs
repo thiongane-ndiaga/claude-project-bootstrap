@@ -157,6 +157,8 @@ function tokenClassification(patterns) {
 }
 // scopes attendus dans le message de refus et le commentaire d'en-tête, par langue
 const SCOPES = { fr: "scopes project, repo et read:org", en: "project, repo and read:org scopes" };
+// ancienne formulation, sans read:org : absente de l'en-tête
+const OLD_SCOPES = { fr: "scopes project et repo", en: "project and repo scopes" };
 // corps des scripts du workflow
 const scriptOf = (t) => runBlocks(t).map((b) => b.body).join("\n");
 // ligne `fail "` du message de refus du jeton : nomme PROJECT_TOKEN, les trois scopes, puis renvoie à PROJECT_OWNER
@@ -166,7 +168,7 @@ const headerOk = (t, lang) => {
   const all = lines(t);
   const i = all.findIndex((l) => /^permissions:/.test(l));
   const h = i > 0 ? all[i - 1] : "";
-  return h.startsWith("#") && h.includes("PROJECT_TOKEN") && h.includes(SCOPES[lang]);
+  return h.startsWith("#") && h.includes("PROJECT_TOKEN") && h.includes(SCOPES[lang]) && !h.includes(OLD_SCOPES[lang]);
 };
 // motifs de l'alternance du case de gh_call
 const tokenPatternsOf = (t) => {
@@ -252,8 +254,7 @@ for (const lang of ["fr", "en"]) {
   const ghLines = script.split("\n").filter((l) => !/^\s*#/.test(l) && /\bgh (?:api|project|pr)\b/.test(l));
   check(`${tag} : chaque appel de gh passe par gh_call`, ghLines.length >= 5 && ghLines.every((l) => /^\s*gh_call gh /.test(l)), ghLines.filter((l) => !/^\s*gh_call gh /.test(l)).join(" | "));
   // classification du jeton : l'alternance du case de gh_call, convertie en expression régulière
-  const alternation = script.split("\n").find((l) => /^\s*\*"[^"]+"\*(?:\|\*"[^"]+"\*)*\)\s*$/.test(l)) ?? "";
-  const patterns = [...alternation.matchAll(/\*"([^"]+)"\*/g)].map((m) => m[1]);
+  const patterns = tokenPatternsOf(t);
   check(`${tag} : classification du jeton refusé : cas du jeton et cas qui n'en sont pas`, patterns.length > 0 && tokenClassification(patterns).length === 0, tokenClassification(patterns).join(" ; "));
   check(`${tag} : notice et échec classés par skip et fail, chaque appel de gh contrôlé`, /^\s*skip\(\)/m.test(script) && /^\s*fail\(\)/m.test(script) && script.includes("::notice::") && script.includes("::error::") && script.includes("Could not resolve to an Issue") && script.includes("Bad credentials"));
 
@@ -264,30 +265,38 @@ for (const lang of ["fr", "en"]) {
 }
 
 // --- autocontrôle : les contrôles de portée détectent chaque altération
-{
-  const sample = on.read(WORKFLOW);
+// chaque mutation est éprouvée sur le modèle français et sur le modèle anglais
+for (const lang of ["fr", "en"]) {
+  const sample = run({ ...base, docLanguage: lang }).read(WORKFLOW);
+  const tag = `autocontrôle (${lang})`;
+  // fragments du modèle de la langue, altérés par les mutations de la portée du jeton
+  const MUT = {
+    fr: { deny: "project, repo et read:org ; vérifier", denyOld: "project et repo ; vérifier", owner: "vérifier aussi PROJECT_OWNER ", head: "scopes project, repo et read:org) écrit", headOld: "scopes project et repo) écrit", headBoth: "scopes project, repo et read:org ; avant : scopes project et repo) écrit" },
+    en: { deny: "project, repo and read:org scopes; also check", denyOld: "project and repo scopes; also check", owner: "also check PROJECT_OWNER ", head: "project, repo and read:org scopes) writes", headOld: "project and repo scopes) writes", headBoth: "project, repo and read:org scopes; before: project and repo scopes) writes" },
+  }[lang];
   const alter = (from, to) => {
     if (!sample.includes(from)) throw new Error(`autocontrôle : motif absent du modèle : ${from}`);
     return sample.replace(from, () => to);
   };
   const header = "        run: |\n          if [[";
-  check("autocontrôle : le workflow généré n'a aucun problème de portée", sample !== "" && workflowProblems(sample).length === 0, workflowProblems(sample).join(" ; "));
-  check("autocontrôle : expression dans le corps d'un script détectée", workflowProblems(alter('NUMBER="${BASH_REMATCH[1]}"', 'NUMBER="${{ github.head_ref }}"')).some((x) => /dans un script/.test(x)));
-  check("autocontrôle : expression dans un run d'une ligne détectée", workflowProblems(alter(header, '        run: echo "${{ github.head_ref }}"\n          if [[')).some((x) => /dans un script/.test(x)));
-  check("autocontrôle : corps de run non reconnu détecté", workflowProblems(alter(header, "        run:\n          if [[")).some((x) => /non reconnu/.test(x)));
-  check("autocontrôle : en-tête de scalaire avec indicateur d'indentation reconnu", workflowProblems(alter(header, "        run: |2-\n          if [[")).length === 0);
-  check("autocontrôle : expression hors concurrency, if et env détectée", workflowProblems(alter("      GH_REPO:", "      EXTRA: a ${{ github.head_ref }}\n      GH_REPO:")).some((x) => /hors concurrency/.test(x)));
-  check("autocontrôle : réponse brute de l'API dans le journal détectée", workflowProblems(alter('PROJECT_ID="$out"', 'PROJECT_ID="$out"; echo "$out"')).some((x) => /journal/.test(x)));
-  check("autocontrôle : chacun des six préfixes de jeton GitHub est détecté", ["ghp", "gho", "ghu", "ghs", "ghr", "github_pat"].every((x) => TOKEN_PREFIX.test(`${x}_x`)) && !TOKEN_PREFIX.test("GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}"));
+  check(`${tag} : le workflow généré n'a aucun problème de portée`, sample !== "" && workflowProblems(sample).length === 0, workflowProblems(sample).join(" ; "));
+  check(`${tag} : expression dans le corps d'un script détectée`, workflowProblems(alter('NUMBER="${BASH_REMATCH[1]}"', 'NUMBER="${{ github.head_ref }}"')).some((x) => /dans un script/.test(x)));
+  check(`${tag} : expression dans un run d'une ligne détectée`, workflowProblems(alter(header, '        run: echo "${{ github.head_ref }}"\n          if [[')).some((x) => /dans un script/.test(x)));
+  check(`${tag} : corps de run non reconnu détecté`, workflowProblems(alter(header, "        run:\n          if [[")).some((x) => /non reconnu/.test(x)));
+  check(`${tag} : en-tête de scalaire avec indicateur d'indentation reconnu`, workflowProblems(alter(header, "        run: |2-\n          if [[")).length === 0);
+  check(`${tag} : expression hors concurrency, if et env détectée`, workflowProblems(alter("      GH_REPO:", "      EXTRA: a ${{ github.head_ref }}\n      GH_REPO:")).some((x) => /hors concurrency/.test(x)));
+  check(`${tag} : réponse brute de l'API dans le journal détectée`, workflowProblems(alter('PROJECT_ID="$out"', 'PROJECT_ID="$out"; echo "$out"')).some((x) => /journal/.test(x)));
+  check(`${tag} : chacun des six préfixes de jeton GitHub est détecté`, ["ghp", "gho", "ghu", "ghs", "ghr", "github_pat"].every((x) => TOKEN_PREFIX.test(`${x}_x`)) && !TOKEN_PREFIX.test("GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}"));
   const oldPatterns = ["Bad credentials", "401", "403", "scope", "expired", "Resource not accessible", "Could not resolve to a Repository"];
   const newPatterns = ["Bad credentials", "HTTP 401", "HTTP 403", "required scopes", "Resource not accessible", "Could not resolve to a Repository", "unknown owner type"];
-  check("autocontrôle : la classification du jeton rejette les motifs nus 401, 403 et scope", tokenClassification(oldPatterns).some((x) => /1403/.test(x)) && tokenClassification(oldPatterns).some((x) => /number 403/.test(x)), tokenClassification(oldPatterns).join(" ; "));
-  check("autocontrôle : la classification du jeton accepte les motifs précis", tokenClassification(newPatterns).length === 0, tokenClassification(newPatterns).join(" ; "));
-  check("autocontrôle : le modèle généré passe les contrôles du message de refus et de l'en-tête", denyMessageOk(sample, "fr") && headerOk(sample, "fr"));
-  check("autocontrôle : unknown owner type retiré de l'alternance détecté", tokenClassification(tokenPatternsOf(alter('|*"unknown owner type"*', ""))).some((x) => /unknown owner type/.test(x)));
-  check("autocontrôle : read:org retiré du message de refus détecté", !denyMessageOk(alter("project, repo et read:org ; vérifier", "project et repo ; vérifier"), "fr"));
-  check("autocontrôle : PROJECT_OWNER retiré du message de refus détecté", !denyMessageOk(alter("vérifier aussi PROJECT_OWNER ", ""), "fr"));
-  check("autocontrôle : read:org retiré de l'en-tête détecté", !headerOk(alter("scopes project, repo et read:org) écrit", "scopes project et repo) écrit"), "fr"));
+  check(`${tag} : la classification du jeton rejette les motifs nus 401, 403 et scope`, tokenClassification(oldPatterns).some((x) => /1403/.test(x)) && tokenClassification(oldPatterns).some((x) => /number 403/.test(x)), tokenClassification(oldPatterns).join(" ; "));
+  check(`${tag} : la classification du jeton accepte les motifs précis`, tokenClassification(newPatterns).length === 0, tokenClassification(newPatterns).join(" ; "));
+  check(`${tag} : le modèle généré passe les contrôles du message de refus et de l'en-tête`, denyMessageOk(sample, lang) && headerOk(sample, lang));
+  check(`${tag} : unknown owner type retiré de l'alternance détecté`, tokenClassification(tokenPatternsOf(alter('|*"unknown owner type"*', ""))).some((x) => /unknown owner type/.test(x)));
+  check(`${tag} : read:org retiré du message de refus détecté`, !denyMessageOk(alter(MUT.deny, MUT.denyOld), lang));
+  check(`${tag} : PROJECT_OWNER retiré du message de refus détecté`, !denyMessageOk(alter(MUT.owner, ""), lang));
+  check(`${tag} : read:org retiré de l'en-tête détecté`, !headerOk(alter(MUT.head, MUT.headOld), lang));
+  check(`${tag} : ancienne formulation des scopes ajoutée à la nouvelle dans l'en-tête détectée`, !headerOk(alter(MUT.head, MUT.headBoth), lang));
 }
 
 
