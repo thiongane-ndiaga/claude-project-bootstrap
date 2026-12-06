@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.27](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.26...v0.1.27) (2026-12-06)
+
+
+### Features
+
+* **agent-profiles:** align the governance lists of pr-readiness-review on the hook ([#199](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/199)) ([#228](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/228)) ([0ba1ee0](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/0ba1ee07d6ba6bde7c4729a0dd009911ba23b7d5))
+* escalate to the user after two identical failures of a delegated agent ([#218](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/218)) ([4176629](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/4176629b2fb453373a7f194eaa458365b662a425))
+* **github:** add the governance files section to the PR template ([#198](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/198)) ([#230](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/230)) ([dbde22a](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/dbde22a98bc963c27edab43ee7ccba7f2a6d03fd))
+
+
+### Bug Fixes
+
+* **agent-profiles:** state that the user launches the push ([#213](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/213)) ([#229](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/229)) ([ff2a6c5](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/ff2a6c59de3d6f93fcf45b011c4d925ed902dd13))
+
 ## [0.1.26](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.25...v0.1.26) (2026-12-04)
 
 
