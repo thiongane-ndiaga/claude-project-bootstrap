@@ -20,7 +20,7 @@
 
 ## 4. Instantanés
 
-- [ ] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis `git diff tests/snapshots/` ; vérifier : seuls `default`, `default-cli-local`, `default-cli-user`, `default-en`, `default-stack`, `full`, `full-en`, `full-legacy`, `full-public` et `projects` changent, sur la seule ligne `.github/workflows/project-status.yml` ; tout autre fichier ou ligne qui bouge est une erreur.
+- [x] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis `git diff tests/snapshots/` ; vérifier : seuls `default`, `default-cli-local`, `default-cli-user`, `default-en`, `default-stack`, `full`, `full-en`, `full-legacy`, `full-public` et `projects` changent, sur la seule ligne `.github/workflows/project-status.yml` ; tout autre fichier ou ligne qui bouge est une erreur.
 
 ## 5. Documentation du skill
 
