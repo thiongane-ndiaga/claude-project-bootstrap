@@ -27,6 +27,11 @@ Refs {{JIRA_KEY_EXAMPLE}}
 
 ## Summary
 <!-- What changes. -->
+@@module:agent-profiles
+
+## Modified governance files and origin
+<!-- One line per file: `path`: origin. Admitted origins: proposal applied by the user, plugin phase 5, session without a main agent, `openspec update`, an Archgate write, Dependabot PR or release-please PR. "none" if the branch changes none. Proposal: patch `.proposals/<name>.patch`. -->
+@@end
 
 ## Checklist
 @@module:openspec

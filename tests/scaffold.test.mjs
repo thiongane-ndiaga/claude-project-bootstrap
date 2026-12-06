@@ -3250,6 +3250,83 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
     const leadBullets = txt(gen(full, extra), ".claude/agents/project-lead.md").split("\n").filter((l) => l.startsWith("- `.bootstrap/`"));
     check(`project-lead (${lang}) : une puce « .bootstrap/ » cite la phase 5 pour manifest.json, run-checks.mjs et base/, la réparation, et la proposition ou la session sans mainAgent pour checks.json`, leadBullets.length === 1 && LEAD_WORDS.every((w) => leadBullets[0].includes(w)), leadBullets.length === 1 ? LEAD_WORDS.filter((w) => !leadBullets[0].includes(w)).join(", ") : `${leadBullets.length} puce(s)`);
   }
+  // modèle de PR : section « Fichiers de gouvernance modifiés et origine » (#198, ARCH-020 décision 5), liste des origines égale à celle du skill
+  {
+    const TPL = ".github/pull_request_template.md";
+    const SKILL = ".claude/skills/pr-readiness-review/SKILL.md";
+    const M = {
+      fr: { title: "## Fichiers de gouvernance modifiés et origine", summary: "## Résumé", origin: "- Origine des fichiers de gouvernance", skillFrom: "une origine admise : ", skillTo: ". Sans trace", tplFrom: "Origines admises : ", tplTo: ". « aucun »", none: "aucun", oneLine: "Une ligne par fichier" },
+      en: { title: "## Modified governance files and origin", summary: "## Summary", origin: "- Origin of governance files", skillFrom: "an admitted origin: ", skillTo: ". Without a trace", tplFrom: "Admitted origins: ", tplTo: ". \"none\"", none: "none", oneLine: "One line per file" },
+    };
+    // texte entre deux marqueurs, chacun présent une seule fois et dans l'ordre ; null sinon
+    const between = (text, from, to) => {
+      if (text.split(from).length !== 2 || text.split(to).length !== 2) return null;
+      const start = text.indexOf(from) + from.length;
+      const end = text.indexOf(to);
+      return end > start ? text.slice(start, end) : null;
+    };
+    // listes d'origines extraites du skill (puce d'origine seule) et du commentaire de la section du modèle de PR
+    const skillList = (prr, m) => { const bullets = prr.split("\n").filter((l) => l.startsWith(m.origin)); return bullets.length === 1 ? between(bullets[0], m.skillFrom, m.skillTo) : null; };
+    // texte de la section seule : du titre (présent une seule fois) au prochain « ## » ou à la fin
+    const sectionOf = (t, m) => { if (t.split(m.title).length !== 2) return ""; const i = t.indexOf(m.title); const j = t.indexOf("\n## ", i + 1); return t.slice(i, j < 0 ? undefined : j); };
+    const tplList = (tpl, m) => { const sec = sectionOf(tpl, m); return sec ? between(sec, m.tplFrom, m.tplTo) : null; };
+    const parity = (prr, tpl, lang) => {
+      const a = skillList(prr, M[lang]);
+      const b = tplList(tpl, M[lang]);
+      return a !== null && b !== null && a.length > 0 && a === b && PR[lang].origins.every((re) => re.test(a) && re.test(b));
+    };
+    for (const [lang, extra] of LANGS) {
+      const m = M[lang];
+      const withAp = gen([...full, "dependabot"], extra);
+      const tpl = txt(withAp, TPL);
+      const prr = txt(withAp, SKILL);
+      const sec = sectionOf(tpl, m);
+      check(`modèle de PR (${lang}) : avec github et agent-profiles, la section de gouvernance est unique, entre « ${m.summary.slice(3)} » et « Checklist »`, tpl.split(m.title).length === 2 && tpl.indexOf(m.summary) >= 0 && tpl.indexOf(m.summary) < tpl.indexOf(m.title) && tpl.indexOf(m.title) < tpl.indexOf("## Checklist"), "section absente, répétée ou mal placée");
+      check(`modèle de PR (${lang}) : la section cite « ${m.none} » et « ${m.oneLine} », sans ligne de tableau (texte de la section seule)`, sec.includes(m.none) && sec.includes(m.oneLine) && !sec.split("\n").some((l) => l.trimStart().startsWith("|")), sec || "section absente");
+      // absence sans agent-profiles
+      const noAp = [gen(["github"], extra), gen(full.filter((x) => x !== "agent-profiles"), extra)];
+      check(`modèle de PR (${lang}) : sans agent-profiles (github seul, puis les modules de la matrice sans lui), ni titre de la section ni marqueur @@`, noAp.every((x) => x.res.status === 0 && !txt(x, TPL).includes(m.title) && !txt(x, TPL).includes("@@")), noAp.map((x) => x.res.stderr).join(" "));
+      // présence avec agent-profiles sans archgate, arc42 ni openspec : Checklist à sa place
+      const bare = gen(["claude", "github", "agent-profiles"], extra);
+      const bareTpl = bare.res.status === 0 ? txt(bare, TPL) : "";
+      check(`modèle de PR (${lang}) : avec agent-profiles sans archgate, arc42 ni openspec, la section précède la Checklist`, bare.res.status === 0 && bareTpl.includes(m.title) && bareTpl.indexOf(m.title) < bareTpl.indexOf("## Checklist") && !bareTpl.includes("@@"), bare.res.stderr);
+      // présence en mode jira : indépendante de issue-source et de jira-source
+      const jira = gen([...full, "jira"], { ...extra, jira: "ABC", jiraSource: "jira" });
+      check(`modèle de PR (${lang}) : en mode jira, la section est présente entre « ${m.summary.slice(3)} » et « Checklist »`, jira.res.status === 0 && (() => { const t = txt(jira, TPL); return t.includes(m.title) && t.indexOf(m.summary) < t.indexOf(m.title) && t.indexOf(m.title) < t.indexOf("## Checklist"); })(), jira.res.stderr);
+      // parité des origines : égalité stricte des deux listes extraites
+      const a = skillList(prr, m);
+      const b = tplList(tpl, m);
+      check(`modèle de PR (${lang}) : liste des origines du modèle non vide, strictement égale à celle de la puce d'origine du skill, avec les sept origines`, parity(prr, tpl, lang), `skill : ${a} ; modèle : ${b}`);
+      // contrôles par mutation, sur des copies du texte (jamais sur les fichiers)
+      const items = (a ?? "").split(", ");
+      const swap = (list) => { const l = list.split(", "); [l[0], l[1]] = [l[1], l[0]]; return l.join(", "); };
+      const mutated = {
+        "origine ajoutée en tête du modèle": [prr, tpl.replace(m.tplFrom, `${m.tplFrom}origine ajoutée, `)],
+        "origine ajoutée en queue du modèle": [prr, tpl.replace(m.tplTo, `, origine ajoutée${m.tplTo}`)],
+        "première origine retirée du skill": [prr.replace(m.skillFrom + items[0] + ", ", m.skillFrom), tpl],
+        "deux origines permutées dans le modèle": [prr, tpl.replace(m.tplFrom + a, m.tplFrom + swap(a ?? ""))],
+        "deux origines permutées dans le skill": [prr.replace(m.skillFrom + a, m.skillFrom + swap(a ?? "")), tpl],
+        "marqueur du skill absent": [prr.replace(m.skillTo, " ; "), tpl],
+        "marqueur du modèle répété": [prr, tpl.replace(m.tplTo, m.tplTo + m.tplTo)],
+      };
+      for (const [what, [p, t]] of Object.entries(mutated)) {
+        check(`modèle de PR (${lang}) : contrôle par mutation, le test de parité échoue avec ${what}`, parity(prr, tpl, lang) && a !== null && (p !== prr || t !== tpl) && !parity(p, t, lang));
+      }
+      // qa-engineer (spec « Origine reformulée ou permutée ») : une origine reformulée dans un seul fichier, les sept expressions
+      // de PR[lang].origins restant satisfaites, n'est détectée que par l'égalité stricte ; parité de départ exigée (pas de passage à vide)
+      for (const side of ["modèle", "skill"]) {
+        const reworded = (a ?? "").replace(items[0], `${items[0]} reformulée`);
+        const p = side === "skill" ? prr.replace(m.skillFrom + a, m.skillFrom + reworded) : prr;
+        const t = side === "modèle" ? tpl.replace(m.tplFrom + a, m.tplFrom + reworded) : tpl;
+        check(`modèle de PR (${lang}) : contrôle par mutation, le test de parité échoue avec la première origine reformulée dans le ${side} seul (sept expressions toujours satisfaites)`, parity(prr, tpl, lang) && reworded !== a && (p !== prr || t !== tpl) && PR[lang].origins.every((re) => re.test(reworded)) && !parity(p, t, lang), `liste reformulée : ${reworded}`);
+      }
+    }
+    // pitfalls.md : la puce de #199 dit que la liste du modèle de PR est liée au skill par un test (#198, D5)
+    const pit = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
+    const gov = pit.split("\n").find((l) => l.startsWith("- ") && l.includes("(#199, ARCH-022)")) ?? "";
+    const GOV_WORDS = ["#199", "arch-022", "#198", "modèle de pr", "liée par un test", "casse le test", "phase 5", "kept", "conflicts"];
+    check("pitfalls.md : la puce de #199 dit que la liste des origines du modèle de PR (#198) est liée par un test à pr-readiness-review, garde l'ancien modèle jusqu'à la phase 5 (kept, conflicts)", !!gov && GOV_WORDS.every((w) => gov.toLowerCase().includes(w)), gov ? `manquants : ${GOV_WORDS.filter((w) => !gov.toLowerCase().includes(w)).join(", ")}` : "puce (#199, ARCH-022) absente");
+  }
   {
     // la puce « .bootstrap/ » de project-lead.md est hors des blocs de module (.bootstrap/ existe dans tout projet), dans les deux langues, aux mêmes jetons
     const rawLead = Object.fromEntries(["fr", "en"].map((l) => [l, readFileSync(path.join(root, "skills", "project-bootstrap", "assets", "modules", "agent-profiles", l === "en" ? "templates.en" : "templates", ".claude", "agents", "project-lead.md"), "utf8").split("\n")]));

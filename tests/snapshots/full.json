@@ -26,7 +26,7 @@
   ".github/actions/project-setup/action.yml": "e2f60cae813321c66b10f5a98484d3b119ec4505c0e92737129041802c73e40e",
   ".github/dependabot.yml": "0cd165f237886c88d9e6c70609c64d2fadd974a521f483171948f9810ada9b5a",
   ".github/labels.json": "cbf6e8d6f5d28507afabf573bb4d0b5c7e6b75ee2c9e3083d4a849bf2df74e32",
-  ".github/pull_request_template.md": "c6615a66dcc8367be200929015b100d2de77765e15cc5460f29ea31db485dd78",
+  ".github/pull_request_template.md": "65331851645696afbc6c88f7e6babe5503e3a3ba913acfd014ac65ae277d4f5e",
   ".github/workflows/ci.yml": "91b1f44dbdfaaad0adcd814b079b3b17a1cabff1f31aac6792c254c4b157aac5",
   ".github/workflows/project-status.yml": "082907361a4715de3bf18169fcefba24618e85d038e8427dd306a865e15d177a",
   ".github/workflows/release.yml": "b00b35281a6ea5585e1f404ba63d178374514e0581f4de3ecd1dffd060bf8aa6",
