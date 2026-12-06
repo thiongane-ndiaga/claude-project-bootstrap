@@ -3312,6 +3312,14 @@ const d = mkdtempSync(path.join(tmpdir(), "pb-sonde-")); writeFileSync(path.join
       for (const [what, [p, t]] of Object.entries(mutated)) {
         check(`modèle de PR (${lang}) : contrôle par mutation, le test de parité échoue avec ${what}`, a !== null && (p !== prr || t !== tpl) && !parity(p, t, lang));
       }
+      // qa-engineer (spec « Origine reformulée ou permutée ») : une origine reformulée dans un seul fichier, les sept expressions
+      // de PR[lang].origins restant satisfaites, n'est détectée que par l'égalité stricte ; parité de départ exigée (pas de passage à vide)
+      for (const side of ["modèle", "skill"]) {
+        const reworded = (a ?? "").replace(items[0], `${items[0]} reformulée`);
+        const p = side === "skill" ? prr.replace(m.skillFrom + a, m.skillFrom + reworded) : prr;
+        const t = side === "modèle" ? tpl.replace(m.tplFrom + a, m.tplFrom + reworded) : tpl;
+        check(`modèle de PR (${lang}) : contrôle par mutation, le test de parité échoue avec la première origine reformulée dans le ${side} seul (sept expressions toujours satisfaites)`, parity(prr, tpl, lang) && reworded !== a && (p !== prr || t !== tpl) && PR[lang].origins.every((re) => re.test(reworded)) && !parity(p, t, lang), `liste reformulée : ${reworded}`);
+      }
     }
     // pitfalls.md : la puce de #199 dit que la liste du modèle de PR est liée au skill par un test (#198, D5)
     const pit = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
