@@ -30,10 +30,10 @@
 
 ## 6. Contrôles, PR et archivage
 
-- [ ] 6.1 `node .bootstrap/run-checks.mjs` renvoie 0 (génération, matrice, état, tests de modules dont `projects`).
+- [x] 6.1 `node .bootstrap/run-checks.mjs` renvoie 0 (génération, matrice, état, tests de modules dont `projects`).
 - [ ] 6.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 6.3 `openspec validate --all --strict --no-interactive` renvoie 0.
-- [ ] 6.4 `git diff --stat main...HEAD` (toute la branche, commits compris) ne montre aucun fichier de gouvernance (`.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md`).
+- [x] 6.3 `openspec validate --all --strict --no-interactive` renvoie 0.
+- [x] 6.4 `git diff --stat main...HEAD` (toute la branche, commits compris) ne montre aucun fichier de gouvernance (`.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md`).
 - [ ] 6.5 La PR (`Closes #225`) cite ARCH-019 (note de résultat par `architect` après archivage, décision inchangée) et indique que `.github/workflows/project-status.yml` de ce dépôt n'est pas modifié (phase 5 après la release) ; la tâche 8.1 est citée comme suivi visible du critère 1 de l'issue ; vérifier : relue par `pr-readiness-review`, qui ne relève aucun fichier de gouvernance.
 - [ ] 6.6 Après la relecture de `qa-engineer` (`spec-review`) et le contrôle de PR, archiver par `openspec archive 225-project-token-read-org-scope --yes` dans la PR (profil `project-lead`) ; vérifier : `openspec/specs/projects-module/spec.md` porte les exigences « Scopes du jeton nommés dans les modèles », « Résultat de l'essai des scopes consigné », « Tests de la classification et des scopes » et « Tests de la documentation des scopes », et l'exigence « Échec d'un jeton inutilisable » modifiée.
 
