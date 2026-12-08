@@ -31,7 +31,7 @@
 ## 3. Skill project-bootstrap et références
 
 - [x] 3.1 `skills/project-bootstrap/SKILL.md`, phase 5 : étape 5, phrase de la PR de mise à jour du design D3 ; étape 7, « puis PR comme d'habitude » remplacé par « puis PR de mise à jour (forme de l'étape 5) » ; aucune autre phrase ne change ; vérifier : 1.5.
-- [ ] 3.2 `skills/project-bootstrap/references/pitfalls.md`, section des profils, à côté de la puce de #199 : une puce (design D4) qui cite `#233`, `chore/update-bootstrap-<version>`, `Refs #N`, `pr-readiness-review`, `traceability-checker`, la phase 5, `kept` et `check-jira-key` ; vérifier : 1.8, puis `node tests/scaffold.test.mjs` renvoie 0 (les tests de `pitfalls.md` existants restent verts).
+- [x] 3.2 `skills/project-bootstrap/references/pitfalls.md`, section des profils, à côté de la puce de #199 : une puce (design D4) qui cite `#233`, `chore/update-bootstrap-<version>`, `Refs #N`, `pr-readiness-review`, `traceability-checker`, la phase 5, `kept` et `check-jira-key` ; vérifier : 1.8, puis `node tests/scaffold.test.mjs` renvoie 0 (les tests de `pitfalls.md` existants restent verts).
 
 ## 4. Instantanés
 
