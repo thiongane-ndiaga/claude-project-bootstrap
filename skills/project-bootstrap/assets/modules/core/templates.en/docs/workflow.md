@@ -107,6 +107,12 @@ Each layer has a role:
 - **Dependabot PR** (`ci(deps): …`, branch `dependabot/…`): exception to the `<type>/<KEY-N>-<slug>` branch and to `Refs <KEY-N>`. Review the diff (SHA and version comment), check the CI, then squash merge.
 @@end
 @@end
+@@module:issue-source
+- **Plugin update PR** (phase 5 of the `project-bootstrap` skill, branch `chore/update-bootstrap-<version>`, title `chore: update project-bootstrap to <version>`): exception to the `<type>/<issue>-<slug>` branch and to `Closes #N`. The body carries `Refs #N` for each repository issue the version delivers, never `Closes #N`, and the title lists them: `chore: update project-bootstrap to <version> (#N, …)`. Review the diff, check the CI, then squash merge.
+@@module:jira
+  With the `jira` module, the `scripts/check-jira-key.mjs` check of the `pr-title` job refuses this PR: no workaround is provided.
+@@end
+@@end
 @@end
 @@module:gitlab
 @@module:issue-source
