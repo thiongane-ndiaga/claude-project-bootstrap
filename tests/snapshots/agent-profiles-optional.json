@@ -20,7 +20,7 @@
   ".claude/hooks/read-only-bash.mjs": "f2a9fbc62196edab6ad2e76adca2fcd1258876a3fe701d52a1295f96e6108c5f",
   ".claude/settings.json": "f7ab4cd58f88ca4ff1028b9999165511c63abeccb49aa0581d3f91d20936c06f",
   ".claude/skills/adr-options-comparison/SKILL.md": "550bfb523b5dbca647807a89c6a98a2bd211f971abeabfa3920f047fcc20429f",
-  ".claude/skills/pr-readiness-review/SKILL.md": "a6db38b8b0a72b24f26850df68869e8ec4175ce52b46daae0521b2d9ff5972cd",
+  ".claude/skills/pr-readiness-review/SKILL.md": "c325f452ea342b8701aacc6d5d2ecc98c3519778100f229e661c7db086464946",
   ".claude/skills/spec-review/SKILL.md": "af02c36ff3db84babf2b581e9e2a09c30ab2a247493b32fae033c8732ebb0f10",
   ".gitattributes": "380e0cc171b6bedcfaa42aec15cff80245e3adbbeb10bba6becdbef9143b7f37",
   ".github/ISSUE_TEMPLATE/architecture-decision.yml": "a567f1c033d9f2a01af471d74720a60ca839f35fb7ba81995291d32c3b69cea0",
@@ -38,8 +38,8 @@
   "docs/architecture/adrs/ARCH-003-emplacement-et-format-des-adr.rules.ts": "8b27b675ab5f10c5964038a986200194e5e405913f92a04353c54c6aebbea041",
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.md": "2ae075a69737915bd36413b892146d39f2c8a8ad47c2c2d70ff0b0115290cc2b",
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.rules.ts": "d97ccc2509925a1eb5fe920be145620746a17c1c1a76d062ab6c510157b7aff8",
-  "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": "4a41fd53b1383ab71c27dad89eb8b830908c5a7a99205a48a6a669dc57c8dde5",
-  "docs/workflow.md": "81fdad98d26b897a17bf06ea7bb7e3fbf34628f0771a67031a472c087153a2ff",
+  "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": "d414be954dc7139d67cd265ee2a7074452e1cad133a6326f780842a0fba5233d",
+  "docs/workflow.md": "7bcfd1d6bf8b97efc114fc7707f04b2e0f15334745a0968fc9595ede94337433",
   "scripts/check-pr-title.mjs": "6bd4d1a35fc2ad9c483c7ae09361b8061d8c3681e4c744528e219f9f2f61c401",
   "scripts/sync-labels.mjs": "fec29054527bad66276014e15548ce0913ee9e923d14a30881f2b4a3d73e33b6"
 }
