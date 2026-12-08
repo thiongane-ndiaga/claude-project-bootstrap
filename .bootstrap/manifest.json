@@ -2,7 +2,7 @@
   "schema": 1,
   "plugin": {
     "name": "project-bootstrap",
-    "version": "0.1.26"
+    "version": "0.1.27"
   },
   "modules": [
     "core",
@@ -118,8 +118,8 @@
       "status": "created"
     },
     ".claude/agents/developer.md": {
-      "sha256": "6a219393da3a263a647390d15ec71012a9a637270ccaf14af374dcd6048757f4",
-      "generated": "6a219393da3a263a647390d15ec71012a9a637270ccaf14af374dcd6048757f4",
+      "sha256": "979878a60635ca41d49946417eeb7cdaad3413c6d74f6d9be41fa2b20abdaeae",
+      "generated": "979878a60635ca41d49946417eeb7cdaad3413c6d74f6d9be41fa2b20abdaeae",
       "status": "created"
     },
     ".claude/agents/devops-engineer.md": {
@@ -133,8 +133,8 @@
       "status": "created"
     },
     ".claude/agents/project-lead.md": {
-      "sha256": "40a20c71194f5379a32a07a1e7cbf2604692ac20ccea88cdf3c5a690d873f5a9",
-      "generated": "40a20c71194f5379a32a07a1e7cbf2604692ac20ccea88cdf3c5a690d873f5a9",
+      "sha256": "530156ceddbcfd268607986797b88c7681516ba26f15a884c7a868001123a9eb",
+      "generated": "530156ceddbcfd268607986797b88c7681516ba26f15a884c7a868001123a9eb",
       "status": "created"
     },
     ".claude/agents/qa-engineer.md": {
@@ -188,8 +188,8 @@
       "status": "created"
     },
     ".claude/skills/pr-readiness-review/SKILL.md": {
-      "sha256": "b74194f82a7a72eac25e4496605c8103c22c0ecc5e2eb476e14be008613596a1",
-      "generated": "b74194f82a7a72eac25e4496605c8103c22c0ecc5e2eb476e14be008613596a1",
+      "sha256": "ac8efa85f70840a67dad8192d7eaec85bf15bdf03148140a82f6a198cd976f7d",
+      "generated": "ac8efa85f70840a67dad8192d7eaec85bf15bdf03148140a82f6a198cd976f7d",
       "status": "created"
     },
     ".claude/skills/spec-review/SKILL.md": {
@@ -243,9 +243,9 @@
       "status": "created"
     },
     ".github/pull_request_template.md": {
-      "sha256": "4b5665b552d5c418d1fd2707e52ec3854bdf8a39f0bb52326cbfabad853165e5",
-      "generated": "f70c111301c4e46bbdb119d91b6dc6c0512fc354fbff38a8dbf709d009ec8a46",
-      "status": "adopted"
+      "sha256": "de5a438f84720052080685e4df485e874ab58eb25a02e1b9da072811c9e1013a",
+      "generated": "dc2fd18f1c298188ee63effa9dbceb6e45c027cd7998bc61868ca6f4cd8164d2",
+      "status": "reconciled"
     },
     ".github/workflows/ci.yml": {
       "sha256": "b68310887aa3079b830fa60a7bd7c233f966879958aed019ee0cab13df1064a5",
@@ -253,8 +253,8 @@
       "status": "created"
     },
     ".github/workflows/project-status.yml": {
-      "sha256": "082907361a4715de3bf18169fcefba24618e85d038e8427dd306a865e15d177a",
-      "generated": "082907361a4715de3bf18169fcefba24618e85d038e8427dd306a865e15d177a",
+      "sha256": "8b641d40e2f76c22e8cf3d004882210c7ffffd1814fb0a307c46cbb90b40af5a",
+      "generated": "8b641d40e2f76c22e8cf3d004882210c7ffffd1814fb0a307c46cbb90b40af5a",
       "status": "created"
     },
     ".github/workflows/release.yml": {
@@ -378,9 +378,9 @@
       "status": "created"
     },
     "docs/workflow.md": {
-      "sha256": "c4c72c7b6a97894a8280871dfc721532d50f0eaae4d3bf2077f1f21ed77f6e3a",
-      "generated": "9f2436651f51b8ece3864680bc31c7f0364a3d9de58fed947bf96c344e782698",
-      "status": "adopted"
+      "sha256": "c890d320ec1ce6ccf87b3c49b581ad5d322fa702c977c414e3d95239cb394188",
+      "generated": "f5b7f3e8f6353fab1418e4249209267f1a57ae2f250c68278dd172bc9164ec59",
+      "status": "reconciled"
     },
     "release-please-config.json": {
       "sha256": "65ce8956e7bb585d5188bbb7e6eb45fcb938621057fca78a091b0ce54e873353",
