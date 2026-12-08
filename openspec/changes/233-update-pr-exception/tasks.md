@@ -25,8 +25,8 @@
 - [x] 2.4 `agent-profiles/templates.en/.claude/skills/pr-readiness-review/SKILL.md` : même contenu en anglais ; vérifier : 1.2 et 1.7 en anglais, parité des blocs `@@module`.
 - [x] 2.5 `github/templates/.claude/agents/traceability-checker.md` : puce du design D2b (continuation indentée, bloc `@@module:issue-source`, après le bloc `release`, avant `@@module:openspec`), ligne de continuation OpenSpec sous `@@module:openspec` (design D2a), phrase Jira sous `@@module:jira`, parenthèse « `Refs #N` à la place de `Closes #<issue>` » juste après « dans le corps » sur la puce « PR éventuelle » en `issue-source` ; vérifier : 1.3 et 1.7 en français, tests existants de `traceability-checker` verts.
 - [x] 2.6 `github/templates.en/.claude/agents/traceability-checker.md` : même contenu en anglais ; vérifier : 1.3 et 1.7 en anglais, parité des blocs `@@module`.
-- [ ] 2.7 `archgate/templates/docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md` : bloc `@@module:github` > `@@module:issue-source` avec la puce du design D2c, après le bloc `release` des exceptions et avant le bloc de « Squash » ; sans `github`, avec `gitlab` ou en `jira-source`, la génération est identique à celle d'avant ; vérifier : 1.4 et 1.7 en français.
-- [ ] 2.8 `archgate/templates.en/docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md` : même puce en anglais, mêmes marqueurs ; vérifier : 1.4 et 1.7 en anglais, test de marqueurs identiques.
+- [x] 2.7 `archgate/templates/docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md` : bloc `@@module:github` > `@@module:issue-source` avec la puce du design D2c, après le bloc `release` des exceptions et avant le bloc de « Squash » ; sans `github`, avec `gitlab` ou en `jira-source`, la génération est identique à celle d'avant ; vérifier : 1.4 et 1.7 en français.
+- [x] 2.8 `archgate/templates.en/docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md` : même puce en anglais, mêmes marqueurs ; vérifier : 1.4 et 1.7 en anglais, test de marqueurs identiques.
 
 ## 3. Skill project-bootstrap et références
 
