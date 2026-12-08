@@ -41,8 +41,8 @@
 
 - [ ] 5.1 `node .bootstrap/run-checks.mjs` renvoie 0 (tests de génération, matrice, état, tests de modules dont `jira` et `gitlab`).
 - [ ] 5.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 5.3 `openspec validate --all --strict --no-interactive` renvoie 0.
-- [ ] 5.4 `git diff --stat main...HEAD` (toute la branche, commits compris) ne montre aucun fichier de gouvernance (`.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md`) ; seuls `skills/` (modèles du plugin, `SKILL.md`, `references/` : non relevés par `pr-readiness-review`), `tests/`, `openspec/changes/` et, pour l'amendement de la tâche 0.2, `docs/architecture/adrs/` (exclu de la détection) sont touchés.
+- [x] 5.3 `openspec validate --all --strict --no-interactive` renvoie 0.
+- [x] 5.4 `git diff --stat main...HEAD` (toute la branche, commits compris) ne montre aucun fichier de gouvernance (`.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md`) ; seuls `skills/` (modèles du plugin, `SKILL.md`, `references/` : non relevés par `pr-readiness-review`), `tests/`, `openspec/changes/` et, pour l'amendement de la tâche 0.2, `docs/architecture/adrs/` (exclu de la détection) sont touchés.
 
 ## 6. PR et archivage
 
