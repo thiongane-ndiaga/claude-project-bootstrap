@@ -57,7 +57,7 @@ Options comparées (rapport d'`architect`, consigné dans un commentaire de l'is
 
 Précisions apportées à l'instruction de l'utilisateur :
 
-1. `.proposals/` est ignoré par une ligne du `.gitignore` racine, et non par un `.gitignore` interne réduit à `*` : un tel fichier s'ignore lui-même et n'est jamais commité.
+1. `.proposals/` est ignoré par une ligne du `.gitignore` racine, et non par un `.gitignore` interne réduit à `*` : un tel fichier s'ignore lui-même et n'est jamais committé.
 2. `migrate.mjs --apply` n'entre pas dans l'exception de la phase 5 : il écrit sur la forge et peut supprimer des labels.
 3. `git apply --check` précède `git apply --stat` et `git apply`.
 4. La proposition est un patch écrit par `developer` seul ; le contenu des autres profils lui arrive par le brief de `project-lead`.
@@ -103,7 +103,7 @@ Précisions apportées à l'instruction de l'utilisateur :
 - La règle en vigueur reçoit une procédure, sans nouveau profil ni nouvelle entrée de table.
 - Aucun agent n'écrit la gouvernance en tâche courante ; l'utilisateur voit le diff qu'il applique.
 - La commande `git apply` est la même sous Windows et sous Linux ; `--check` signale un patch qui ne s'applique pas sans rien écrire.
-- La ligne `.proposals/` du `.gitignore` racine est commitée et vaut pour tous les clones.
+- La ligne `.proposals/` du `.gitignore` racine est committée et vaut pour tous les clones.
 - Le passage par le shell, interdit par consigne, devient visible à la revue de PR.
 - La phase 5 garde son [STOP] et sa relecture du diff (`SKILL.md`, étapes 4 et 5) ; les migrations gardent l'accord explicite de l'étape 6 et restent à l'utilisateur.
 
