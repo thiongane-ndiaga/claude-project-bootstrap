@@ -226,6 +226,11 @@ for (const c of cases) {
     fr: ["incohérent", "issue propre", "`Closes #N`", "son titre n'a pas la forme", "sa branche n'est pas", "son corps porte `Closes #N`", "numéros du titre diffèrent des lignes `Refs #N`"],
     en: ["inconsistent", "issue of its own", "`Closes #N`", "its title does not have the form", "its branch is not", "its body carries `Closes #N`", "numbers of the title differ from the `Refs #N` lines"],
   };
+  // négation de Closes #N dans la puce de workflow.md et d'ARCH-005 (forme exacte des modèles)
+  const NEG = {
+    workflow: { fr: "jamais `Closes #N`", en: "never `Closes #N`" },
+    arch5: { fr: "ni issue propre ni `Closes #N`", en: "neither an issue of their own nor `Closes #N`" },
+  };
   const PRCTL = {
     fr: "dans le corps (`Refs #N` à la place de `Closes #<issue>` pour une PR de mise à jour du plugin)",
     en: "in the body (`Refs #N` instead of `Closes #<issue>` for a plugin update PR)",
@@ -271,6 +276,7 @@ for (const c of cases) {
         const rp = t.split("\n").filter((l) => /release-please--/.test(l));
         const upd = bulletLines(t);
         check(`${tag} : avec dependabot et release, trois puces distinctes, celle de mise à jour sans le nom des deux outils`, upd.length === 1 && dep.length > 0 && rp.length > 0 && !dep.includes(upd[0]) && !rp.includes(upd[0]) && !/dependabot|release-please--/i.test(upd[0]), `${upd.length} / ${dep.length} / ${rp.length}`);
+        if (key === "workflow" || key === "arch5") check(`${tag} : la puce dit « ${NEG[key][lang]} », avec github seul et avec openspec`, [v.bare, v.plain].every((r) => own(r).length === 1 && own(r)[0].includes(NEG[key][lang])), own(v.plain)[0] ?? "puce absente");
         // absence : mode jira-source, sans github, avec gitlab
         const absent = (r) => !has(r, rel) || (bulletLines(txt(r, rel)).length === 0 && !txt(r, rel).includes("update project-bootstrap"));
         check(`${tag} : absente avec github en jiraSource: jira`, absent(v.jiraSrc));
@@ -280,6 +286,9 @@ for (const c of cases) {
           const jl = jiraLine(txt(v.jira, rel));
           check(`${tag} : avec jira, la phrase Jira suit la puce, dit que le contrôle refuse la PR et cite jira, scripts/check-jira-key.mjs et pr-title, sans la branche de mise à jour`, /refuse/.test(jl) && jl.includes("check-jira-key.mjs") && same(codes(jl), ["jira", "scripts/check-jira-key.mjs", "pr-title"]) && !jl.includes(UPD), jl || "phrase absente");
           check(`${tag} : sans jira, aucune phrase Jira, ni check-jira-key dans le fichier`, [v.plain, v.bare].every((r) => jiraLine(txt(r, rel)) === "" && !txt(r, rel).includes("check-jira-key")));
+          check(`${tag} : en jiraSource: jira, aucune phrase Jira après la puce`, jiraLine(txt(v.jiraSrc, rel)) === "", jiraLine(txt(v.jiraSrc, rel)));
+          // la ligne OpenSpec précède la phrase Jira quand les deux existent (skill et agent)
+          if (key !== "workflow") { const c = contAfter(txt(v.jira, rel)); const io = c.findIndex((x) => x.includes("OpenSpec")); const ij = c.findIndex((x) => x.includes("check-jira-key")); check(`${tag} : avec openspec et jira, la ligne OpenSpec précède la phrase Jira`, io >= 0 && ij >= 0 && io < ij, `OpenSpec ${io}, Jira ${ij}`); }
         }
         // mots-clés, OpenSpec et puce de contrôle de la PR (skill et agent)
         if (key === "agent" || key === "skill") {
@@ -318,6 +327,13 @@ for (const c of cases) {
       "puce absente": "",
       "puce répétée": `${line}\n${line}`,
     };
+    if (NEG[key]) {
+      // la négation de Closes #N remplacée par une forme affirmative : le contrôle des mots-clés doit échouer
+      const negOk = (t) => bulletLines(t).length === 1 && bulletLines(t)[0].includes(NEG[key].en);
+      const AFF = { workflow: ["never `Closes #N`", "with `Closes #N`"], arch5: ["neither an issue of their own nor `Closes #N`", "an issue of their own and `Closes #N`"] }[key];
+      const mutEn = en.replace(AFF[0], () => AFF[1]);
+      check(`mise à jour du plugin : contrôle par mutation de ${rel}, le contrôle de la négation de Closes #N échoue avec une forme affirmative`, parity(fr, en, n) && negOk(en) && bulletLines(fr)[0].includes(NEG[key].fr) && mutEn !== en && !negOk(mutEn));
+    }
     for (const [what, repl] of Object.entries(MUT)) {
       const mutated = en.replace(line, () => repl);
       check(`mise à jour du plugin : contrôle par mutation de ${rel}, le test de parité échoue avec ${what}`, parity(fr, en, n) && line !== "" && mutated !== en && !parity(fr, mutated, n));
