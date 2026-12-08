@@ -203,6 +203,157 @@ for (const c of cases) {
   }
 }
 
+// exception de traçabilité de la PR de mise à jour du plugin (#233, ARCH-005) : une puce par fichier généré, parité fr/en, nom de branche unique
+{
+  const LANGS = [["fr", {}], ["en", { docLanguage: "en" }]];
+  const gen = (modules, extra = {}) => run({ ...base, visibility: "private", modules, ...extra });
+  const txt = (r, rel) => readFileSync(path.join(r.out, ...rel.split("/")), "utf8");
+  const has = (r, rel) => existsSync(path.join(r.out, ...rel.split("/")));
+  const ARCH5 = "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md";
+  const WORKFLOW = "docs/workflow.md";
+  const CHECKER = ".claude/agents/traceability-checker.md";
+  const SKILL = ".claude/skills/pr-readiness-review/SKILL.md";
+  const UPD = "chore/update-bootstrap-";
+  const COMMON = ["`chore/update-bootstrap-<version>`", "`chore: update project-bootstrap to <version>`", "`<type>/<issue>-<slug>`", "`Closes #N`", "`Refs #N`"];
+  // éléments de code de la puce, dans l'ordre (design D1 et D2)
+  const EXPECT = {
+    workflow: ["project-bootstrap", "chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "<type>/<issue>-<slug>", "Closes #N", "Refs #N", "Closes #N", "chore: update project-bootstrap to <version> (#N, …)"],
+    arch5: ["chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "project-bootstrap", "<type>/<issue>-<slug>", "Closes #N", "Refs #N"],
+    agent: ["chore: update project-bootstrap to", "chore/update-bootstrap-", "<type>/<issue>-<slug>", "Closes #N", "chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "(#N, …)", "Refs #N", "chore: update project-bootstrap to <version>", "chore/update-bootstrap-<version>", "Closes #N", "Refs #N"],
+  };
+  EXPECT.skill = EXPECT.agent;
+  const KEYWORDS = {
+    fr: ["incohérent", "issue propre", "`Closes #N`", "son titre n'a pas la forme", "sa branche n'est pas", "son corps porte `Closes #N`", "numéros du titre diffèrent des lignes `Refs #N`"],
+    en: ["inconsistent", "issue of its own", "`Closes #N`", "its title does not have the form", "its branch is not", "its body carries `Closes #N`", "numbers of the title differ from the `Refs #N` lines"],
+  };
+  const PRCTL = {
+    fr: "dans le corps (`Refs #N` à la place de `Closes #<issue>` pour une PR de mise à jour du plugin)",
+    en: "in the body (`Refs #N` instead of `Closes #<issue>` for a plugin update PR)",
+  };
+  const bulletLines = (t) => t.split("\n").filter((l) => l.includes(UPD));
+  const codes = (l) => [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  // lignes de continuation (retrait de deux espaces) qui suivent immédiatement la puce
+  const contAfter = (t) => { const ls = t.split("\n"); const i = ls.findIndex((l) => l.includes(UPD)); const out = []; for (let k = i + 1; i >= 0 && k < ls.length && /^  \S/.test(ls[k]); k++) out.push(ls[k]); return out; };
+  const jiraLine = (t) => contAfter(t).find((l) => l.includes("check-jira-key")) ?? "";
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const extract = (t) => { const l = bulletLines(t); return l.length === 1 ? codes(l[0]) : null; };
+  const parity = (a, b, n) => { const x = extract(a), y = extract(b); return x !== null && y !== null && x.length === n && same(x, y); };
+
+  const results = {};
+  for (const [lang, extra] of LANGS) {
+    const variants = (ap) => {
+      const m = ["claude", "github", "archgate", ...(ap ? ["agent-profiles"] : [])];
+      return {
+        plain: gen([...m, "openspec"], extra),
+        bare: gen(m, extra),
+        both: gen([...m, "openspec", "dependabot", "release"], extra),
+        jira: gen([...m, "openspec", "jira"], { ...extra, jira: "ABC" }),
+        jiraSrc: gen([...m, "openspec", "jira"], { ...extra, jira: "ABC", jiraSource: "jira" }),
+      };
+    };
+    const V = { noAp: variants(false), ap: variants(true) };
+    const noGithub = gen(["claude", "archgate", "openspec"], extra);
+    const gitlab = gen(["claude", "gitlab", "jenkins", "openspec", "archgate"], extra);
+    results[lang] = V;
+    check(`mise à jour du plugin (${lang}) : générations réussies`, [...Object.values(V.noAp), ...Object.values(V.ap), noGithub, gitlab].every((r) => r.res.status === 0), [...Object.values(V.noAp), ...Object.values(V.ap), noGithub, gitlab].map((r) => r.res.stderr).join(" "));
+
+    for (const [label, ap, files] of [["sans agent-profiles", false, [["workflow", WORKFLOW], ["arch5", ARCH5], ["agent", CHECKER]]], ["avec agent-profiles", true, [["workflow", WORKFLOW], ["arch5", ARCH5], ["skill", SKILL]]]]) {
+      const v = V[ap ? "ap" : "noAp"];
+      for (const [key, rel] of files) {
+        const tag = `mise à jour du plugin (${lang}, ${label}) : ${rel}`;
+        const own = (r) => bulletLines(txt(r, rel));
+        // une seule puce, cinq éléments communs, ni Dependabot ni release-please, avec github seul puis avec openspec
+        check(`${tag} : une seule puce avec les cinq éléments communs, sans dependabot ni release-please--, avec github seul et avec openspec`, [v.bare, v.plain].every((r) => { const l = own(r); return l.length === 1 && COMMON.every((c) => l[0].includes(c)) && !/dependabot|release-please--/i.test(l[0]); }), `${own(v.bare).length} / ${own(v.plain).length} ligne(s)`);
+        if (!ap) check(`${tag} : sans dependabot ni release, le fichier ne contient ni dependabot ni release-please--`, [v.bare, v.plain].every((r) => !/dependabot|release-please--/i.test(txt(r, rel))));
+        // trois puces distinctes avec les deux modules
+        const t = txt(v.both, rel);
+        const dep = t.split("\n").filter((l) => /dependabot\/…/.test(l));
+        const rp = t.split("\n").filter((l) => /release-please--/.test(l));
+        const upd = bulletLines(t);
+        check(`${tag} : avec dependabot et release, trois puces distinctes, celle de mise à jour sans le nom des deux outils`, upd.length === 1 && dep.length > 0 && rp.length > 0 && !dep.includes(upd[0]) && !rp.includes(upd[0]) && !/dependabot|release-please--/i.test(upd[0]), `${upd.length} / ${dep.length} / ${rp.length}`);
+        // absence : mode jira-source, sans github, avec gitlab
+        const absent = (r) => !has(r, rel) || (bulletLines(txt(r, rel)).length === 0 && !txt(r, rel).includes("update project-bootstrap"));
+        check(`${tag} : absente avec github en jiraSource: jira`, absent(v.jiraSrc));
+        if (!ap) check(`${tag} : absente sans github et avec gitlab`, !(key === "agent") ? [noGithub, gitlab].every(absent) : [noGithub, gitlab].every((r) => !has(r, rel)));
+        // phrase Jira (workflow, agent, skill) : après la puce, présente avec jira, absente sans
+        if (key !== "arch5") {
+          const jl = jiraLine(txt(v.jira, rel));
+          check(`${tag} : avec jira, la phrase Jira suit la puce, dit que le contrôle refuse la PR et cite jira, scripts/check-jira-key.mjs et pr-title, sans la branche de mise à jour`, /refuse/.test(jl) && jl.includes("check-jira-key.mjs") && same(codes(jl), ["jira", "scripts/check-jira-key.mjs", "pr-title"]) && !jl.includes(UPD), jl || "phrase absente");
+          check(`${tag} : sans jira, aucune phrase Jira, ni check-jira-key dans le fichier`, [v.plain, v.bare].every((r) => jiraLine(txt(r, rel)) === "" && !txt(r, rel).includes("check-jira-key")));
+        }
+        // mots-clés, OpenSpec et puce de contrôle de la PR (skill et agent)
+        if (key === "agent" || key === "skill") {
+          const l = own(v.plain)[0] ?? "";
+          const cs = codes(l);
+          check(`${tag} : règle de reconnaissance (deux éléments de code), « ${KEYWORDS[lang][0]} » et les quatre écarts, cherchés dans la puce seule`, cs.includes("chore: update project-bootstrap to") && cs.includes("chore/update-bootstrap-") && KEYWORDS[lang].every((w) => l.includes(w)), KEYWORDS[lang].filter((w) => !l.includes(w)).join(" ; "));
+          const cont = contAfter(txt(v.plain, rel));
+          check(`${tag} : avec openspec, la ligne de continuation qui suit la puce contient OpenSpec`, (cont[0] ?? "").includes("OpenSpec") && !l.includes("OpenSpec"), cont[0] ?? "ligne absente");
+          check(`${tag} : sans openspec, ni la puce ni le fichier ne contiennent OpenSpec`, bulletLines(txt(v.bare, rel)).length === 1 && !bulletLines(txt(v.bare, rel))[0].includes("OpenSpec") && !txt(v.bare, rel).includes("OpenSpec"));
+          check(`${tag} : la puce de contrôle de la PR cite Refs #N à la place de Closes #<issue> juste après « ${lang === "fr" ? "dans le corps" : "in the body"} », en issue-source seulement`, txt(v.plain, rel).includes(PRCTL[lang]) && !txt(v.jiraSrc, rel).includes(PRCTL[lang]));
+        }
+      }
+    }
+    check(`mise à jour du plugin (${lang}) : traceability-checker.md n'existe pas avec agent-profiles, pr-readiness-review n'existe pas sans`, !has(V.ap.plain, CHECKER) && has(V.noAp.plain, CHECKER) && has(V.ap.plain, SKILL) && !has(V.noAp.plain, SKILL));
+  }
+
+  // parité fr/en : éléments de code de la puce seule, dans l'ordre ; phrase Jira à part
+  const PARITY = [["workflow", WORKFLOW, "noAp"], ["arch5", ARCH5, "noAp"], ["agent", CHECKER, "noAp"], ["skill", SKILL, "ap"]];
+  for (const [key, rel, set] of PARITY) {
+    const [fr, en] = [results.fr[set].plain, results.en[set].plain].map((r) => txt(r, rel));
+    const n = EXPECT[key].length;
+    check(`mise à jour du plugin : parité fr/en de ${rel}, ${n} éléments de code identiques, dans l'ordre du design`, parity(fr, en, n) && same(extract(fr), EXPECT[key]), `fr : ${extract(fr)?.join(" | ")} ; en : ${extract(en)?.join(" | ")}`);
+    if (key !== "arch5") {
+      const [jf, je] = [results.fr[set].jira, results.en[set].jira].map((r) => codes(jiraLine(txt(r, rel))));
+      check(`mise à jour du plugin : parité fr/en de la phrase Jira de ${rel} (trois éléments)`, jf.length === 3 && same(jf, je), `fr : ${jf} ; en : ${je}`);
+    }
+    // contrôles par mutation sur des copies du texte généré, jamais sur les fichiers
+    const line = bulletLines(en)[0] ?? "";
+    const spans = [...line.matchAll(/`[^`]+`/g)];
+    const swapped = spans.length > 1 ? line.slice(0, spans[0].index) + spans[1][0] + line.slice(spans[0].index + spans[0][0].length, spans[1].index) + spans[0][0] + line.slice(spans[1].index + spans[1][0].length) : line;
+    const MUT = {
+      "élément ajouté en tête": `\`ajout\` ${line}`,
+      "élément ajouté en queue": `${line} \`ajout\``,
+      "élément retiré": spans.length ? line.slice(0, spans[0].index) + spans[0][0].slice(1, -1) + line.slice(spans[0].index + spans[0][0].length) : line,
+      "deux éléments permutés": swapped,
+      "puce absente": "",
+      "puce répétée": `${line}\n${line}`,
+    };
+    for (const [what, repl] of Object.entries(MUT)) {
+      const mutated = en.replace(line, () => repl);
+      check(`mise à jour du plugin : contrôle par mutation de ${rel}, le test de parité échoue avec ${what}`, parity(fr, en, n) && line !== "" && mutated !== en && !parity(fr, mutated, n));
+    }
+  }
+
+  // nom de branche unique : modèles, SKILL.md et références
+  {
+    const skillRoot = path.join(root, "skills", "project-bootstrap");
+    const textFiles = walk(skillRoot).filter((f) => /\.(md|mjs|json|ya?ml|txt)$/.test(f) && !f.split(path.sep).includes("tests") && !f.split(path.sep).includes("node_modules"));
+    const old = textFiles.filter((f) => readFileSync(f, "utf8").includes("update-project-bootstrap"));
+    check("mise à jour du plugin : aucun fichier de skills/project-bootstrap/ ne contient update-project-bootstrap", textFiles.length > 50 && old.length === 0, old.join(", "));
+    const tpls = [["fr", WORKFLOW], ["en", WORKFLOW], ["fr", ARCH5], ["en", ARCH5], ["fr", CHECKER], ["en", CHECKER], ["fr", SKILL], ["en", SKILL]].map(([l, rel]) => [l, rel, readFileSync(tplFile(rel, l), "utf8")]);
+    check("mise à jour du plugin : chore/update-bootstrap- figure dans les huit modèles (workflow, ARCH-005, agent, skill, fr et en)", tpls.every(([, , t]) => t.includes(UPD)), tpls.filter(([, , t]) => !t.includes(UPD)).map(([l, rel]) => `${l} ${rel}`).join(", "));
+    const skillMd = readFileSync(path.join(skillRoot, "SKILL.md"), "utf8");
+    const phase = skillMd.split("Phase 5").length === 2 ? skillMd.slice(skillMd.indexOf("Phase 5")).split(/\n## /)[0] : "";
+    const PH = ["`chore/update-bootstrap-<version>`", "`chore: update project-bootstrap to <version>`", "`Refs #N`", "jamais `Closes #N`"];
+    check("SKILL.md : la phase 5 (marqueur unique) cite la branche, le titre, Refs #N et jamais Closes #N, et ne renvoie plus à « PR comme d'habitude »", phase !== "" && PH.every((w) => phase.includes(w)) && !phase.includes("PR comme d'habitude") && !skillMd.includes("PR comme d'habitude"), phase === "" ? "marqueur « Phase 5 » absent ou répété" : PH.filter((w) => !phase.includes(w)).join(" ; "));
+  }
+
+  // le titre de la PR de mise à jour est accepté par le contrôle de titre (sans jira)
+  {
+    const r = gen(["github"]);
+    const titleCheck = (title) => spawnSync(process.execPath, [path.join(r.out, "scripts", "check-pr-title.mjs")], { env: { ...process.env, PR_TITLE: title }, encoding: "utf8" }).status;
+    check("mise à jour du plugin : check-pr-title accepte le titre avec suffixe d'issues, puis sans suffixe", r.res.status === 0 && titleCheck("chore: update project-bootstrap to 0.1.27 (#213, #198)") === 0 && titleCheck("chore: update project-bootstrap to 0.1.27") === 0);
+  }
+
+  // pitfalls.md : la puce de #233
+  {
+    const pit = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
+    const bullets = pit.split("\n").filter((l) => l.startsWith("- ") && l.includes("#233"));
+    const W233 = ["#233", "chore/update-bootstrap-<version>", "Refs #N", "pr-readiness-review", "traceability-checker", "phase 5", "kept", "check-jira-key"];
+    check("pitfalls.md : une seule puce (#233) consigne la branche de mise à jour, Refs #N, les deux relecteurs, la phase 5, kept et check-jira-key", bullets.length === 1 && W233.every((w) => bullets[0].includes(w)), bullets.length === 1 ? `manquants : ${W233.filter((w) => !bullets[0].includes(w)).join(", ")}` : `${bullets.length} puce(s)`);
+  }
+}
+
 // modes d'installation des CLI (cliInstall)
 {
   const mods = ["claude", "github", "openspec", "archgate", "githooks"];
