@@ -51,6 +51,11 @@ Identifiers are in English; the documentation is in the project's language.
 @@end
 @@end
 @@module:github
+@@module:issue-source
+- **Exception**: plugin update PRs (branch `chore/update-bootstrap-<version>`, title `chore: update project-bootstrap to <version>`, phase 5 of the `project-bootstrap` skill) do not follow `<type>/<issue>-<slug>` and have neither an issue of their own nor `Closes #N`: their body carries `Refs #N` for each repository issue they deliver.
+@@end
+@@end
+@@module:github
 - **Squash**: the repository keeps only the PR title as the squash commit (`squash_merge_commit_title=PR_TITLE`, `squash_merge_commit_message=BLANK`). No `Closes #N` in a commit: release-please would copy it into its release PR, which GitHub would count as a second closing PR.
 @@end
 @@module:release

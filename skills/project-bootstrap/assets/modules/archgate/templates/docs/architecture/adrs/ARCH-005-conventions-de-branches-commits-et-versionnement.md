@@ -51,6 +51,11 @@ La langue des identifiants est l'anglais, celle de la documentation est la langu
 @@end
 @@end
 @@module:github
+@@module:issue-source
+- **Exception** : les PR de mise à jour du plugin (branche `chore/update-bootstrap-<version>`, titre `chore: update project-bootstrap to <version>`, phase 5 du skill `project-bootstrap`) ne suivent pas `<type>/<issue>-<slug>` et n'ont ni issue propre ni `Closes #N` : leur corps porte `Refs #N` pour chaque issue du dépôt qu'elles livrent.
+@@end
+@@end
+@@module:github
 - **Squash** : le dépôt garde le titre de la PR seul comme commit de squash (`squash_merge_commit_title=PR_TITLE`, `squash_merge_commit_message=BLANK`). Aucun `Closes #N` dans un commit : release-please le recopierait dans sa PR de release, que GitHub compterait comme une seconde PR fermante.
 @@end
 @@module:release
