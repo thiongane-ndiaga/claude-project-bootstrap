@@ -34,9 +34,6 @@ Check described in `docs/workflow.md`. You modify nothing and use no `gh` comman
 @@module:openspec
   It has no OpenSpec change.
 @@end
-@@module:jira
-  With the `jira` module, the `scripts/check-jira-key.mjs` check of the `pr-title` job refuses this PR: no workaround is provided.
-@@end
 @@end
 @@module:openspec
 @@module:issue-source

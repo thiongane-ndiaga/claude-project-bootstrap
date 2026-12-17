@@ -45,9 +45,6 @@ Vérifie :
 @@module:openspec
   Elle n'a pas de changement OpenSpec.
 @@end
-@@module:jira
-  Avec le module `jira`, le contrôle `scripts/check-jira-key.mjs` du job `pr-title` refuse cette PR : aucun contournement n'est fourni.
-@@end
 @@end
 @@module:openspec
 @@module:issue-source
