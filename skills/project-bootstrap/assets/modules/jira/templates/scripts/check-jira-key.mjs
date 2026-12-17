@@ -6,8 +6,8 @@ const branch = process.env.HEAD_REF ?? "";
 const KEY = "{{JIRA_KEY_RE}}";
 const EXAMPLE = "{{JIRA_KEY_EXAMPLE}}";
 
-// branches ouvertes par les outils (Dependabot, release-please) : pas de ticket
-if (/^(dependabot\/|release-please--)/.test(branch)) {
+// branches ouvertes par les outils (Dependabot, release-please) et PR de mise à jour du plugin (chore/update-bootstrap-) : pas de ticket
+if (/^(dependabot\/|release-please--|chore\/update-bootstrap-)/.test(branch)) {
   console.log(`Branche d'outil, clé Jira non exigée : ${branch}`);
   process.exit(0);
 }
