@@ -90,6 +90,26 @@ check("script github : clé absente -> échec avec un exemple et la description 
 check("script github : autre projet (XYZ-1) refusé", checkKey(gh, "feat: XYZ-1 add", "feat/XYZ-1-add").status === 1);
 check("script github : mot plus long (XABC-12) refusé", checkKey(gh, "feat: XABC-12 add", "feat/XABC-12-add").status === 1);
 check("script github : branches dependabot/ et release-please-- exemptées", checkKey(gh, "ci(deps): bump x", "dependabot/github_actions/x").status === 0 && checkKey(gh, "chore(main): release 1.0.0", "release-please--branches--main").status === 0);
+// PR de mise à jour du plugin (#238) : branche exemptée sur son nom seul, avant le contrôle de clé et de forme, en français et en anglais, dans les deux modes
+{
+  const UPD_TITLE = "chore: update project-bootstrap to 0.1.28";
+  const POSITIVE = ["chore/update-bootstrap-0.1.28", "chore/update-bootstrap-1.0.0-rc.1"];
+  const NEGATIVE = ["chore/update-deps", "chore/update-bootstrap", "feat/update-bootstrap-1", "xchore/update-bootstrap-1", "feat/chore/update-bootstrap-1", "Chore/update-bootstrap-1"];
+  for (const lang of ["fr", "en"]) {
+    for (const [mode, extra] of [["github", {}], ["jira", { jiraSource: "jira" }]]) {
+      const g = run({ ...base, jira: "ABC", docLanguage: lang, ...extra });
+      check(`script ${mode} (${lang}) : branche de mise à jour du plugin, sans clé, exemptée (${POSITIVE.join(", ")})`, g.res.status === 0 && POSITIVE.every((b) => checkKey(g, UPD_TITLE, b).status === 0), POSITIVE.map((b) => `${b}: ${checkKey(g, UPD_TITLE, b).status}`).join(" ; "));
+      check(`script ${mode} (${lang}) : autres préfixes sans clé refusés (${NEGATIVE.join(", ")})`, NEGATIVE.every((b) => checkKey(g, UPD_TITLE, b).status === 1), NEGATIVE.map((b) => `${b}: ${checkKey(g, UPD_TITLE, b).status}`).join(" ; "));
+    }
+    const jg = run({ ...base, jira: "ABC", jiraSource: "jira", docLanguage: lang });
+    check(`script jira (${lang}) : l'exemption précède le contrôle de forme <type>/<CLE-N>-<slug> ; feat/import avec clé dans le titre échoue toujours`, checkKey(jg, UPD_TITLE, "chore/update-bootstrap-0.1.28").status === 0 && checkKey(jg, "feat: ABC-12 add", "feat/import").status === 1);
+    // scénario « Avec jira » du titre accepté : les deux contrôles réussissent
+    const tg = run({ ...base, jira: "ABC", docLanguage: lang });
+    const title = "chore: update project-bootstrap to 0.1.27 (#213)";
+    const titleCheck = tg.res.status === 0 ? spawnSync(process.execPath, [path.join(tg.out, "scripts", "check-pr-title.mjs")], { encoding: "utf8", env: { ...process.env, PR_TITLE: title } }) : { status: -1 };
+    check(`script github (${lang}) : titre de mise à jour avec jira, check-pr-title et check-jira-key réussissent tous deux`, titleCheck.status === 0 && checkKey(tg, title, "chore/update-bootstrap-0.1.27").status === 0, `${titleCheck.status} / ${tg.res.status === 0 ? checkKey(tg, title, "chore/update-bootstrap-0.1.27").status : "génération"}`);
+  }
+}
 check("script github : HEAD_REF vide (exécution locale), clé dans le titre -> ok", checkKey(gh, "feat: ABC-1 add", undefined).status === 0 && checkKey(gh, "feat: add", undefined).status === 1);
 check("script github : le titre n'est jamais exécuté (métacaractères du shell)", checkKey(gh, "feat: ABC-1 $(touch pwned) `id`", "feat/ABC-1-x").status === 0);
 const generic = run({ ...base });
