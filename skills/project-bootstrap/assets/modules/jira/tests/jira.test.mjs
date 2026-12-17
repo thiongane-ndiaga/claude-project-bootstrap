@@ -149,6 +149,8 @@ for (const lang of ["fr", "en"]) {
     check(`jira docs (${lang}, ${label}) : étapes manuelles, nommage et limites`, g.res.status === 0 && needles.every((n) => d.includes(n)), needles.filter((n) => !d.includes(n)).join(", "));
     const table = lang === "fr" ? "Table de lecture" : "Reading table";
     check(`jira docs (${lang}, ${label}) : table de lecture ${label === "jira" ? "présente" : "absente"}`, d.includes(table) === (label === "jira"));
+    const exempt = ["dependabot/", "release-please--", "chore/update-bootstrap-", lang === "fr" ? "nom de la branche seul" : "branch name alone"];
+    check(`jira docs (${lang}, ${label}) : branches exemptées (dependabot/, release-please--, chore/update-bootstrap-), sur le nom de la branche seul`, exempt.every((n) => d.includes(n)), exempt.filter((n) => !d.includes(n)).join(", "));
     const files = ["docs/jira.md", "scripts/check-jira-key.mjs", ".github/pull_request_template.md", "docs/workflow.md", "CLAUDE.md", ".github/workflows/ci.yml", ".claude/agents/traceability-checker.md"];
     check(`jira (${lang}, ${label}) : aucun marqueur ni paramètre non résolu`, !files.some((f) => unresolved(g.read(f))), files.filter((f) => unresolved(g.read(f))).join(", "));
   }

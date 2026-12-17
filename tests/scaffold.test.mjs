@@ -241,6 +241,8 @@ for (const c of cases) {
   const contAfter = (t) => { const ls = t.split("\n"); const i = ls.findIndex((l) => l.includes(UPD)); const out = []; for (let k = i + 1; i >= 0 && k < ls.length && /^  \S/.test(ls[k]); k++) out.push(ls[k]); return out; };
   const jiraLine = (t) => contAfter(t).find((l) => l.includes("check-jira-key")) ?? "";
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  // chaînes de la phrase Jira de #233, retirée par #238
+  const JIRA_GONE = ["aucun contournement", "no workaround", "refuse cette PR", "refuses this PR"];
   const extract = (t) => { const l = bulletLines(t); return l.length === 1 ? codes(l[0]) : null; };
   const parity = (a, b, n) => { const x = extract(a), y = extract(b); return x !== null && y !== null && x.length === n && same(x, y); };
 
@@ -281,14 +283,14 @@ for (const c of cases) {
         const absent = (r) => !has(r, rel) || (bulletLines(txt(r, rel)).length === 0 && !txt(r, rel).includes("update project-bootstrap"));
         check(`${tag} : absente avec github en jiraSource: jira`, absent(v.jiraSrc));
         if (!ap) check(`${tag} : absente sans github et avec gitlab`, !(key === "agent") ? [noGithub, gitlab].every(absent) : [noGithub, gitlab].every((r) => !has(r, rel)));
-        // phrase Jira (workflow, agent, skill) : après la puce, présente avec jira, absente sans
+        // phrase Jira (#233) retirée (#238) : le contrôle exempte la branche, aucun texte ne dit plus qu'il refuse la PR
         if (key !== "arch5") {
-          const jl = jiraLine(txt(v.jira, rel));
-          check(`${tag} : avec jira, la phrase Jira suit la puce, dit que le contrôle refuse la PR et cite jira, scripts/check-jira-key.mjs et pr-title, sans la branche de mise à jour`, /refuse/.test(jl) && jl.includes("check-jira-key.mjs") && same(codes(jl), ["jira", "scripts/check-jira-key.mjs", "pr-title"]) && !jl.includes(UPD), jl || "phrase absente");
-          check(`${tag} : sans jira, aucune phrase Jira, ni check-jira-key dans le fichier`, [v.plain, v.bare].every((r) => jiraLine(txt(r, rel)) === "" && !txt(r, rel).includes("check-jira-key")));
-          check(`${tag} : en jiraSource: jira, aucune phrase Jira après la puce`, jiraLine(txt(v.jiraSrc, rel)) === "", jiraLine(txt(v.jiraSrc, rel)));
-          // la ligne OpenSpec précède la phrase Jira quand les deux existent (skill et agent)
-          if (key !== "workflow") { const c = contAfter(txt(v.jira, rel)); const io = c.findIndex((x) => x.includes("OpenSpec")); const ij = c.findIndex((x) => x.includes("check-jira-key")); check(`${tag} : avec openspec et jira, la ligne OpenSpec précède la phrase Jira`, io >= 0 && ij >= 0 && io < ij, `OpenSpec ${io}, Jira ${ij}`); }
+          const gone = (r) => !JIRA_GONE.some((s) => txt(r, rel).includes(s));
+          check(`${tag} : avec jira, aucune ligne de continuation de la puce ne cite check-jira-key, et ni « ${JIRA_GONE.join(" », « ")} » dans le fichier`, jiraLine(txt(v.jira, rel)) === "" && gone(v.jira), jiraLine(txt(v.jira, rel)) || JIRA_GONE.filter((s) => txt(v.jira, rel).includes(s)).join(", "));
+          check(`${tag} : sans jira, aucune phrase Jira, ni check-jira-key ni les quatre chaînes dans le fichier`, [v.plain, v.bare].every((r) => jiraLine(txt(r, rel)) === "" && !txt(r, rel).includes("check-jira-key") && gone(r)));
+          check(`${tag} : en jiraSource: jira, aucune phrase Jira après la puce`, jiraLine(txt(v.jiraSrc, rel)) === "" && gone(v.jiraSrc), jiraLine(txt(v.jiraSrc, rel)));
+          // la ligne de contrôle Jira du tableau de docs/workflow.md décrit le contrôle, non une limite : elle reste
+          if (key === "workflow") check(`${tag} : avec jira, la ligne « ${lang === "fr" ? "Clé Jira" : "Jira key"} » du tableau des contrôles reste présente`, txt(v.jira, rel).includes(`| ${lang === "fr" ? "Clé Jira" : "Jira key"} | \`scripts/check-jira-key.mjs\``));
         }
         // mots-clés, OpenSpec et puce de contrôle de la PR (skill et agent)
         if (key === "agent" || key === "skill") {
@@ -312,8 +314,15 @@ for (const c of cases) {
     const n = EXPECT[key].length;
     check(`mise à jour du plugin : parité fr/en de ${rel}, ${n} éléments de code identiques, dans l'ordre du design`, parity(fr, en, n) && same(extract(fr), EXPECT[key]), `fr : ${extract(fr)?.join(" | ")} ; en : ${extract(en)?.join(" | ")}`);
     if (key !== "arch5") {
-      const [jf, je] = [results.fr[set].jira, results.en[set].jira].map((r) => codes(jiraLine(txt(r, rel))));
-      check(`mise à jour du plugin : parité fr/en de la phrase Jira de ${rel} (trois éléments)`, jf.length === 3 && same(jf, je), `fr : ${jf} ; en : ${je}`);
+      // variante .jira : les lignes de continuation (éléments de code) sont les mêmes dans les deux langues, aucune ne cite check-jira-key
+      const [jfr, jen] = [results.fr[set].jira, results.en[set].jira].map((r) => txt(r, rel));
+      const contOk = (a, b) => same(contAfter(a).map(codes), contAfter(b).map(codes));
+      const noJira = (t) => !contAfter(t).some((l) => l.includes("check-jira-key"));
+      check(`mise à jour du plugin : parité fr/en des lignes de continuation de ${rel} avec jira, aucune ne cite check-jira-key`, contOk(jfr, jen) && noJira(jfr) && noJira(jen), `fr : ${contAfter(jfr).map(codes).join(" | ")} ; en : ${contAfter(jen).map(codes).join(" | ")}`);
+      // mutation sur une copie anglaise : une ligne de continuation qui cite scripts/check-jira-key.mjs sous la puce
+      const bl = bulletLines(jen)[0] ?? "";
+      const mutJ = jen.replace(bl, () => `${bl}\n  The \`scripts/check-jira-key.mjs\` check refuses this PR.`);
+      check(`mise à jour du plugin : contrôle par mutation de ${rel} avec jira, la comparaison des continuations et l'absence de check-jira-key échouent toutes deux`, contOk(jfr, jen) && noJira(jen) && bl !== "" && mutJ !== jen && !contOk(jfr, mutJ) && !noJira(mutJ));
     }
     // contrôles par mutation sur des copies du texte généré, jamais sur les fichiers
     const line = bulletLines(en)[0] ?? "";
@@ -361,12 +370,24 @@ for (const c of cases) {
     check("mise à jour du plugin : check-pr-title accepte le titre avec suffixe d'issues, puis sans suffixe", r.res.status === 0 && titleCheck("chore: update project-bootstrap to 0.1.27 (#213, #198)") === 0 && titleCheck("chore: update project-bootstrap to 0.1.27") === 0);
   }
 
-  // pitfalls.md : la puce de #233
+  // ci.yml : l'étape de clé Jira n'a aucune condition de branche, l'exemption de la PR de mise à jour vit dans le seul script (#238)
+  for (const [lang, extra] of LANGS) {
+    const name = lang === "fr" ? "Clé Jira" : "Jira key";
+    for (const [label, jx] of [["jiraSource par défaut", {}], ["jiraSource: jira", { jiraSource: "jira" }]]) {
+      const r = gen(["github", "jira"], { ...extra, jira: "ABC", ...jx });
+      const yml = r.res.status === 0 ? txt(r, ".github/workflows/ci.yml") : "";
+      const at = yml.indexOf(`- name: ${name}`);
+      const step = at < 0 ? "" : yml.slice(at).split("\n").reduce((acc, l, i) => (i === 0 || (acc.open && /^ {8,}\S/.test(l)) ? { open: true, text: `${acc.text}${l}\n` } : { ...acc, open: false }), { open: true, text: "" }).text;
+      check(`ci.yml (${lang}, ${label}) : une seule étape « ${name} », condition \${{ !cancelled() }} seule, sans startsWith ni head_ref, qui exécute check-jira-key avec PR_TITLE et HEAD_REF`, r.res.status === 0 && yml.split(`- name: ${name}`).length === 2 && step.includes("if: ${{ !cancelled() }}\n") && step.split("\n").filter((l) => /^\s+if:/.test(l)).length === 1 && !/startsWith/.test(step) && !/head_ref/.test(step.replace("HEAD_REF: ${{ github.head_ref }}", "")) && step.includes("run: node scripts/check-jira-key.mjs") && step.includes("PR_TITLE: ${{ github.event.pull_request.title }}") && step.includes("HEAD_REF: ${{ github.head_ref }}"), step || r.res.stderr);
+    }
+  }
+
+  // pitfalls.md : la puce de #233, qui dit depuis #238 que le script exempte la branche
   {
     const pit = readFileSync(path.join(root, "skills", "project-bootstrap", "references", "pitfalls.md"), "utf8");
     const bullets = pit.split("\n").filter((l) => l.startsWith("- ") && l.includes("#233"));
-    const W233 = ["#233", "chore/update-bootstrap-<version>", "Refs #N", "pr-readiness-review", "traceability-checker", "phase 5", "kept", "check-jira-key"];
-    check("pitfalls.md : une seule puce (#233) consigne la branche de mise à jour, Refs #N, les deux relecteurs, la phase 5, kept et check-jira-key", bullets.length === 1 && W233.every((w) => bullets[0].includes(w)), bullets.length === 1 ? `manquants : ${W233.filter((w) => !bullets[0].includes(w)).join(", ")}` : `${bullets.length} puce(s)`);
+    const W233 = ["#233", "#238", "chore/update-bootstrap-<version>", "Refs #N", "pr-readiness-review", "traceability-checker", "phase 5", "kept", "check-jira-key", "exempt"];
+    check("pitfalls.md : une seule puce (#233) consigne la branche de mise à jour, Refs #N, les deux relecteurs, la phase 5, kept, check-jira-key et son exemption (#238)", bullets.length === 1 && W233.every((w) => bullets[0].includes(w)), bullets.length === 1 ? `manquants : ${W233.filter((w) => !bullets[0].includes(w)).join(", ")}` : `${bullets.length} puce(s)`);
   }
 }
 
