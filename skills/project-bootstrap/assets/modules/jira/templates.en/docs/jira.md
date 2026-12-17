@@ -28,7 +28,7 @@ Source of the need: **Jira tickets**. They replace GitLab issues in the conventi
 
 - The key goes in the **description** of the PR title, not in the scope: `feat(import): {{JIRA_KEY_EXAMPLE}} accept monthly rent lines` (the scope of `check-pr-title.mjs` only accepts `[a-z0-9-]`).
 - A branch cannot be renamed on an open PR: on error, open a new PR.
-- `dependabot/` and `release-please--` branches are exempt.
+- The `dependabot/`, `release-please--` and `chore/update-bootstrap-` (plugin update PR) branches are exempt. The exemption rests on the branch name alone: the title is not checked.
 
 ## Manual steps
 
