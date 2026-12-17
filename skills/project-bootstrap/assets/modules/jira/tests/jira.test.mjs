@@ -99,7 +99,8 @@ check("script github : branches dependabot/ et release-please-- exemptées", che
     for (const [mode, extra] of [["github", {}], ["jira", { jiraSource: "jira" }]]) {
       const g = run({ ...base, jira: "ABC", docLanguage: lang, ...extra });
       check(`script ${mode} (${lang}) : branche de mise à jour du plugin, sans clé, exemptée (${POSITIVE.join(", ")})`, g.res.status === 0 && POSITIVE.every((b) => checkKey(g, UPD_TITLE, b).status === 0), POSITIVE.map((b) => `${b}: ${checkKey(g, UPD_TITLE, b).status}`).join(" ; "));
-      check(`script ${mode} (${lang}) : autres préfixes sans clé refusés (${NEGATIVE.join(", ")})`, NEGATIVE.every((b) => checkKey(g, UPD_TITLE, b).status === 1), NEGATIVE.map((b) => `${b}: ${checkKey(g, UPD_TITLE, b).status}`).join(" ; "));
+      const MISSING = lang === "fr" ? "Clé Jira absente" : "Jira key missing";
+      check(`script ${mode} (${lang}) : autres préfixes sans clé refusés pour clé absente (« ${MISSING} » sur stderr) (${NEGATIVE.join(", ")})`, NEGATIVE.every((b) => { const r = checkKey(g, UPD_TITLE, b); return r.status === 1 && r.stderr.includes(MISSING); }), NEGATIVE.map((b) => { const r = checkKey(g, UPD_TITLE, b); return `${b}: ${r.status} ${r.stderr.split("\n")[0]}`; }).join(" ; "));
     }
     const jg = run({ ...base, jira: "ABC", jiraSource: "jira", docLanguage: lang });
     check(`script jira (${lang}) : l'exemption précède le contrôle de forme <type>/<CLE-N>-<slug> ; feat/import avec clé dans le titre échoue toujours`, checkKey(jg, UPD_TITLE, "chore/update-bootstrap-0.1.28").status === 0 && checkKey(jg, "feat: ABC-12 add", "feat/import").status === 1);

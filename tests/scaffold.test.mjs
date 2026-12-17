@@ -313,6 +313,11 @@ for (const c of cases) {
     const [fr, en] = [results.fr[set].plain, results.en[set].plain].map((r) => txt(r, rel));
     const n = EXPECT[key].length;
     check(`mise à jour du plugin : parité fr/en de ${rel}, ${n} éléments de code identiques, dans l'ordre du design`, parity(fr, en, n) && same(extract(fr), EXPECT[key]), `fr : ${extract(fr)?.join(" | ")} ; en : ${extract(en)?.join(" | ")}`);
+    // variante .jira : la puce elle-même est identique à celle sans jira (mêmes éléments de code, dans l'ordre, une seule puce)
+    {
+      const [jfrB, jenB] = [results.fr[set].jira, results.en[set].jira].map((r) => txt(r, rel));
+      check(`mise à jour du plugin : parité fr/en de la puce de ${rel} avec jira, ${n} éléments de code identiques à ceux sans jira`, parity(jfrB, jenB, n) && same(extract(jfrB), EXPECT[key]), `fr : ${extract(jfrB)?.join(" | ")} ; en : ${extract(jenB)?.join(" | ")}`);
+    }
     if (key !== "arch5") {
       // variante .jira : les lignes de continuation (éléments de code) sont les mêmes dans les deux langues, aucune ne cite check-jira-key
       const [jfr, jen] = [results.fr[set].jira, results.en[set].jira].map((r) => txt(r, rel));
@@ -379,6 +384,20 @@ for (const c of cases) {
       const at = yml.indexOf(`- name: ${name}`);
       const step = at < 0 ? "" : yml.slice(at).split("\n").reduce((acc, l, i) => (i === 0 || (acc.open && /^ {8,}\S/.test(l)) ? { open: true, text: `${acc.text}${l}\n` } : { ...acc, open: false }), { open: true, text: "" }).text;
       check(`ci.yml (${lang}, ${label}) : une seule étape « ${name} », condition \${{ !cancelled() }} seule, sans startsWith ni head_ref, qui exécute check-jira-key avec PR_TITLE et HEAD_REF`, r.res.status === 0 && yml.split(`- name: ${name}`).length === 2 && step.includes("if: ${{ !cancelled() }}\n") && step.split("\n").filter((l) => /^\s+if:/.test(l)).length === 1 && !/startsWith/.test(step) && !/head_ref/.test(step.replace("HEAD_REF: ${{ github.head_ref }}", "")) && step.includes("run: node scripts/check-jira-key.mjs") && step.includes("PR_TITLE: ${{ github.event.pull_request.title }}") && step.includes("HEAD_REF: ${{ github.head_ref }}"), step || r.res.stderr);
+    }
+  }
+
+  // Jenkinsfile (gitlab) : l'étape « Clé Jira » n'a aucune condition de branche, seulement when { changeRequest() } (#238, spec « Jenkinsfile sans condition de branche »)
+  for (const [lang, extra] of LANGS) {
+    const name = lang === "fr" ? "Clé Jira" : "Jira key";
+    for (const [label, jx] of [["jiraSource par défaut", {}], ["jiraSource: jira", { jiraSource: "jira" }]]) {
+      const r = gen(["claude", "gitlab", "jenkins", "jira"], { ...extra, jira: "ABC", ...jx });
+      const jf = r.res.status === 0 && has(r, "Jenkinsfile") ? txt(r, "Jenkinsfile") : "";
+      const at = jf.indexOf(`stage('${name}')`);
+      const next = at < 0 ? -1 : jf.indexOf("stage(", at + 1);
+      const stage = at < 0 ? "" : jf.slice(at, next < 0 ? undefined : next);
+      const whens = stage.split("\n").filter((l) => /\bwhen\b/.test(l)).map((l) => l.trim());
+      check(`Jenkinsfile (${lang}, ${label}) gitlab : une seule étape « ${name} », condition when { changeRequest() } seule, sans condition sur la branche, qui exécute check-jira-key avec HEAD_REF pris dans CHANGE_BRANCH`, r.res.status === 0 && jf.split(`stage('${name}')`).length === 2 && same(whens, ["when { changeRequest() }"]) && !/\bbranch\b|BRANCH_NAME|startsWith|update-bootstrap|expression/.test(stage) && stage.split("CHANGE_BRANCH").length === 2 && stage.includes(`"HEAD_REF=\${env.CHANGE_BRANCH ?: ''}"`) && stage.includes("sh 'node scripts/check-jira-key.mjs'"), stage || r.res.stderr);
     }
   }
 
