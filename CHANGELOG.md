@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.28](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.27...v0.1.28) (2026-12-18)
+
+
+### Features
+
+* **agent-profiles:** write the plugin update PR exception ([#233](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/233)) ([#236](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/236)) ([325cc81](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/325cc81a110485ca9b87f0cc5902f804dca35872))
+* **jira:** exempt the plugin update PR from the Jira key check ([#238](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/238)) ([#239](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/239)) ([02e7f08](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/02e7f087ac68c5ccf2b182330a7ecc2740311169))
+
 ## [0.1.27](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.26...v0.1.27) (2026-12-06)
 
 
