@@ -14,10 +14,10 @@
   "Jenkinsfile": "65a6a5f093e1df75b21cc872f9a472b51f44f926f99a203fb0119786cac5402c",
   "docs/gitlab.md": "72c370a1c4ddbe560792d0bda3832f4399b9c47385ddd48f3a9a4b7002c7c574",
   "docs/jenkins.md": "f41bc4bb3afd912212d4884bc68bf739732baa0b8abdd3faeb8c5b4e4edbe403",
-  "docs/jira.md": "fd89dd0ac750bfb50cfb6101bdf13babe6f0525ba9c91501463501e042c59c1d",
+  "docs/jira.md": "ff1f9fe92df637ee2ab7edae6cdc23af95c32f9af8d179bbe23097197a353ca5",
   "docs/sonar.md": "c696bb73bd478764127498a1c9b394ea9ab005cfb351e2252ad1788036068607",
   "docs/workflow.md": "9317dc8ee0520b3ed50107c5c3dcbd5607a386ee666cae8110234e6e002895e1",
-  "scripts/check-jira-key.mjs": "3f665a3bcd685773e70a76a7c959f0e6057743e07db0085955236fad1a39e92e",
+  "scripts/check-jira-key.mjs": "df427182f9c48139d6530bf62044052fc0ed31db9a2c92d80be1a39cdcc627d2",
   "scripts/check-pr-title.mjs": "6bd4d1a35fc2ad9c483c7ae09361b8061d8c3681e4c744528e219f9f2f61c401",
   "scripts/jenkins-setup.sh": "c8e5c26ec327f5111ddd85e2df735a8cf9c6c9531d29d33a6a32d3aac0ea1dfc",
   "sonar-project.properties": "a8b86c1aea35ff9536d2b9fd19085457fc99336542d73e3f40a07f36611b2014"

@@ -12,9 +12,9 @@
   ".github/workflows/ci.yml": "666fd4b68dcea6a302dff52a3e35c620fcbff3ac611a704d3b3ffa6be6b7137e",
   ".gitignore": "bbb7a6669f4e6557474827de0d4e0bb38586aea32f0a639aeb9f82a7cec7e717",
   "CLAUDE.md": "e7a3b61229308354225cd001c4bf471f353c096f1dd8ec374fec28468afbfaeb",
-  "docs/jira.md": "9f079630ab882a71436ef5d9ad864e525fe1b36e0b01c0c2ba16228d393da329",
-  "docs/workflow.md": "94d05bc9fa64753680435aa705fb84fe6c03a99f6f6c42c62a483d49c92cc5d1",
-  "scripts/check-jira-key.mjs": "4a509432826636441396e12ff6f4d893a2917319fe880c2ccc81e515435106de",
+  "docs/jira.md": "d20964e4065bd2bcdeac4354affb0badc455d65d6cb3dd390151a45537bebacb",
+  "docs/workflow.md": "06bad26b10a98f7240e3820e2eab9141c7723e6c6cb244c26a1ed1739b200eab",
+  "scripts/check-jira-key.mjs": "46d4f543c57a55820d922e387c8ffc74d31ec2a24af50c47125fc801d55e1c7f",
   "scripts/check-pr-title.mjs": "6bd4d1a35fc2ad9c483c7ae09361b8061d8c3681e4c744528e219f9f2f61c401",
   "scripts/sync-labels.mjs": "fec29054527bad66276014e15548ce0913ee9e923d14a30881f2b4a3d73e33b6"
 }

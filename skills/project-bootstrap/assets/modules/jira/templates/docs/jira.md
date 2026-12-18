@@ -28,7 +28,7 @@ Source du besoin : **les tickets Jira**. Ils remplacent les issues GitLab dans l
 
 - La clé va dans la **description** du titre de PR, pas dans le scope : `feat(import): {{JIRA_KEY_EXAMPLE}} accept monthly rent lines` (le scope de `check-pr-title.mjs` n'accepte que `[a-z0-9-]`).
 - Une branche ne se renomme pas sur une PR ouverte : en cas d'erreur, ouvrir une nouvelle PR.
-- Les branches `dependabot/` et `release-please--` sont exemptées.
+- Les branches `dependabot/`, `release-please--` et `chore/update-bootstrap-` (PR de mise à jour du plugin) sont exemptées. L'exemption se fonde sur le nom de la branche seul : le titre n'est pas contrôlé.
 
 ## Étapes manuelles
 

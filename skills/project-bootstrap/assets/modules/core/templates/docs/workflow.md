@@ -109,9 +109,6 @@ Chaque couche a un rôle :
 @@end
 @@module:issue-source
 - **PR de mise à jour du plugin** (phase 5 du skill `project-bootstrap`, branche `chore/update-bootstrap-<version>`, titre `chore: update project-bootstrap to <version>`) : exception à la branche `<type>/<issue>-<slug>` et à `Closes #N`. Le corps porte `Refs #N` pour chaque issue du dépôt que la version livre, jamais `Closes #N`, et le titre les liste : `chore: update project-bootstrap to <version> (#N, …)`. Relire le diff, vérifier la CI, puis squash merge.
-@@module:jira
-  Avec le module `jira`, le contrôle `scripts/check-jira-key.mjs` du job `pr-title` refuse cette PR : aucun contournement n'est fourni.
-@@end
 @@end
 @@end
 @@module:gitlab
