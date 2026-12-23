@@ -2,7 +2,7 @@
   "schema": 1,
   "plugin": {
     "name": "project-bootstrap",
-    "version": "0.1.27"
+    "version": "0.1.28"
   },
   "modules": [
     "core",
@@ -188,8 +188,8 @@
       "status": "created"
     },
     ".claude/skills/pr-readiness-review/SKILL.md": {
-      "sha256": "ac8efa85f70840a67dad8192d7eaec85bf15bdf03148140a82f6a198cd976f7d",
-      "generated": "ac8efa85f70840a67dad8192d7eaec85bf15bdf03148140a82f6a198cd976f7d",
+      "sha256": "c94adf019e77bb15d9895d9b9596bc04608beedf44aec49c479d581fa280a465",
+      "generated": "c94adf019e77bb15d9895d9b9596bc04608beedf44aec49c479d581fa280a465",
       "status": "created"
     },
     ".claude/skills/spec-review/SKILL.md": {
@@ -313,8 +313,8 @@
       "status": "created"
     },
     "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": {
-      "sha256": "7157caf205373ab8e9ddfe437185d8f9c6826e4d79c82a8cd0443a4d5282b35e",
-      "generated": "77a974f9d12bbe0bd2610e6e805b17e61c787cc31824b95f31a457b39318e0cf",
+      "sha256": "2b63d24eb052b46373de2843e7a5c91fffc8b8165a69162b3dfd94d6b786c2a9",
+      "generated": "6aaa76a300a5585f886d32ead86b1db88c45c2808a5e23b9598e5f3fe3ac27c3",
       "status": "adopted"
     },
     "docs/architecture/arc42/01-introduction-et-objectifs.md": {
@@ -378,8 +378,8 @@
       "status": "created"
     },
     "docs/workflow.md": {
-      "sha256": "c890d320ec1ce6ccf87b3c49b581ad5d322fa702c977c414e3d95239cb394188",
-      "generated": "f5b7f3e8f6353fab1418e4249209267f1a57ae2f250c68278dd172bc9164ec59",
+      "sha256": "d006718618296465087bd53ee1e0b835ffddad8e5fc6c835589827e17b26402d",
+      "generated": "4fde051cf88c46117564ccfe265871efd4468b94c6df79c8d8c44c2aaa1980dc",
       "status": "reconciled"
     },
     "release-please-config.json": {
