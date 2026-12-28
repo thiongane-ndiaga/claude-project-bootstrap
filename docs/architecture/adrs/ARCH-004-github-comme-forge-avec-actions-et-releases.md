@@ -9,7 +9,7 @@ rules: true
 
 ## Statut
 
-Accepté. Amendement #247 (macOS informatif, règle de relance) : proposé le 2026-12-28 ; son acceptation par l'utilisateur précède le merge de la PR, et le statut devient alors « Accepté ; amendement #247 accepté le <date> ». La protection actuelle (checks des trois systèmes exigés, plus `pr-title`) prévaut jusqu'à l'acceptation.
+Accepté ; amendement #247 (macOS informatif, règle de relance) accepté le 2026-12-28.
 
 ## Context
 
@@ -79,7 +79,7 @@ Options écartées : délai d'acquisition réglable côté workflow (la page de 
 `ARCH-004-github-comme-forge-avec-actions-et-releases.rules.ts` vérifie la présence des templates (`.github/ISSUE_TEMPLATE/`, `pull_request_template.md`), des workflows, et l'épinglage sur un SHA de chaque `uses:`.
 
 Checks exigés : réglage du dépôt, appliqué par l'utilisateur. Ordre de transition de l'amendement #247 :
-1. l'utilisateur accepte l'amendement ; le statut passe à « Accepté ; amendement #247 accepté le <date> » et la mention « proposé, non accepté » de la ligne macOS d'arc42 §11 est retirée ;
+1. l'utilisateur accepte l'amendement (fait le 2026-12-28 : statut mis à jour, ligne macOS d'arc42 §11 alignée) ;
 2. l'utilisateur applique `.proposals/247-workflow-macos.patch` (`docs/workflow.md`) avant le merge ;
 3. l'utilisateur retire `checks (macos-latest)` de la protection de `main` ;
 4. la PR de l'amendement est fusionnée, sans exception admin.
