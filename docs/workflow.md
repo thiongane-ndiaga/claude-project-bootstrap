@@ -99,8 +99,12 @@ Avant 1.0.0 : `feat` → patch, `feat!` → minor.
 |---|---|---|
 | Hook Claude `TaskCompleted` (agent teams) | `node .claude/hooks/quality-gate.mjs` = `openspec validate --all --strict --no-interactive` + `archgate check` + commandes de `.bootstrap/checks.json` | oui (tâche non close) |
 | `.githooks/pre-push` (activé par `git config core.hooksPath .githooks`, une fois par clone) | même contrôle | oui (push annulé) |
-| CI `ci.yml` | même contrôle sur Linux, Windows et macOS + titre de PR (`scripts/check-pr-title.mjs`) | oui : la protection de `main` exige ces checks |
+| CI `ci.yml` | même contrôle sur Linux, Windows et macOS + titre de PR (`scripts/check-pr-title.mjs`) | oui pour `pr-title`, `checks (ubuntu-latest)` et `checks (windows-latest)` (exigés par la protection de `main`) ; `checks (macos-latest)` informatif (ARCH-004, amendement #247) |
 | PR de release-please | la CI attend une approbation (*Approve and run*) car déclenchée par le bot `github-actions` | — |
+
+macOS non acquis (annotation « The job was not acquired by Runner of type hosted… » présente et job sans étape ni runner : `runner_name` vide, `steps` vide) alors qu'Ubuntu et Windows sont verts : au plus deux relances `gh run rerun <run> --failed`, chacune avec l'accord de l'utilisateur ; ensuite, merge avec le constat dans le corps de la PR (identifiants des runs et des tentatives, annotation).
+
+Un job macOS qui a démarré puis échoué reste bloquant. Après le merge, on lit le run du push sur `main` (ARCH-004) : job macOS acquis puis en échec, une issue est proposée aussitôt à l'utilisateur ; job non acquis, une seule relance du run, à la demande de l'utilisateur, et si macOS reste non acquis la validation est reportée au prochain push sur `main` qui acquiert macOS, le constat étant consigné dans #247, sans nouvelle issue.
 
 ### Commandes du projet (tests, linter, types, build)
 
