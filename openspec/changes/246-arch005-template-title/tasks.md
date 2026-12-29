@@ -1,0 +1,45 @@
+# Tasks
+
+Commits atomiques, un par tâche ou groupe de tâches liées, Conventional Commits en anglais, référence `(#246)` dans le titre ; branche de la PR `fix/246-arch005-update-title`, titre de PR `fix(archgate): …`. Type de commit des modèles : `fix`. L'ARCH-005 de ce dépôt (`docs/architecture/adrs/…`) est corrigé par #246 hors de ces tâches : ne pas le modifier ici.
+
+## 1. Tests d'abord (doivent échouer)
+
+- [ ] 1.1 `tests/scaffold.test.mjs`, ligne 221 : `EXPECT.arch5` devient `["chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "(#N, …)", "project-bootstrap", "<type>/<issue>-<slug>", "Closes #N", "Refs #N"]` (design D2 ; `…` est U+2026, copié de `EXPECT.agent` ligne 222) ; `COMMON` (217), `NEG` (232) et `bulletLines` (238) ne changent pas ; vérifier : sur les modèles d'avant, les contrôles de parité fr/en de `ARCH5` (lignes 315 et 319), son contrôle de la négation de `Closes #N` par mutation (ligne 349, dont la précondition est `parity(fr, en, n)`) et ses contrôles par mutation (ligne 353) échouent, `extract` rendant six éléments pour `n = 7`.
+- [ ] 1.2 Même fichier, près de `NEG` (ligne 232) : constante `COND = { fr: "`(#N, …)` quand la version livre des issues du dépôt", en: "`(#N, …)` when the version delivers issues of the repository" }` (la formule conditionnelle suit immédiatement `(#N, …)`), contrôle que l'unique puce d'ARCH-005 la contient, avec `github` seul, avec `openspec` et avec `jira` (`v.bare`, `v.plain`, `v.jira`), en français puis en anglais (modèle du contrôle de la ligne 281) ; le libellé du contrôle contient `${rel}`, comme aux lignes 315 et 349, pour que l'échec nomme le fichier ; contrôle par mutation sur une copie anglaise du texte généré (jamais le fichier), sur le modèle des lignes 344 à 349 : la formule remplacée par une forme inconditionnelle, retirée, ou séparée de `(#N, …)` par un autre mot fait échouer le contrôle ; vérifier : le contrôle échoue sur les modèles d'avant, la mutation échoue sur les modèles d'après. Commit des tâches 1.1 et 1.2 : `test(archgate): expect the (#N, …) title suffix in the generated ARCH-005 (#246)`.
+- [ ] 1.3 `node tests/scaffold.test.mjs` : les seuls échecs sont ceux de ARCH-005 (parité fr/en, parité avec `jira`, mutations, condition) ; aucun autre contrôle de #233 ou #238 ne bouge ; vérifier : la liste des lignes `FAIL` ne cite que `ARCH-005-conventions-de-branches-commits-et-versionnement.md`.
+
+## 2. Modèles
+
+- [ ] 2.1 `skills/project-bootstrap/assets/modules/archgate/templates/docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md`, ligne 55 : insérer après le titre `` `chore: update project-bootstrap to <version>` `` la formule ``suivi de `(#N, …)` quand la version livre des issues du dépôt`` ; la ligne devient, mot pour mot, la ligne 28 de `docs/architecture/adrs/ARCH-005-…md` de ce dépôt relue dans l'arbre de travail (design D1) ; les marqueurs `@@module` et toutes les autres lignes ne changent pas ; vérifier : 1.1 et 1.2 passent en français.
+- [ ] 2.2 `…/archgate/templates.en/docs/architecture/adrs/ARCH-005-…md`, ligne 55 : insérer ``followed by `(#N, …)` when the version delivers issues of the repository`` au même endroit (formule de `pr-readiness-review` en anglais, ligne 33) ; le reste de la ligne ne change pas ; vérifier : 1.1 et 1.2 passent en anglais, la parité fr/en passe, test des marqueurs `@@module` identiques dans les deux langues. Commit des tâches 2.1 et 2.2 : `fix(archgate): add the (#N, …) title suffix to the generated ARCH-005 update exception (#246)`.
+- [ ] 2.3 Preuve de bout en bout sur ce dépôt, après 2.1 et 2.2 : `node skills/project-bootstrap/scripts/scaffold.mjs --update --target . --dry-run` classe `docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md` dans `identical` ; vérifier : l'ARCH-005 ne figure ni dans `conflicts` ni dans `baseInvalid` (design D5 : texte français identique à la ligne 28, ligne « Squash » égale à celle de la base, `sha256(.base)` égal à `generated` du manifeste) ; sinon, corriger le modèle, jamais l'ARCH-005 de ce dépôt. La simulation n'écrit rien (le statut `adopted` ne devient `reconciled` qu'à une vraie mise à jour, phase 5).
+
+## 3. Reprise mot pour mot
+
+- [ ] 3.1 Recherche littérale (motif échappé, une seule ligne) de la puce française complète, de `- **Exception** : les PR de mise à jour du plugin` à `qu'elles livrent.`, copiée de la ligne 28 de `docs/architecture/adrs/ARCH-005-…md`, dans `docs/architecture/adrs/` et dans `skills/project-bootstrap/assets/modules/archgate/templates/docs/architecture/adrs/` ; vérifier : exactement une occurrence dans chacun des deux fichiers (deux au total) ; sinon, corriger le modèle, jamais l'ARCH-005 de ce dépôt.
+- [ ] 3.2 `git diff` des deux modèles : une seule ligne modifiée dans chacun (la ligne 55), aucune autre ; vérifier : la sortie de la commande.
+
+## 4. Instantanés
+
+- [ ] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis `git diff --stat tests/snapshots/` ; vérifier (design D3) : exactement ces 12 fichiers changent, une insertion et une suppression chacun (la clé `docs/architecture/adrs/ARCH-005-…md`) : `advisor-on`, `agent-profiles-optional`, `default`, `default-cli-local`, `default-cli-user`, `default-en`, `default-stack`, `full`, `full-en`, `full-legacy`, `full-public`, `jenkins-cli-local` ; `gitlab-jenkins`, `gitlab-sonar-jira` et `jira-source` ne changent pas ; tout autre fichier ou toute autre clé qui bouge est une erreur, expliquée avant d'être acceptée. Commit : `test: refresh the matrix snapshots for the ARCH-005 title suffix (#246)`.
+
+## 5. Contrôles
+
+- [ ] 5.1 `node .bootstrap/run-checks.mjs` renvoie 0 (tests de génération, matrice, état, tests de modules).
+- [ ] 5.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [ ] 5.3 `openspec validate 246-arch005-template-title --strict --no-interactive` puis `openspec validate --all --strict --no-interactive` renvoient 0.
+- [ ] 5.4 `git diff --stat main...HEAD` (à la racine du dépôt, toute la branche) ne montre aucun fichier de gouvernance autre que l'ARCH-005 de ce dépôt (corrigé par #246, même PR) : ni `.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md` ; sont touchés `skills/…/archgate/templates{,.en}`, `tests/`, `openspec/` et, pour les tâches d'`architect`, `docs/architecture/` ; vérifier : la liste de la commande.
+
+## 6. PR et archivage
+
+- [ ] 6.1 La PR (`Closes #246`, branche `fix/246-arch005-update-title`, titre `fix(archgate): …`) dit : le slug de la branche (`arch005-update-title`) diffère volontairement de celui du changement OpenSpec (`arch005-template-title`), même numéro d'issue ; c'est une correction de forme, pas un amendement d'ADR, parce que la décision de fond d'ARCH-005 ne change pas (le titre de la PR de mise à jour est aligné sur `docs/workflow.md` et `pr-readiness-review`) ; les modèles alignés sur la puce corrigée de ce dépôt, mot pour mot en français ; douze instantanés régénérés, trois ARCH-005 sans changement (`gitlab-jenkins`, `gitlab-sonar-jira`, `jira-source`) ; l'effet sur les projets déjà générés (fusion à trois voies, design D5) ; arc42 écrit par `architect` ; vérifier : relue par `pr-readiness-review`.
+- [ ] 6.2 Après la relecture de `qa-engineer` (`spec-review`) et le contrôle de PR, archiver par `openspec archive 246-arch005-template-title --yes` dans la PR (profil `project-lead`) ; vérifier : `openspec/specs/update-pr-exception/spec.md` contient, dans « Exception de la PR de mise à jour dans ARCH-005 », `(#N, …)` et « sept éléments de code », le scénario « Suffixe conditionnel » et le scénario « Sans Dependabot ni release-please », et les autres exigences sont inchangées.
+
+## Workflow follow-up
+
+Ces étapes ne se traitent pas par `/opsx:apply`.
+
+- `qa-engineer` relit le changement (`spec-review`) avant `/opsx:apply`.
+- `architect` (skill `arc42-update`), après le merge ou dans la PR, sans que ce changement l'écrive : arc42 §8 (`docs/architecture/arc42/08-concepts-transverses.md`) ligne 81 : confirmer que « ARCH-005 … générés l'énoncent » est exact une fois les modèles alignés (aucune réécriture attendue) et ajouter ce changement (issue #246, `246-arch005-template-title`) aux sources du paragraphe, ligne 86 ; si la ligne reste inexacte, la corriger. Vérifier : arc42 ne contredit pas la puce générée, ou la PR consigne « aucune section impactée ».
+- `architect` mesure le champ Decision de l'ARCH-005 généré (de la ligne qui suit `## Decision` à celle qui précède `## Do's and Don'ts`, fins de ligne LF) pour les variantes `full` et `full-en` de la matrice, contre le plafond de 2000 caractères relevé par #246 ; vérifier : les deux mesures sont consignées dans la PR, et un dépassement fait l'objet d'une décision écrite (il ne bloque pas ce changement : le texte français est imposé mot pour mot).
+- Après la release qui contient ce changement, la mise à jour du plugin (phase 5) apporte le modèle aux projets avec `archgate` et `github` en `issue-source` ; un fichier en `keep` garde l'ancienne puce.
