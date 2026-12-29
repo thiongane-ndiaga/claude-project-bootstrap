@@ -80,7 +80,7 @@ Options écartées : délai d'acquisition réglable côté workflow (la page de 
 
 Checks exigés : réglage du dépôt, appliqué par l'utilisateur. Ordre de transition de l'amendement #247 :
 1. l'utilisateur accepte l'amendement (fait le 2026-12-28 : statut mis à jour, ligne macOS d'arc42 §11 alignée) ;
-2. l'utilisateur applique `.proposals/247-workflow-macos.patch` (`docs/workflow.md`) avant le merge ;
+2. l'utilisateur applique `.proposals/247-workflow-macos.patch` (`docs/workflow.md`) avant le merge (fait le 2026-12-29 : commit 7fa937c) ;
 3. l'utilisateur retire `checks (macos-latest)` de la protection de `main` ;
 4. la PR de l'amendement est fusionnée, sans exception admin.
 
