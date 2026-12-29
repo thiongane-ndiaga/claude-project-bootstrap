@@ -38,7 +38,7 @@
   "docs/architecture/adrs/ARCH-003-emplacement-et-format-des-adr.rules.ts": "8b27b675ab5f10c5964038a986200194e5e405913f92a04353c54c6aebbea041",
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.md": "2ae075a69737915bd36413b892146d39f2c8a8ad47c2c2d70ff0b0115290cc2b",
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.rules.ts": "d97ccc2509925a1eb5fe920be145620746a17c1c1a76d062ab6c510157b7aff8",
-  "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": "d414be954dc7139d67cd265ee2a7074452e1cad133a6326f780842a0fba5233d",
+  "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": "c95c51c66a6b61241d13903a1192aebddba403eadd3defd8382942e4d1c652b6",
   "docs/workflow.md": "7bcfd1d6bf8b97efc114fc7707f04b2e0f15334745a0968fc9595ede94337433",
   "scripts/check-pr-title.mjs": "6bd4d1a35fc2ad9c483c7ae09361b8061d8c3681e4c744528e219f9f2f61c401",
   "scripts/sync-labels.mjs": "fec29054527bad66276014e15548ce0913ee9e923d14a30881f2b4a3d73e33b6"

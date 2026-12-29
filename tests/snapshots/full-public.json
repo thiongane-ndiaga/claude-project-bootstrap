@@ -41,7 +41,7 @@
   "docs/architecture/adrs/ARCH-003-emplacement-et-format-des-adr.rules.ts": "8b27b675ab5f10c5964038a986200194e5e405913f92a04353c54c6aebbea041",
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.md": "66a4dcabf660a6b3ae406b42ffabe5b2ac9e0a326156b567aa03fb778ad57806",
   "docs/architecture/adrs/ARCH-004-github-comme-forge-avec-actions-et-releases.rules.ts": "c75cc4829c87a5c5a2e81db9b5b38cb514ea0d3f4d00944d6f49ae3b543202e9",
-  "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": "6aaa76a300a5585f886d32ead86b1db88c45c2808a5e23b9598e5f3fe3ac27c3",
+  "docs/architecture/adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md": "174949b54eb1c747307ff9666cfaa7beee2bb949cdb787c27e21d61b6b6da9d9",
   "docs/architecture/arc42/01-introduction-et-objectifs.md": "0791077be56cb9985611351529f4040e3d44ec99221250fcabe1c24b77d89526",
   "docs/architecture/arc42/02-contraintes.md": "9e22b0d2ff0eaf182842e6a34b8724ed9cd4b55e3cbc4510dcf79250de35f141",
   "docs/architecture/arc42/03-contexte-et-perimetre.md": "cc2888ca814019a359c894a92603bb56bfb48b48e2600fe0675c2bb051825448",

@@ -21,7 +21,7 @@ Commits atomiques, un par tâche ou groupe de tâches liées, Conventional Commi
 
 ## 4. Instantanés
 
-- [ ] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis `git diff --stat tests/snapshots/` ; vérifier (design D3) : exactement ces 12 fichiers changent, une insertion et une suppression chacun (la clé `docs/architecture/adrs/ARCH-005-…md`) : `advisor-on`, `agent-profiles-optional`, `default`, `default-cli-local`, `default-cli-user`, `default-en`, `default-stack`, `full`, `full-en`, `full-legacy`, `full-public`, `jenkins-cli-local` ; `gitlab-jenkins`, `gitlab-sonar-jira` et `jira-source` ne changent pas ; tout autre fichier ou toute autre clé qui bouge est une erreur, expliquée avant d'être acceptée. Commit : `test: refresh the matrix snapshots for the ARCH-005 title suffix (#246)`.
+- [x] 4.1 `UPDATE_SNAPSHOTS=1 node tests/matrix.test.mjs` (hors CI), puis `git diff --stat tests/snapshots/` ; vérifier (design D3) : exactement ces 12 fichiers changent, une insertion et une suppression chacun (la clé `docs/architecture/adrs/ARCH-005-…md`) : `advisor-on`, `agent-profiles-optional`, `default`, `default-cli-local`, `default-cli-user`, `default-en`, `default-stack`, `full`, `full-en`, `full-legacy`, `full-public`, `jenkins-cli-local` ; `gitlab-jenkins`, `gitlab-sonar-jira` et `jira-source` ne changent pas ; tout autre fichier ou toute autre clé qui bouge est une erreur, expliquée avant d'être acceptée. Commit : `test: refresh the matrix snapshots for the ARCH-005 title suffix (#246)`.
 
 ## 5. Contrôles
 
