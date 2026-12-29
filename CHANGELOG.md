@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.29](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.28...v0.1.29) (2026-12-29)
+
+
+### Bug Fixes
+
+* **archgate:** align the ARCH-005 update PR title with the rule in force ([#246](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/246)) ([#251](https://github.com/thiongane-ndiaga/claude-project-bootstrap/issues/251)) ([c97da9c](https://github.com/thiongane-ndiaga/claude-project-bootstrap/commit/c97da9c851bc210e593806de3258ba2037042980))
+
 ## [0.1.28](https://github.com/thiongane-ndiaga/claude-project-bootstrap/compare/v0.1.27...v0.1.28) (2026-12-18)
 
 
