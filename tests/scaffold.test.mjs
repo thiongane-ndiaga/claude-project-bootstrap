@@ -218,7 +218,7 @@ for (const c of cases) {
   // éléments de code de la puce, dans l'ordre (design D1 et D2)
   const EXPECT = {
     workflow: ["project-bootstrap", "chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "<type>/<issue>-<slug>", "Closes #N", "Refs #N", "Closes #N", "chore: update project-bootstrap to <version> (#N, …)"],
-    arch5: ["chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "project-bootstrap", "<type>/<issue>-<slug>", "Closes #N", "Refs #N"],
+    arch5: ["chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "(#N, …)", "project-bootstrap", "<type>/<issue>-<slug>", "Closes #N", "Refs #N"],
     agent: ["chore: update project-bootstrap to", "chore/update-bootstrap-", "<type>/<issue>-<slug>", "Closes #N", "chore/update-bootstrap-<version>", "chore: update project-bootstrap to <version>", "(#N, …)", "Refs #N", "chore: update project-bootstrap to <version>", "chore/update-bootstrap-<version>", "Closes #N", "Refs #N"],
   };
   EXPECT.skill = EXPECT.agent;
@@ -231,6 +231,8 @@ for (const c of cases) {
     workflow: { fr: "jamais `Closes #N`", en: "never `Closes #N`" },
     arch5: { fr: "ni issue propre ni `Closes #N`", en: "neither an issue of their own nor `Closes #N`" },
   };
+  // suffixe du titre de la PR de mise à jour (#246) : la formule conditionnelle suit immédiatement `(#N, …)` dans la puce d'ARCH-005
+  const COND = { fr: "`(#N, …)` quand la version livre des issues du dépôt", en: "`(#N, …)` when the version delivers issues of the repository" };
   const PRCTL = {
     fr: "dans le corps (`Refs #N` à la place de `Closes #<issue>` pour une PR de mise à jour du plugin)",
     en: "in the body (`Refs #N` instead of `Closes #<issue>` for a plugin update PR)",
@@ -279,6 +281,7 @@ for (const c of cases) {
         const upd = bulletLines(t);
         check(`${tag} : avec dependabot et release, trois puces distinctes, celle de mise à jour sans le nom des deux outils`, upd.length === 1 && dep.length > 0 && rp.length > 0 && !dep.includes(upd[0]) && !rp.includes(upd[0]) && !/dependabot|release-please--/i.test(upd[0]), `${upd.length} / ${dep.length} / ${rp.length}`);
         if (key === "workflow" || key === "arch5") check(`${tag} : la puce dit « ${NEG[key][lang]} », avec github seul et avec openspec`, [v.bare, v.plain].every((r) => own(r).length === 1 && own(r)[0].includes(NEG[key][lang])), own(v.plain)[0] ?? "puce absente");
+        if (key === "arch5") check(`${tag} : la puce dit « ${COND[lang]} », avec github seul, avec openspec et avec jira`, [v.bare, v.plain, v.jira].every((r) => own(r).length === 1 && own(r)[0].includes(COND[lang])), own(v.plain)[0] ?? "puce absente");
         // absence : mode jira-source, sans github, avec gitlab
         const absent = (r) => !has(r, rel) || (bulletLines(txt(r, rel)).length === 0 && !txt(r, rel).includes("update project-bootstrap"));
         check(`${tag} : absente avec github en jiraSource: jira`, absent(v.jiraSrc));
@@ -347,6 +350,16 @@ for (const c of cases) {
       const AFF = { workflow: ["never `Closes #N`", "with `Closes #N`"], arch5: ["neither an issue of their own nor `Closes #N`", "an issue of their own and `Closes #N`"] }[key];
       const mutEn = en.replace(AFF[0], () => AFF[1]);
       check(`mise à jour du plugin : contrôle par mutation de ${rel}, le contrôle de la négation de Closes #N échoue avec une forme affirmative`, parity(fr, en, n) && negOk(en) && bulletLines(fr)[0].includes(NEG[key].fr) && mutEn !== en && !negOk(mutEn));
+    }
+    if (key === "arch5") {
+      // la formule conditionnelle du suffixe remplacée par une forme inconditionnelle, retirée ou séparée de (#N, …) : le contrôle doit échouer
+      const condOk = (t) => bulletLines(t).length === 1 && bulletLines(t)[0].includes(COND.en);
+      const MUTC = { "forme inconditionnelle": "`(#N, …)`", "formule retirée": "", "formule séparée de (#N, …) par un autre mot": COND.en.replace("` when", "` always when") };
+      check(`mise à jour du plugin : contrôle par mutation de ${rel}, la condition du suffixe (#N, …) est présente en français et en anglais`, parity(fr, en, n) && condOk(en) && bulletLines(fr)[0].includes(COND.fr));
+      for (const [what, repl] of Object.entries(MUTC)) {
+        const mutC = en.replace(COND.en, () => repl);
+        check(`mise à jour du plugin : contrôle par mutation de ${rel}, le contrôle de la condition du suffixe échoue avec ${what}`, condOk(en) && mutC !== en && !condOk(mutC));
+      }
     }
     for (const [what, repl] of Object.entries(MUT)) {
       const mutated = en.replace(line, () => repl);
