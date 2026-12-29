@@ -52,7 +52,7 @@ Identifiers are in English; the documentation is in the project's language.
 @@end
 @@module:github
 @@module:issue-source
-- **Exception**: plugin update PRs (branch `chore/update-bootstrap-<version>`, title `chore: update project-bootstrap to <version>`, phase 5 of the `project-bootstrap` skill) do not follow `<type>/<issue>-<slug>` and have neither an issue of their own nor `Closes #N`: their body carries `Refs #N` for each repository issue they deliver.
+- **Exception**: plugin update PRs (branch `chore/update-bootstrap-<version>`, title `chore: update project-bootstrap to <version>` followed by `(#N, …)` when the version delivers issues of the repository, phase 5 of the `project-bootstrap` skill) do not follow `<type>/<issue>-<slug>` and have neither an issue of their own nor `Closes #N`: their body carries `Refs #N` for each repository issue they deliver.
 @@end
 @@end
 @@module:github
