@@ -25,10 +25,10 @@ Commits atomiques, un par tâche ou groupe de tâches liées, Conventional Commi
 
 ## 5. Contrôles
 
-- [ ] 5.1 `node .bootstrap/run-checks.mjs` renvoie 0 (tests de génération, matrice, état, tests de modules).
-- [ ] 5.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
-- [ ] 5.3 `openspec validate 246-arch005-template-title --strict --no-interactive` puis `openspec validate --all --strict --no-interactive` renvoient 0.
-- [ ] 5.4 `git diff --stat main...HEAD` (à la racine du dépôt, toute la branche) ne montre aucun fichier de gouvernance autre que l'ARCH-005 de ce dépôt (corrigé par #246, même PR) : ni `.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md` ; sont touchés `skills/…/archgate/templates{,.en}`, `tests/`, `openspec/` et, pour les tâches d'`architect`, `docs/architecture/` ; vérifier : la liste de la commande.
+- [x] 5.1 `node .bootstrap/run-checks.mjs` renvoie 0 (tests de génération, matrice, état, tests de modules).
+- [x] 5.2 `node .claude/hooks/quality-gate.mjs` renvoie 0.
+- [x] 5.3 `openspec validate 246-arch005-template-title --strict --no-interactive` puis `openspec validate --all --strict --no-interactive` renvoient 0.
+- [x] 5.4 `git diff --stat main...HEAD` (à la racine du dépôt, toute la branche) ne montre aucun fichier de gouvernance autre que l'ARCH-005 de ce dépôt (corrigé par #246, même PR) : ni `.github/`, `.bootstrap/`, `.claude/`, `docs/workflow.md`, `CLAUDE.md` ; sont touchés `skills/…/archgate/templates{,.en}`, `tests/`, `openspec/` et, pour les tâches d'`architect`, `docs/architecture/` ; vérifier : la liste de la commande.
 
 ## 6. PR et archivage
 
