@@ -52,7 +52,7 @@ La langue des identifiants est l'anglais, celle de la documentation est la langu
 @@end
 @@module:github
 @@module:issue-source
-- **Exception** : les PR de mise à jour du plugin (branche `chore/update-bootstrap-<version>`, titre `chore: update project-bootstrap to <version>`, phase 5 du skill `project-bootstrap`) ne suivent pas `<type>/<issue>-<slug>` et n'ont ni issue propre ni `Closes #N` : leur corps porte `Refs #N` pour chaque issue du dépôt qu'elles livrent.
+- **Exception** : les PR de mise à jour du plugin (branche `chore/update-bootstrap-<version>`, titre `chore: update project-bootstrap to <version>` suivi de `(#N, …)` quand la version livre des issues du dépôt, phase 5 du skill `project-bootstrap`) ne suivent pas `<type>/<issue>-<slug>` et n'ont ni issue propre ni `Closes #N` : leur corps porte `Refs #N` pour chaque issue du dépôt qu'elles livrent.
 @@end
 @@end
 @@module:github

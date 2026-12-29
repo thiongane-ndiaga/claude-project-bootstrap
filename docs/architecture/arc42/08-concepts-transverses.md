@@ -83,7 +83,7 @@ Sources : changements OpenSpec `25-gitlab-module` (premier lot) et `25-gitlab-so
 - Migration consignée : `migrate.mjs` ne rejoue pas une migration déjà consignée alors que l'audit la recalcule ; la correction de l'audit cite donc aussi la commande directe (`gh api -X PATCH`) de chaque action, pour toutes les migrations.
 - GitLab est hors périmètre : `docs/gitlab.md` demande de régler le squash avec le titre de la MR.
 
-Sources : changements OpenSpec `156-squash-setting` (issue #156), `233-update-pr-exception` (issue #233, spec `update-pr-exception`) et `238-jira-update-exemption` (issue #238). Voir [ARCH-005](../adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md).
+Sources : changements OpenSpec `156-squash-setting` (issue #156), `233-update-pr-exception` (issue #233, spec `update-pr-exception`), `238-jira-update-exemption` (issue #238) et `246-arch005-template-title` (issue #246). Voir [ARCH-005](../adrs/ARCH-005-conventions-de-branches-commits-et-versionnement.md).
 
 ## Internationalisation de la documentation générée
 
