@@ -1,6 +1,6 @@
 # Tasks
 
-Commits atomiques, un par tâche ou groupe de tâches liées, Conventional Commits en anglais, référence `(#246)` dans le titre ; branche de la PR `fix/246-arch005-update-title`, titre de PR `fix(archgate): …`. Type de commit des modèles : `fix`. L'ARCH-005 de ce dépôt (`docs/architecture/adrs/…`) est corrigé par #246 hors de ces tâches : ne pas le modifier ici.
+Commits atomiques, un par tâche ou groupe de tâches liées, Conventional Commits en anglais, référence `(#246)` dans le titre ; branche de la PR `fix/246-arch005-update-title`, titre de PR `fix(archgate): …`. Type de commit des modèles : `fix`. L'ARCH-005 de ce dépôt (`docs/architecture/adrs/…`) est modifié par cette PR même (commit `8de0c6d` : puce « Exception » avec `(#N, …)`, ligne « Squash » alignée sur la base, nouveau paragraphe en « Compliance and Enforcement », ligne « References » ; déplacement de la clause de la migration `0004-squash-title-only`, voir design D5) : ces tâches n'y touchent pas.
 
 ## 1. Tests d'abord (doivent échouer)
 

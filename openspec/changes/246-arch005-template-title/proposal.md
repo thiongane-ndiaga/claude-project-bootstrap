@@ -42,7 +42,7 @@ Aucune.
 
 ## Hors périmètre
 
-- L'ARCH-005 de ce dépôt (`docs/architecture/adrs/…`) : corrigé par #246 dans l'arbre de travail, non commité, non touché ici.
+- L'ARCH-005 de ce dépôt (`docs/architecture/adrs/…`) : modifié par cette PR même (commit `8de0c6d`) : puce « Exception » avec `(#N, …)`, ligne « Squash » alignée sur la base, nouveau paragraphe en « Compliance and Enforcement », ligne « References ». Ce changement OpenSpec ne le modifie pas et les tâches n'y touchent plus ; le déplacement de la clause de la migration `0004-squash-title-only` est expliqué au design D5.
 - arc42 (§8 ligne 81 et suivantes) : écrit par `architect`, voir « Points ouverts » 1.
 - Les autres modèles qui citent le titre (`docs/workflow.md`, `traceability-checker.md`, `pr-readiness-review`) : déjà conformes, inchangés ; les autres exigences de la spec (« Parité fr/en des éléments de l'exception », « Périmètre de l'exception ») : inchangées, raison dans le design D4.
 - Le contrôle de forme du titre par `pr-readiness-review` et `check-pr-title.mjs` : inchangés.

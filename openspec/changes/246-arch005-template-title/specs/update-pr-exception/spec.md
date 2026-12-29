@@ -8,7 +8,7 @@ Avec `archgate` et `github` en mode `issue-source`, l'ARCH-005 généré SHALL c
 - **THEN** ARCH-005 contient une seule puce de mise à jour, avec ses sept éléments de code dans sa langue et dans cet ordre : la branche `chore/update-bootstrap-<version>`, le titre `chore: update project-bootstrap to <version>`, `(#N, …)`, `project-bootstrap`, `<type>/<issue>-<slug>`, `Closes #N`, `Refs #N`
 
 #### Scenario: Suffixe conditionnel
-- **WHEN** un projet est généré avec `archgate` et `github`, avec et sans `openspec`, avec et sans `jira`, puis en anglais
+- **WHEN** un projet est généré avec `archgate` et `github` seuls, avec en plus `openspec`, puis avec en plus `openspec` et `jira`, en français puis en anglais
 - **THEN** dans la puce, `(#N, …)` est suivi immédiatement de « quand la version livre des issues du dépôt » (« when the version delivers issues of the repository » en anglais)
 
 #### Scenario: Sans Dependabot ni release-please
