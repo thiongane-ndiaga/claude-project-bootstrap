@@ -22,7 +22,7 @@ Complété et partiellement remplacé par [ARCH-023](./ARCH-023-push-lanc-par-l-
 
 Avec `agent-profiles`, la table `PROFILES` de `.claude/hooks/profile-guard.mjs` interdit à `developer` les fichiers et dossiers de gouvernance (`writeExcept`, ligne 140) : `.archgate/`, `.bootstrap/`, `.claude/`, `.git/`, `.githooks/`, `.github/`, `.release-please-manifest.json`, `agents.md`, `claude.md`, `docs/architecture/`, `docs/workflow.md`, `openspec/changes/archive/`, `openspec/config.yaml`, `openspec/config.yml`, `openspec/schemas/`, `openspec/specs/`, `release-please-config.json` (casse ignorée, lignes 207-209). Les autres profils écrivent dans `docs/architecture/` (`architect`, ligne 114), `tests/` et `test/` (`qa-engineer`, ligne 121), `openspec/changes/` (`business-analyst`, ligne 142 ; ce préfixe, comparé en tenant compte de la casse, ligne 211, couvre aussi `openspec/changes/archive/`) ; `project-lead` n'écrit nulle part (ligne 149) et son shell est réduit au pilotage (ligne 150). `CLAUDE.md`, `AGENTS.md`, `docs/workflow.md`, `.claude/`, `.github/`, `.githooks/`, `.archgate/`, `openspec/config.*`, `openspec/schemas/` et les fichiers release-please n'ont donc aucun rédacteur parmi les profils.
 
-La règle est en vigueur : la spec `agent-profiles` (exigence « Exécution du parcours OpenSpec », ligne 684, scénario lignes 690-692) dit qu'aucun profil n'écrit les fichiers de gouvernance en tâche courante (l'utilisateur les modifie, ou une session sans `mainAgent`) ; `project-lead.md` (ligne 20) et `pitfalls.md` (ligne 190) la reprennent. Elle n'a pas de procédure.
+La règle est en vigueur : la spec `agent-profiles` (exigence « Exécution du parcours OpenSpec », ligne 684, scénario lignes 690-692) dit qu'aucun profil n'écrit les fichiers de gouvernance en tâche courante (l'utilisateur les modifie, ou une session sans `mainAgent`) ; `project-lead.md` (ligne 20) et la puce de `pitfalls.md` qui commence par « Sans `business-analyst`, `developer` rédige les changements OpenSpec » la reprennent (énoncé d'origine, au commit `9a16c77` ; depuis #187, la puce ajoute la procédure que cet ADR décrit). Elle n'a pas de procédure.
 
 Faits observés (issue #172) :
 
@@ -131,7 +131,7 @@ Le changement OpenSpec `172-governance-edit-procedure` traite :
 - la spec `agent-profiles` : exigence « Exécution du parcours OpenSpec » (ligne 684, scénario lignes 690-692) et exigence « Profil developer » (ligne 382, scénario ligne 386), pour le push avec accord ;
 - les modèles `project-lead.md` et `developer.md` (français et anglais), dont la ligne 28 de `developer.md` ;
 - `pr-readiness-review` (français et anglais) ;
-- `docs/workflow.md` (modèle) et `pitfalls.md`, dont la ligne 159, que le manifeste de ce dépôt contredit ;
+- `docs/workflow.md` (modèle) et `pitfalls.md`, dont la puce qui commence aujourd'hui par « `docs/workflow.md` de ce dépôt n'est pas régénéré » (citation de la puce actuelle, reformulée par #187 ; son énoncé d'origine, au commit `9a16c77`, disait que ce dépôt n'avait pas le module `agent-profiles`, ce que le manifeste de ce dépôt contredisait) ;
 - `SKILL.md`, phase 5 (étape « Appliquer » ; l'étape « Migrations » reste à l'utilisateur) ;
 - la ligne `.proposals/` du `.gitignore` : bloc `@@module:agent-profiles` de `core/templates/.gitignore` et `core/templates.en/.gitignore` ;
 - la méthode de production du patch, depuis un fichier complet.
